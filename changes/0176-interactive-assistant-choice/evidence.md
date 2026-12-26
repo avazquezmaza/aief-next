@@ -23,6 +23,7 @@
 - Linux, Node 24. Not run on macOS or with Node 22; CI covers Node 22 on Linux.
 - `bootstrap --interactive`, tried in a terminal: it already worked, because it never reads `process.stdin`.
 - `npm test`: 930 pass, 0 fail, 0 skipped. Lint, `git diff --check` and `aief verify` clean.
+- PR: https://github.com/avazquezmaza/aief-next/pull/127, shared by Changes 0174, 0175 and 0176.
 
 ## Findings
 

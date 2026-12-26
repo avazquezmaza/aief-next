@@ -37,6 +37,7 @@ chosen and nothing else loads the policy.
   `CLAUDE.md` imports `AGENTS.md`, and with `pong` in `control`, where it does not. It used no tool in either
   session, so it had the rule from the start, and followed it. `/context all` was not recorded.
 - Every other loading rule comes from documentation, not from observation.
+- PR: https://github.com/avazquezmaza/aief-next/pull/127, shared by Changes 0174, 0175 and 0176.
 
 ## Findings
 
