@@ -15,6 +15,10 @@ The procedure for working a Change — select, read, plan, build, verify, docume
 | Gemini CLI | `AGENTS.md` | `.agents/skills/aief-change/SKILL.md` (same file as Codex; discovered only in a trusted folder) |
 | Cursor, others | `AGENTS.md` | Included in `aief prompt`'s output |
 
+Not every assistant loads `AGENTS.md` by itself, so the skill starts by asking for it to be read when it
+is not already in context. `aief doctor` reports which assistants are configured to load it
+([rules](cli.md#does-the-assistant-load-agentsmd)).
+
 `aief bootstrap` installs the skill for the configured assistant (`--assistant <id>` or
 `knowledge/assistant.json`), or for all of them when none is configured. `aief skill install
 [assistant]` installs or refreshes it later. An installed copy someone edited is never overwritten;
@@ -27,6 +31,17 @@ Discovery varies between tools; a successful prompt-generation test does not pro
 loaded native context or obeyed it. For behavioral validation, use the same synthetic scenario for
 each tool, record versions and observable decisions, and inspect the fixture for unintended writes.
 Keep model defaults and report service/authentication failures separately from behavioral failures.
+
+`doctor` reports configuration only. Whether an assistant read the policy, and whether it followed it,
+are two further questions that need a real session: the
+[manual procedure](../changes/0175-assistant-descriptors-and-policy-check/manual-validation.md) checks
+both for Claude Code and Gemini CLI.
+
+**Codex is not validated yet.** AIEF configures it from its documentation only. Before calling it
+supported, in a disposable project, Codex must: state a rule found only in `AGENTS.md`; find and
+follow `aief-change` for a Change given by id; continue work another assistant left; review without
+changing code; and work in a Git worktree on the right branch and Change. Building an approval guard
+also needs its real hook event for a file edit, and what it does when asked to check a `(human)` item.
 
 Official references: [Claude Code skills](https://code.claude.com/docs/en/skills),
 [Codex skills](https://developers.openai.com/codex/skills),

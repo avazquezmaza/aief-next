@@ -6,18 +6,13 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { ASSISTANTS, SKILL_ORDER } from "./assistants.js";
 import { sha256, readPreviousHashes, classifyShipped } from "./shipped-file.js";
 
 const TEMPLATE_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "templates", "skills", "aief-change");
 
-// Gemini CLI discovers `.agents/skills/` in a trusted folder (Change 0163),
-// so it shares Codex's file: two assistants, one path on disk.
-export const SKILL_TARGETS = Object.freeze({
-  claude: ".claude/skills/aief-change/SKILL.md",
-  kiro: ".kiro/skills/aief-change/SKILL.md",
-  codex: ".agents/skills/aief-change/SKILL.md",
-  gemini: ".agents/skills/aief-change/SKILL.md"
-});
+// Two assistants may share one path on disk (Codex and Gemini do).
+export const SKILL_TARGETS = Object.freeze(Object.fromEntries(SKILL_ORDER.map((id) => [id, ASSISTANTS[id].skill])));
 
 export function skillAssistantIds() {
   return Object.keys(SKILL_TARGETS);

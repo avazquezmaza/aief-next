@@ -8,6 +8,7 @@
 // cwd()/exists()/getChangeDirs()/nextChangeId() for everything else.
 import fs from "node:fs";
 import path from "node:path";
+import { findSection } from "./markdown-sections.js";
 
 export const CHANGE_FILES = ["change.md", "spec.md", "tasks.md", "evidence.md"];
 
@@ -261,15 +262,9 @@ const REQUIRED_EVIDENCE_SECTIONS = ["Summary", "Verification"];
 // True only when the section exists and holds no substantive line. A
 // document without the heading is not judged by it: free-form evidence keeps
 // the ratio rule above.
-function evidenceSectionIsPlaceholder(evidenceMd, name) {
-  const lines = String(evidenceMd || "").split(/\r?\n/);
-  const start = lines.findIndex((line) => new RegExp(`^##\\s+${name}\\s*$`, "i").test(line.trim()));
-  if (start === -1) return false;
-  for (const line of lines.slice(start + 1)) {
-    if (/^##\s/.test(line.trim())) break;
-    if (evidenceLineCounts(line).substantive) return false;
-  }
-  return true;
+export function evidenceSectionIsPlaceholder(evidenceMd, name) {
+  const section = findSection(evidenceMd, name, { indented: true, untitled: false });
+  return section !== null && evidenceLineCounts(section.body).substantive === 0;
 }
 
 // Kept for existing callers: only an untouched template is a "placeholder".
@@ -312,10 +307,10 @@ export function parseApprovalLines(tasksMd) {
 // (Change 0155, B4 from Analysis 0154). Before this, only tasks.md approval
 // lines were read, so an unchecked approval criterion in spec.md did not
 // stop a close. Unlabeled criteria are not returned: they stay informational.
+// `anyLineBreak` is this section's own exception (Change 0174, owner decision):
+// an unusual line break next to the heading must not hide an approval.
 export function parseSpecApprovalLines(specMd) {
-  const match = String(specMd || "").match(/^##\s+Acceptance Criteria\s*$([\s\S]*?)(?=^##\s|(?![\s\S]))/im);
-  if (!match) return [];
-  return parseApprovalLines(match[1]).filter((line) => line.label === "human" || line.label === "review");
+  return parseApprovalLines(findSection(specMd, "Acceptance Criteria", { splitTitle: true, anyLineBreak: true })?.body).filter((line) => line.label === "human" || line.label === "review");
 }
 
 // The single shared implementation of Change selection (Flux Portal dogfooding
@@ -346,10 +341,10 @@ export function matchChanges(selector, dirs) {
 // bullet, e.g. "- 0002-base-api" or "- 0002". Text after the id (a dash, a
 // note) is ignored. Replaces the manifest's `dependsOn` field.
 export function parseDependsOn(changeMd) {
-  const match = String(changeMd || "").match(/^##\s+Depends on\s*$([\s\S]*?)(?=^##\s|(?![\s\S]))/im);
-  if (!match) return [];
+  const section = findSection(changeMd, "Depends on", { splitTitle: true });
+  if (!section) return [];
   const ids = [];
-  for (const line of match[1].split(/\r?\n/)) {
+  for (const line of section.body.split(/\r?\n/)) {
     const item = line.match(/^\s*[-*+]\s+`?(\d+(?:-[a-z0-9][a-z0-9-]*)?)`?/i);
     if (item) ids.push(item[1]);
   }

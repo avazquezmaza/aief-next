@@ -10,6 +10,7 @@
 // this file's own assistant choice) rather than duplicating it.
 import fs from "node:fs";
 import path from "node:path";
+import tty from "node:tty";
 import { detectProject, recommendSkills } from "../detect.js";
 import { ASSISTANT_FILES, hasAssistant, assistantIds, assistantConfigPath, resolveAssistant, readProjectAssistantConfig } from "../core/domain/assistant-resolver.js";
 import { explain } from "../core/services/next-action.js";
@@ -110,7 +111,10 @@ export function prompt(args) {
       return;
     }
     if (resolution.source === "ambiguous") {
-      if (process.stdin.isTTY) {
+      // Not process.stdin.isTTY: touching process.stdin makes Node switch the
+      // terminal to non-blocking mode, and promptSync() then fails with EAGAIN
+      // before the user can type (Change 0176).
+      if (tty.isatty(0)) {
         const choices = resolution.ambiguous;
         console.log(`Multiple assistant files detected: ${choices.join(", ")}.`);
         const answer = promptSync(`Which one should this prompt target — ${choices.join("/")}? `).toLowerCase();

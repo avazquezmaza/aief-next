@@ -18,6 +18,8 @@
 //    0079's tasks.md already established. A marker is never inferred from
 //    prose — only from the literal marker the human or assistant wrote.
 
+import { readSections } from "./markdown-sections.js";
+
 // The exact heading text `definitionChangeFiles()` (cli.js, Change 0079)
 // writes, in order — kept here rather than re-derived from a live scaffold
 // so this module has no import-time dependency on cli.js.
@@ -51,29 +53,12 @@ const ITEM_MARKERS = [
   ["humanApprovalRequired", /\(human\)\s*$/i]
 ];
 
-// Splits change.md into { "Heading text": "raw content between this ##
-// heading and the next" }. CRLF-tolerant, matching changeTypeFromContent()'s
-// own discipline (a Definition Change written on Windows must classify the
-// same as one written on Unix).
-function splitSections(changeMd) {
+// { "Heading text": "trimmed content" } for every `##` section of change.md.
+// Line endings are normalized, so a Change written on Windows classifies the
+// same. When a heading is repeated, the last one counts.
+export function splitSections(changeMd) {
   const sections = {};
-  const lines = String(changeMd || "").split(/\r?\n/);
-  let current = null;
-  let buffer = [];
-  const flush = () => {
-    if (current !== null) sections[current] = buffer.join("\n").trim();
-  };
-  for (const line of lines) {
-    const match = line.match(/^##\s+(.+?)\s*$/);
-    if (match) {
-      flush();
-      current = match[1];
-      buffer = [];
-    } else if (current !== null) {
-      buffer.push(line);
-    }
-  }
-  flush();
+  for (const { title, body } of readSections(changeMd, { untitled: false })) sections[title] = body.replace(/\r\n/g, "\n").trim();
   return sections;
 }
 

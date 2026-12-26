@@ -4,13 +4,6 @@
 // modify" discipline this project applies to evidence.md everywhere else
 // (prompt()'s evidence guard, ADR-021's Requirement Verification).
 //
-// Deliberately index-based, not a single regex with a "next heading or end
-// of string" lookahead: a naive `(?=\n## |$)` under the /m flag needed for
-// `^` to find the heading also makes `$` match at *every* line ending, not
-// just true end-of-string — silently truncating a multi-line body when the
-// section happens to be the last one in the file. Caught by testing that
-// exact case before writing any caller code.
-//
 // The capture is always rendered as its own `### <subHeading>` block, even
 // when the section body was the untouched "Pending." placeholder — a second
 // bug, also caught by manual testing before this shipped: an earlier version
@@ -23,25 +16,26 @@
 // using the same sub-block shape makes "is this already my own capture"
 // one check, regardless of what else is in the section.
 
+import { readHeadings } from "./markdown-sections.js";
+
 const SUB_HEADING = "Captured Test Report";
 
-function findHeadingStart(evidenceMd, heading) {
-  const marker = `## ${heading}\n\n`;
-  if (evidenceMd.startsWith(marker)) return 0;
-  const withNewline = evidenceMd.indexOf(`\n${marker}`);
-  return withNewline === -1 ? -1 : withNewline + 1;
-}
-
-// Returns { bodyStart, bodyEnd } (both string indices) for the heading's
-// body — from right after "## <heading>\n\n" up to (not including) the next
-// "\n## " heading line, or the end of the string if there is none.
-function sectionBodySpan(evidenceMd, heading) {
-  const headingStart = findHeadingStart(evidenceMd, heading);
-  if (headingStart === -1) return null;
-  const bodyStart = headingStart + `## ${heading}\n\n`.length;
-  const nextHeading = evidenceMd.indexOf("\n## ", bodyStart);
-  const bodyEnd = nextHeading === -1 ? evidenceMd.length : nextHeading;
-  return { bodyStart, bodyEnd };
+// { bodyStart, bodyEnd } of the section, or null: from after the blank line
+// that follows "## <heading>" to the line break before the next "## " heading.
+// The match is stricter than findSection() on purpose, because this span is
+// written to: exact case, one space, "\n" line endings and a blank line below.
+//
+// Known defects, kept on purpose (Change 0174): a file with "\r\n" endings never
+// matches, so the caller appends a second section; and when the section is
+// empty, the search for its end starts after the next heading, so that
+// heading's section is taken as part of this one.
+export function sectionBodySpan(evidenceMd, heading) {
+  const headings = readHeadings(evidenceMd).filter((h) => h.raw.startsWith("## "));
+  const found = headings.find((h) => h.raw === `## ${heading}` && evidenceMd.startsWith("\n\n", h.end));
+  if (!found) return null;
+  const bodyStart = found.end + 2;
+  const next = headings.find((h) => h.start > bodyStart);
+  return { bodyStart, bodyEnd: next ? next.start - 1 : evidenceMd.length };
 }
 
 // replaceOrAppendEvidenceSection(evidenceMd, heading, ownMarkerPrefix, newBody)

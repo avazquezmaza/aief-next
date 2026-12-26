@@ -2,13 +2,14 @@
 name: aief-change
 description: Work an AIEF Change in this project — select one, read its change.md/spec.md/tasks.md, implement within scope, verify, record evidence.md, and close when approved. Use whenever asked to work on, implement, continue, verify or close a Change; when a Change id (e.g. "0012", "changes/0012-...") is mentioned; or when aief, change.md, spec.md, tasks.md or evidence.md come up in a request about this project's work. Not for general questions about how AIEF itself is built.
 metadata:
-  version: 2.0.0
+  version: 2.1.0
   source: AIEF (installed by aief bootstrap / aief skill install — edit freely; AIEF never overwrites a modified copy)
 ---
 
 # Working an AIEF Change
 
-`AGENTS.md` is the project policy and always wins. This skill is the procedure for doing the work a
+`AGENTS.md` is the project policy and always wins. If its content is not already in your context,
+read it before anything else: not every assistant loads it by itself. This skill is the procedure for doing the work a
 Change describes. Read the Change's own files every time; never rely on memory of them.
 
 ## 1. Select the Change

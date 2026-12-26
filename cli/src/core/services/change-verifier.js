@@ -7,6 +7,7 @@ import path from "node:path";
 import { createVerificationReport, addLine, setNext } from "../domain/verification-report.js";
 import { analyzeDefinitionSections } from "../domain/definition-enrichment.js";
 import { parseApprovalLines, parseSpecApprovalLines, CHANGE_TYPES } from "../domain/change.js";
+import { readHeadings } from "../domain/markdown-sections.js";
 import { approvalsNeverUnchecked } from "./approval-history.js";
 
 // Enrichment Changes are Discovery-phase: they precede a real implemented
@@ -59,16 +60,27 @@ function stripInlineCode(text) {
   return String(text || "").replace(/`[^`]*`/gs, "");
 }
 
-// Extracts the raw content of one `## Heading` (or `### Heading`) section —
-// everything up to the next heading of the same or a higher level. Returns
-// null when the heading is absent (so a caller can distinguish "no such
-// section in this scaffold" from "section present but empty" — Enrichment's
-// spec.md has no `## Requirements` heading at all, and must never be flagged
-// for lacking one).
-function extractSection(md, headingText) {
-  const escaped = headingText.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const match = String(md || "").match(new RegExp(`^(#{2,3})\\s+${escaped}\\s*\\r?\\n([\\s\\S]*?)(?=\\r?\\n#{2,3}\\s|$)`, "im"));
-  return match ? match[2].trim() : null;
+// The first non-empty line after a `##` or `###` heading; "" when nothing
+// follows it, null when the heading is absent (Enrichment's spec.md has no
+// `## Requirements` at all and must never be flagged for lacking one).
+//
+// Known defect, kept on purpose (Change 0174): the callers below ask whether a
+// section is still a placeholder, but judge it by this one line. A section that
+// starts with a bare "-" reads as empty whatever follows, and an empty section
+// followed by another heading reads as filled. Judging the whole body changes
+// what --strict reports, so it waits for the owner's decision.
+//
+// `anyLineBreak` is for Acceptance Criteria only, see parseSpecApprovalLines().
+// There the line must also be separated from the heading by a "\n", as in 4.3.0.
+export function firstLineAfterHeading(md, title, { anyLineBreak = false } = {}) {
+  const text = String(md || "");
+  for (const h of readHeadings(text, { splitTitle: true, anyLineBreak })) {
+    if ((h.level !== 2 && h.level !== 3) || h.indented || h.title.toLowerCase() !== title.toLowerCase()) continue;
+    const below = text.slice(h.end);
+    const line = anyLineBreak ? below.match(/^\s*\n(.*)/)?.[1] : below && (below.split(/\r?\n/).find((l) => l.trim()) ?? "");
+    if (line !== undefined && below) return line.trim();
+  }
+  return null;
 }
 
 function isPlaceholderContent(content) {
@@ -109,18 +121,18 @@ export function checkStrictCompleteness(change) {
     if (TODO_TBD.test(stripInlineCode(content))) problems.push(`${label} contains an unresolved TODO/TBD`);
   }
 
-  const successCriteria = extractSection(changeMd, "Success Criteria");
+  const successCriteria = firstLineAfterHeading(changeMd, "Success Criteria");
   if (successCriteria !== null && isPlaceholderContent(successCriteria)) problems.push("change.md Success Criteria is still the scaffold placeholder");
 
-  const inScope = extractSection(changeMd, "In scope");
+  const inScope = firstLineAfterHeading(changeMd, "In scope");
   if (inScope !== null && isPlaceholderContent(inScope)) problems.push("change.md Scope › In scope is still the scaffold placeholder");
-  const outScope = extractSection(changeMd, "Out of scope");
+  const outScope = firstLineAfterHeading(changeMd, "Out of scope");
   if (outScope !== null && isPlaceholderContent(outScope)) problems.push("change.md Scope › Out of scope is still the scaffold placeholder");
 
-  const requirements = extractSection(specMd, "Requirements");
+  const requirements = firstLineAfterHeading(specMd, "Requirements");
   if (requirements !== null && isPlaceholderContent(requirements)) problems.push("spec.md Requirements is empty");
 
-  const acceptanceCriteria = extractSection(specMd, "Acceptance Criteria");
+  const acceptanceCriteria = firstLineAfterHeading(specMd, "Acceptance Criteria", { anyLineBreak: true });
   // The scaffold's own untouched placeholder is one unchecked box with no
   // label — genericChangeFiles() always writes it as "- [ ]" (shared.js),
   // but "-", "*" and "+" are equally valid CommonMark bullets, the same

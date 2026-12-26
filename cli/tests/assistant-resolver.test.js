@@ -4,18 +4,19 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
+import { ASSISTANTS } from "../src/core/domain/assistants.js";
 import { ASSISTANT_FILES, hasAssistant, assistantIds, assistantConfigPath, resolveAssistant, readProjectAssistantConfig } from "../src/core/domain/assistant-resolver.js";
 
 function tempCwd() {
   return fs.mkdtempSync(path.join(os.tmpdir(), "aief-assistant-resolver-"));
 }
+// Writes what makes the assistant detectable. For Codex that is a `.codex/`
+// directory, not CODEX.md (Change 0175); for the others, a file.
 function writeAssistantFile(cwd, id) {
-  // Change 0112: kiro's native file lives under .kiro/skills/aief-change/ —
-  // mkdir recursive so a nested-path assistant file works the same as a
-  // flat one, no special-casing per assistant.
-  const filePath = path.join(cwd, ASSISTANT_FILES[id]);
-  fs.mkdirSync(path.dirname(filePath), { recursive: true });
-  fs.writeFileSync(filePath, "# instructions\n", "utf8");
+  const marker = path.join(cwd, ASSISTANTS[id].detectedBy);
+  if (id === "codex") { fs.mkdirSync(marker); return; }
+  fs.mkdirSync(path.dirname(marker), { recursive: true });
+  fs.writeFileSync(marker, "# instructions\n", "utf8");
 }
 function writeConfig(cwd, content) {
   fs.mkdirSync(path.join(cwd, "knowledge"), { recursive: true });
@@ -98,7 +99,7 @@ test("resolveAssistant: malformed knowledge/assistant.json is reported, never th
 });
 
 for (const id of ["claude", "gemini", "codex", "cursor", "kiro"]) {
-  test(`resolveAssistant: passive detection finds a single ${id.toUpperCase()} file symmetrically`, () => {
+  test(`resolveAssistant: passive detection finds a single ${id.toUpperCase()} marker symmetrically`, () => {
     const cwd = tempCwd();
     writeAssistantFile(cwd, id);
     const result = resolveAssistant({ cwd });
@@ -136,4 +137,22 @@ test("readProjectAssistantConfig: null when absent, distinct from an empty/inval
 test("assistantConfigPath: points at knowledge/assistant.json under the given cwd", () => {
   const cwd = tempCwd();
   assert.equal(assistantConfigPath(cwd), path.join(cwd, "knowledge", "assistant.json"));
+});
+
+// Change 0175: Codex never reads CODEX.md, so the file does not say Codex is in use.
+test("resolveAssistant: CODEX.md alone does not detect Codex, nor make another assistant ambiguous", () => {
+  const cwd = tempCwd();
+  fs.writeFileSync(path.join(cwd, "CODEX.md"), "# instructions\n");
+  assert.equal(resolveAssistant({ cwd }).source, "none");
+  writeAssistantFile(cwd, "claude");
+  assert.deepEqual(resolveAssistant({ cwd }), { assistantId: "claude", source: "detected" });
+  writeAssistantFile(cwd, "codex");
+  assert.deepEqual(resolveAssistant({ cwd }).ambiguous, ["claude", "codex"]);
+});
+
+// ADR-043: the signal is the directory. A file with that name is not it.
+test("resolveAssistant: a regular file named .codex does not detect Codex", () => {
+  const cwd = tempCwd();
+  fs.writeFileSync(path.join(cwd, ".codex"), "x\n");
+  assert.equal(resolveAssistant({ cwd }).source, "none");
 });

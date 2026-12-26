@@ -23,7 +23,7 @@ const TARGETS = [...new Set(Object.values(SKILL_TARGETS))];
 test("template: frontmatter names the skill, describes when to use it, and carries a version", () => {
   const template = skillTemplate();
   assert.match(template, /^---\nname: aief-change\ndescription: .{100,}\n/);
-  assert.equal(skillVersion(template), "2.0.0");
+  assert.equal(skillVersion(template), "2.1.0");
 });
 
 test("template: self-contained — no link to a file that only exists in AIEF's repository", () => {
@@ -167,9 +167,9 @@ test("doctor reports an edited copy older than AIEF's, and an unmodified older o
   const dir = makeProject({ [SKILL_TARGETS.kiro]: editedOld, [SKILL_TARGETS.codex]: OLD_SHIPPED, [SKILL_TARGETS.claude]: skillTemplate() });
   const { out } = aief(dir, ["doctor"]);
   assert.match(out, /AIEF-shipped files:/);
-  assert.match(out, /! \.kiro\/skills\/aief-change\/SKILL\.md was edited and is older than AIEF's \(v1\.1\.0 < v2\.0\.0\)/);
+  assert.match(out, /! \.kiro\/skills\/aief-change\/SKILL\.md was edited and is older than AIEF's \(v1\.1\.0 < v2\.1\.0\)/);
   assert.match(out, /! \.agents\/skills\/aief-change\/SKILL\.md is an older AIEF version — run: aief update/);
-  assert.match(out, /✓ \.claude\/skills\/aief-change\/SKILL\.md \(v2\.0\.0\)/);
+  assert.match(out, /✓ \.claude\/skills\/aief-change\/SKILL\.md \(v2\.1\.0\)/);
   assert.equal(out.split(".agents/skills/aief-change/SKILL.md").length - 1, 1, "the shared path is reported once");
 });
 
@@ -200,4 +200,20 @@ test("an AIEF-installed skill is not a passive signal for an assistant; an edite
   assert.deepEqual(resolveAssistant({ cwd: dir }), { assistantId: null, source: "none" });
   fs.appendFileSync(path.join(dir, SKILL_TARGETS.kiro), "\nTeam note.\n");
   assert.deepEqual(resolveAssistant({ cwd: dir }), { assistantId: "kiro", source: "detected" });
+});
+
+// Change 0175: not every assistant loads AGENTS.md by itself.
+test("template: asks to read AGENTS.md first when it is not already in context", () => {
+  assert.match(skillTemplate(), /`AGENTS\.md`[\s\S]{0,120}not already in your context,\s+read it before anything else/);
+});
+
+test("an untouched 2.0.0 copy is recognized and refreshed; an edited one is kept", () => {
+  const old = fs.readFileSync(path.join(HERE, "fixtures", "aief-change-skill-2.0.0.md"), "utf8");
+  const file = SKILL_TARGETS.claude;
+  const dir = makeProject({ [file]: old });
+  assert.equal(aief(dir, ["skill", "install", "claude"]).status, 0);
+  assert.equal(fs.readFileSync(path.join(dir, file), "utf8"), skillTemplate());
+  fs.writeFileSync(path.join(dir, file), `${old}\nOurs.\n`);
+  assert.equal(aief(dir, ["skill", "install", "claude"]).status, 0);
+  assert.equal(fs.readFileSync(path.join(dir, file), "utf8"), `${old}\nOurs.\n`);
 });
