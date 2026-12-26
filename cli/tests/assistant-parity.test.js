@@ -2,9 +2,13 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { makeProject, aief } from "./helpers/cli-runner.js";
+import { ASSISTANTS } from "../src/core/domain/assistants.js";
 import { ASSISTANT_FILES } from "../src/core/domain/assistant-resolver.js";
 import { SKILL_TARGETS } from "../src/core/domain/assistant-skill.js";
+import * as guardrails from "../src/core/domain/guardrails.js";
+import { inspectPolicyLoading } from "../src/core/domain/policy-loading.js";
 
 // Every registered assistant (Change 0163: Cursor and Kiro joined Claude, Codex and Gemini).
 const assistants = ASSISTANT_FILES;
@@ -26,6 +30,41 @@ const PROCEDURE = /\n(?:Follow the aief-change skill \([^)]+\) for the Change pr
 
 test("parity covers every registered assistant", () => {
   assert.deepEqual(Object.keys(assistants).sort(), ["claude", "codex", "cursor", "gemini", "kiro"]);
+});
+
+// Change 0175: one registry; everything else is derived from it.
+const FIELDS = ["name", "instructionFile", "detectedBy", "skill", "guardrail", "starterFile"];
+
+for (const [assistant, descriptor] of Object.entries(ASSISTANTS)) {
+  test(`${assistant}: its descriptor states every field, and a policy rule exists for it`, (t) => {
+    assert.deepEqual(Object.keys(descriptor), FIELDS);
+    for (const field of ["name", "instructionFile", "detectedBy"]) assert.ok(typeof descriptor[field] === "string" && descriptor[field], field);
+    if (descriptor.guardrail) assert.deepEqual(Object.keys(descriptor.guardrail), ["settings", "localSettings", "hook", "event", "matcher"]);
+    if (descriptor.starterFile) assert.deepEqual(Object.keys(descriptor.starterFile), ["path", "content"]);
+    const dir = makeProject({ "AGENTS.md": "rules" });
+    t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+    assert.match(inspectPolicyLoading(dir, assistant).state, /^(loads|does-not-load|unknown)$/);
+  });
+}
+
+test("the constants derived from the registry keep their 4.3.0 values and order", () => {
+  assert.deepEqual(Object.entries(ASSISTANT_FILES), [["claude", "CLAUDE.md"], ["gemini", "GEMINI.md"], ["codex", "CODEX.md"], ["cursor", "CURSOR.md"], ["kiro", ".kiro/skills/aief-change/SKILL.md"]]);
+  assert.deepEqual(Object.entries(SKILL_TARGETS), [["claude", ".claude/skills/aief-change/SKILL.md"], ["kiro", ".kiro/skills/aief-change/SKILL.md"], ["codex", ".agents/skills/aief-change/SKILL.md"], ["gemini", ".agents/skills/aief-change/SKILL.md"]]);
+  assert.deepEqual(guardrails.GUARDRAIL_ASSISTANTS, ["claude", "gemini"]);
+  assert.deepEqual([guardrails.settingsPath(false), guardrails.settingsPath(true), guardrails.HOOK_PATH, guardrails.HOOK_MATCHER], [".claude/settings.json", ".claude/settings.local.json", ".claude/hooks/aief-approval-guard.mjs", "Edit|Write|MultiEdit"]);
+  assert.deepEqual(guardrails.HOOK_ARGS, ["${CLAUDE_PROJECT_DIR}/.claude/hooks/aief-approval-guard.mjs"]);
+  assert.deepEqual([guardrails.GEMINI_SETTINGS_PATH, guardrails.GEMINI_HOOK_PATH, guardrails.GEMINI_HOOK_MATCHER], [".gemini/settings.json", ".gemini/hooks/aief-approval-guard.mjs", "write_file|replace"]);
+  assert.equal(guardrails.GEMINI_HOOK_COMMAND, 'node "$GEMINI_PROJECT_DIR/.gemini/hooks/aief-approval-guard.mjs"');
+});
+
+test("no other module keeps its own list of assistants", () => {
+  const src = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "src");
+  const names = Object.keys(ASSISTANTS);
+  for (const file of fs.readdirSync(src, { recursive: true }).filter((f) => f.endsWith(".js") && !f.endsWith("assistants.js"))) {
+    for (const line of fs.readFileSync(path.join(src, file), "utf8").split("\n").filter((l) => !/^\s*\/\//.test(l))) {
+      assert.ok(names.filter((n) => new RegExp(`["'|]${n}["'|\\]]`).test(line)).length < 2, `${file}: ${line.trim().slice(0, 120)}`);
+    }
+  }
 });
 
 for (const [assistant, nativeFile] of Object.entries(assistants)) {

@@ -5,7 +5,8 @@ import path from "node:path";
 import { run, commandExists } from "../process-utils.js";
 import { detectProject, recommendSkills } from "../detect.js";
 import { listDescriptors } from "../hooks/index.js";
-import { assistantIds } from "../core/domain/assistant-resolver.js";
+import { assistantIds, detectAssistants, readProjectAssistantConfig } from "../core/domain/assistant-resolver.js";
+import { hasPolicy, inspectPolicyLoading } from "../core/domain/policy-loading.js";
 import { distinctSkillAssistantIds, inspectSkill, isOlderVersion } from "../core/domain/assistant-skill.js";
 import { inspectAgents } from "../core/domain/agents-file.js";
 import { denyRules, readSettings, isHookRegistered, inspectHook, settingsPath, GEMINI_SETTINGS_PATH, GEMINI_HOOK_PATH } from "../core/domain/guardrails.js";
@@ -55,6 +56,24 @@ function printSkillInstalls() {
   if (!lines.length) return;
   console.log("\nAIEF-shipped files:");
   for (const line of lines) console.log(line);
+}
+// Change 0175: whether each assistant would load AGENTS.md, judged from files
+// and project configuration. "!" marks an assistant this project shows signs of
+// using; "○" one it does not, where the correction matters only if it is used.
+function printPolicyLoading() {
+  const projectDir = process.cwd();
+  if (!hasPolicy(projectDir)) return;
+  const inUse = new Set([...detectAssistants(projectDir), readProjectAssistantConfig(projectDir)?.assistantId]);
+  console.log("\nProject policy — is AGENTS.md loaded when a session starts?");
+  for (const id of assistantIds()) {
+    const { name, state, detail, fix, notes } = inspectPolicyLoading(projectDir, id);
+    const mark = state === "loads" ? "✓" : inUse.has(id) ? "!" : "○";
+    const verdict = { loads: "configured to load it", "does-not-load": "does not load it", unknown: "cannot tell" }[state];
+    console.log(`${mark} ${name}: ${verdict} — ${detail}`);
+    if (fix) console.log(`    ${inUse.has(id) ? "To correct it" : `If you use ${name}`}: ${fix}`);
+    for (const note of notes) console.log(`    Note: ${note}`);
+  }
+  console.log("Doctor reads files in this project and CLAUDE.md files above it, not your personal settings. It cannot prove that an assistant read or followed the policy.");
 }
 // Change 0162: Claude Code guardrails, only when the project has a .claude/
 // directory (otherwise there is nothing for them to apply to).
@@ -152,4 +171,4 @@ function doctorEnvironment() {
   else console.log("Environment is ready.");
   return missingRequired;
 }
-export function doctor(args = []) { const parsed = parseArgs("doctor", args); if (!parsed) return; const verbose = Boolean(parsed.verbose); section("AIEF Doctor"); console.log("Purpose: inspect your environment and project readiness for AIEF.\nDoctor never modifies your project.\n"); doctorEnvironment(); printGraphEngineStatus(); const project = detectProject(); statusOverview(project, false); printSignals(project); console.log(""); printSkills(project); printSkillInstalls(); printGuardrails(); printGeminiGuardrails(); if (verbose) printHookRegistry(); printNext(!exists("AGENTS.md") || !exists("changes") ? "aief bootstrap" : "aief analyze"); }
+export function doctor(args = []) { const parsed = parseArgs("doctor", args); if (!parsed) return; const verbose = Boolean(parsed.verbose); section("AIEF Doctor"); console.log("Purpose: inspect your environment and project readiness for AIEF.\nDoctor never modifies your project.\n"); doctorEnvironment(); printGraphEngineStatus(); const project = detectProject(); statusOverview(project, false); printSignals(project); console.log(""); printSkills(project); printSkillInstalls(); printPolicyLoading(); printGuardrails(); printGeminiGuardrails(); if (verbose) printHookRegistry(); printNext(!exists("AGENTS.md") || !exists("changes") ? "aief bootstrap" : "aief analyze"); }

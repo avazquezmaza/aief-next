@@ -366,9 +366,10 @@ test("prompt with no explicit assistant and 2+ native files never silently picks
   assert.doesNotMatch(r.out, /Copy this prompt/);
 });
 
-test("prompt resolves GEMINI.md, CODEX.md and CURSOR.md symmetrically when they are the only native file present (previously only CLAUDE.md was detected)", () => {
-  for (const [id, file] of [["gemini", "GEMINI.md"], ["codex", "CODEX.md"], ["cursor", "CURSOR.md"]]) {
-    const dir = makeProject({ [file]: `# ${id} rules` });
+// Change 0175: Codex is recognized by its own `.codex/` directory; CODEX.md is still added to its prompt.
+test("prompt resolves GEMINI.md, CODEX.md and CURSOR.md symmetrically when theirs is the only assistant present (previously only CLAUDE.md was detected)", () => {
+  for (const [id, file, extra = {}] of [["gemini", "GEMINI.md"], ["codex", "CODEX.md", { ".codex/config.toml": "" }], ["cursor", "CURSOR.md"]]) {
+    const dir = makeProject({ [file]: `# ${id} rules`, ...extra });
     aief(dir, ["new-change", "thing"]);
     const r = aief(dir, ["prompt"]);
     assert.equal(r.status, 0, `prompt must succeed for ${id}`);

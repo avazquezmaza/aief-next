@@ -4,6 +4,30 @@ Key decisions behind AIEF Next. Each entry follows a lightweight ADR format: dec
 
 ---
 
+## ADR-043: Codex is detected by its `.codex/` directory, not by `CODEX.md`
+
+**Status: Accepted (2026-12-25), by the project owner. Implemented in [Change 0175](../changes/0175-assistant-descriptors-and-policy-check/). Amends ADR-031: the passive detection of Codex, nothing else.**
+
+**Decision.** Passive detection looks for `.codex/` to recognize Codex. `CODEX.md` alone no longer
+selects it. Every other assistant is still detected by its own file, and ADR-031's precedence does not
+change. `aief prompt codex` still includes `CODEX.md` when it exists.
+
+**Context.** ADR-031 checks each assistant's native file the same way. `CODEX.md` is not one: according
+to its documentation (read 2026-12-25), Codex reads `AGENTS.override.md` or `AGENTS.md`, and keeps
+project configuration in `.codex/`. The old rule detected an AIEF file, not the use of Codex. Detecting by
+`AGENTS.md` is not possible, because every AIEF project has one.
+
+**Limits of the evidence.** `.codex/` is a sign that a project is set up for Codex. It does not prove that
+Codex runs, or ever ran, there. A project can use Codex without the directory; it is then not detected and
+the user names it. AIEF configures Codex from its documentation only: it has not been run in this
+environment, so this ADR does not claim support for it. There is no approval guard (ADR-042).
+
+**Consequences.** A project whose only sign was `CODEX.md` now gets the generic prompt until someone names
+Codex, sets `AIEF_ASSISTANT` or saves a default. `CODEX.md` no longer makes the choice ambiguous. Review
+this decision after the validation listed in `docs/assistant-workflow.md`.
+
+---
+
 ## ADR-042: The approval guard reaches Gemini CLI through one script with per-assistant adapters; Codex and Cursor wait for verification
 
 **Status: Accepted (2026-10-21), by the project owner. Decided in [Change 0165](../changes/0165-define-guardrail-parity-across-assistants/). Extends ADR-041.**
@@ -379,6 +403,8 @@ rewrite.
 ---
 
 ## ADR-031: `aief prompt`'s assistant resolution gains a deterministic, symmetric precedence (explicit → `AIEF_ASSISTANT` → `knowledge/assistant.json` → passive detection → interactive/error); persistence lands as `--set-assistant`/`--show-assistant`/`--clear-assistant` flags on `prompt`, not a new `use-assistant` command
+
+> **Amended by ADR-043 (2026-12-25)**, only in how Codex is detected: `.codex/` instead of `CODEX.md`.
 
 **Status: Accepted (2026-07-31), by the project owner.** Change
 [0061](../changes/0061-smart-assistant-resolution/) fixes two things at once: a real asymmetry

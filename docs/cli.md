@@ -121,12 +121,14 @@ stopping at the first layer that produces a signal:
 3. **`knowledge/assistant.json`** — the project's own, versioned preference, the repository's
    source of truth for this setting. Set it with `aief prompt --set-assistant <name>`, inspect it
    with `--show-assistant`, remove it with `--clear-assistant`.
-4. **Passive detection** — every registered assistant's native file is checked the same way; if
-   exactly one is present, it is used. No assistant is checked before another and none is a
+4. **Passive detection** — every registered assistant's own file is checked the same way (for Codex,
+   the `.codex/` directory: Codex does not read `CODEX.md`, so that file alone does not select it);
+   if exactly one is present, it is used. No assistant is checked before another and none is a
    fallback for another (Claude included).
 5. **Interactive choice** — only reached when 2+ native files are found and nothing above
    disambiguates them, and only on a TTY. The choice applies to that run only and is never saved;
-   the output suggests `--set-assistant` to persist it.
+   the output suggests `--set-assistant` to persist it. An answer that is not one of the names
+   shown, or none, stops the command with exit code 1; it never picks one for you.
 6. **Non-interactive ambiguity error** — the same 2+-candidates case off a TTY (CI, a script, a
    piped shell) exits non-zero with the candidates and the three ways to resolve it, instead of
    guessing.
@@ -136,10 +138,35 @@ Zero native files and no other signal is not an error — `aief prompt` produces
 `knowledge/assistant.json` (malformed JSON, unknown assistant) is always a loud error — never
 silently skipped in favor of the next layer.
 
-`aief bootstrap` never creates any of `CLAUDE.md`/`GEMINI.md`/`CODEX.md`/`CURSOR.md` — they are
+**A project with both `CLAUDE.md` and `GEMINI.md`** is the common case of layers 5 and 6: with no name,
+no `AIEF_ASSISTANT` and no saved default, `aief prompt` does not choose for you and changes no file.
+`aief prompt --set-assistant claude` (or `gemini`) settles it for the project.
+
+`aief bootstrap` creates one of these files in a single case: when Gemini CLI is the chosen assistant
+(`--assistant gemini` or `knowledge/assistant.json`) and nothing loads `AGENTS.md` for it, it writes
+a one-line `GEMINI.md` containing `@AGENTS.md`. It never changes an existing instruction file or any
+Gemini setting. `CLAUDE.md`, `CODEX.md` and `CURSOR.md` are never created — they are
 optional, hand-authored, per-assistant adaptations of format only (this repository's own four are
 an example: each says "follow `AGENTS.md`," "do not duplicate it," and adds only tone/emphasis
 guidance, never a contradictory engineering rule).
+
+### Does the assistant load `AGENTS.md`?
+
+`aief doctor` answers this for each assistant from the project's files, and gives the exact line to
+add when one is missing. `!` marks an assistant the project shows signs of using; `○` one it does not.
+
+| Assistant | `AGENTS.md` is loaded when |
+|---|---|
+| Claude Code | No `CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md` applies here or above (2.1.277 or later), or one of them imports it with `@AGENTS.md` |
+| Gemini CLI | `GEMINI.md` imports it, or `context.fileName` in `.gemini/settings.json` includes it |
+| Codex | The file exists and no `AGENTS.override.md` replaces it. According to its documentation; not tested by AIEF |
+| Cursor | The file exists. According to its documentation; not tested by AIEF |
+| Kiro | The file exists |
+
+Mentioning `AGENTS.md` in a sentence, or writing the import inside code, does not load it. `doctor`
+does not read your personal settings, and cannot tell whether Gemini CLI trusts the folder. **It
+inspects files and configuration; it cannot prove that an assistant read or followed the policy.** To
+check that, add a harmless, unique rule to `AGENTS.md` and ask for it in a new session.
 
 Compatibility levels below describe the AIEF CLI prompt contract. Native context discovery and
 behavioral validation are separate; see [Working a Change with an assistant](assistant-workflow.md).
@@ -148,7 +175,7 @@ behavioral validation are separate; see [Working a Change with an assistant](ass
 |---|---|---|---|---|
 | Claude Code | Native target | `aief prompt claude` includes the assistant file when present | `CLAUDE.md` | Falls back to AGENTS.md-only if `CLAUDE.md` is absent |
 | Gemini CLI | Native target | `aief prompt gemini` includes the assistant file when present | `GEMINI.md` | Same fallback |
-| Codex CLI | Native target | `aief prompt codex` includes the assistant file when present | `CODEX.md` | Same fallback |
+| Codex CLI | Native target (prompt only) | `aief prompt codex` includes the assistant file when present | `CODEX.md` | Same fallback. Codex itself reads `AGENTS.md`, never `CODEX.md`. Configured according to vendor documentation; not tested with a real installation. No approval guard (ADR-042) |
 | Cursor | Native target | `aief prompt cursor` includes the assistant file when present | `CURSOR.md` | Same fallback |
 | Kiro | Native target | `aief prompt kiro` includes the Skill file when present (Change 0112) | `.kiro/skills/aief-change/SKILL.md` | Same fallback — never `CLAUDE.md` or another assistant's file; the Skill must be added to the project first, `aief bootstrap` does not create it |
 | OpenCode | Generic prompt compatible | `opencode` is not a recognized positional value; use `aief prompt` (no assistant name) | `AGENTS.md` only | No dedicated `OPENCODE.md` adapter yet |

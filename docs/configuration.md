@@ -96,7 +96,10 @@ With no assistant argument, `aief prompt` resolves one automatically instead of 
 every invocation — see [`docs/cli.md` — Assistants](cli.md#assistants) for the full precedence
 order (explicit → `AIEF_ASSISTANT` → `knowledge/assistant.json` → passive detection → interactive
 choice on a TTY → non-interactive error). Passive detection checks every registered assistant's
-file the same way; none is a fallback for another.
+file the same way (for Codex, its `.codex/` directory); none is a fallback for another.
+
+`aief doctor` reports whether each assistant is configured to load `AGENTS.md`, and what to add if
+not — see [`docs/cli.md`](cli.md#does-the-assistant-load-agentsmd).
 
 ## `AIEF_ASSISTANT` (environment variable)
 

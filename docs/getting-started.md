@@ -153,9 +153,10 @@ integrate with either (ADR-038), and never writes or changes their files.
 **Does AIEF modify application code?** No. No command under `bootstrap`, `analyze`, `doctor`, or
 `verify` writes to source, test, or build files — read only there, in every case.
 
-**Does AIEF create assistant-specific files?** No. `bootstrap` never creates `CLAUDE.md`,
-`GEMINI.md`, `CODEX.md`, or `CURSOR.md` — those are optional, hand-authored adaptations you add
-yourself. `AGENTS.md` is the one universal instruction file AIEF creates and every `aief prompt`
+**Does AIEF create assistant-specific files?** One, in one case: if you choose Gemini CLI and the
+project has no `GEMINI.md`, `bootstrap` creates it with the single line Gemini needs to load
+`AGENTS.md`. It never creates `CLAUDE.md`, `CODEX.md` or `CURSOR.md`, and never changes an existing
+instruction file — those are optional, hand-authored adaptations you add yourself. `AGENTS.md` is the one universal instruction file AIEF creates and every `aief prompt`
 output points an assistant to first.
 
 **How do I inspect the resulting diff?** `git status` and `git diff --stat` after `bootstrap` show
@@ -178,7 +179,8 @@ other local change.
 | `changes/` | created only when missing; reused |
 | `knowledge/` | created only when missing; reused |
 | `ai-specs/` | not read |
-| `CLAUDE.md` / `GEMINI.md` / `CODEX.md` / `CURSOR.md` | not created by bootstrap |
+| `CLAUDE.md` / `CODEX.md` / `CURSOR.md` | not created by bootstrap |
+| `GEMINI.md` | created only when missing and Gemini CLI is the chosen assistant; never changed |
 | OpenSpec (`openspec/`, CLI) | not read |
 | SpecBoot | not read |
 

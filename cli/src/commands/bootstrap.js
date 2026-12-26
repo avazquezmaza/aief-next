@@ -10,6 +10,8 @@ import { cwd, exists, writeFile, section, parseArgs, getChangeDirs, nextChangeId
 import { analyze } from "./analyze.js";
 import { newChange } from "./new-change.js";
 import { configuredAssistant, installSkills } from "./skill.js";
+import { ASSISTANTS } from "../core/domain/assistants.js";
+import { inspectPolicyLoading } from "../core/domain/policy-loading.js";
 
 // One extra ".." vs. cli.js's own original version of these paths: this
 // file lives one directory deeper (cli/src/commands/, not cli/src/) — same
@@ -148,6 +150,28 @@ ${artifactLines}
 Run \`aief analyze\` to create the analysis Change.
 `;
 }
+// Creates the file the chosen assistant needs to load AGENTS.md (today only
+// GEMINI.md, Change 0175), and only when the project does not already load it
+// some other way. "wx" refuses to write over anything already there. Returns
+// the created path, or null.
+function createStarterFile(assistant, projectDir = process.cwd()) {
+  const starter = ASSISTANTS[assistant]?.starterFile;
+  if (!starter) return null;
+  const policy = inspectPolicyLoading(projectDir, assistant);
+  if (policy.state === "loads") return null;
+  if (policy.missingFile === starter.path) {
+    try {
+      fs.writeFileSync(path.join(projectDir, starter.path), starter.content, { encoding: "utf8", flag: "wx" });
+      console.log(`✓ Created ${starter.path} (loads AGENTS.md)`);
+      return starter.path;
+    } catch (err) {
+      if (err.code !== "EEXIST") throw err;
+    }
+  }
+  const finding = policy.state === "unknown" ? `Cannot tell whether ${policy.name} loads AGENTS.md` : `${policy.name} does not load AGENTS.md yet`;
+  console.log(`! ${finding}: ${policy.detail}. Existing files are never changed — ${policy.fix}`);
+  return null;
+}
 // Shared by bootstrap: creates only visible AIEF structure (AGENTS.md,
 // changes/, knowledge/, profiles/) — never a hidden .aief/ directory
 // (ADR-009: no hidden state) and never application code. Returns the list of
@@ -173,6 +197,8 @@ function runAdoption(assistant = null) {
   // wiring `aief verify` into CI is the team's choice — docs/configuration.md "CI gate" (Change 0139).
   // ADR-039: the aief-change skill for the configured assistant, or for
   // every skill-capable assistant when none is configured.
+  const starter = createStarterFile(assistant);
+  if (starter) artifacts.push(starter);
   for (const result of installSkills(assistant)) if (result.status === "created" || result.status === "updated") artifacts.push(result.path);
   if (!getChangeDirs().some((dir) => path.basename(dir).includes("adopt-aief"))) {
     // Use the next free ID so adoption never collides with existing Changes.
@@ -188,7 +214,7 @@ function runAdoption(assistant = null) {
   } else console.log("✓ Adoption Change already exists");
   return artifacts;
 }
-function initProject(name, opts = {}) { if (!name) return bootstrapHere(opts); const projectPath = path.resolve(name); if (fs.existsSync(projectPath)) { console.error(`Project already exists: ${projectPath}\n\nChoose a different name, or cd into it and run aief bootstrap there.`); process.exitCode = 1; return; } writeFile(path.join(projectPath, "README.md"), `# ${name}\n\nThis project uses AIEF.\n`); writeFile(path.join(projectPath, "AGENTS.md"), fs.readFileSync(AGENTS_TEMPLATE, "utf8")); fs.mkdirSync(path.join(projectPath, "changes"), { recursive: true }); fs.mkdirSync(path.join(projectPath, "knowledge"), { recursive: true }); fs.mkdirSync(path.join(projectPath, "src"), { recursive: true }); fs.mkdirSync(path.join(projectPath, "tests"), { recursive: true }); console.log(`Created AIEF project: ${projectPath}`); installSkills(opts.assistant ?? null, projectPath); }
+function initProject(name, opts = {}) { if (!name) return bootstrapHere(opts); const projectPath = path.resolve(name); if (fs.existsSync(projectPath)) { console.error(`Project already exists: ${projectPath}\n\nChoose a different name, or cd into it and run aief bootstrap there.`); process.exitCode = 1; return; } writeFile(path.join(projectPath, "README.md"), `# ${name}\n\nThis project uses AIEF.\n`); writeFile(path.join(projectPath, "AGENTS.md"), fs.readFileSync(AGENTS_TEMPLATE, "utf8")); fs.mkdirSync(path.join(projectPath, "changes"), { recursive: true }); fs.mkdirSync(path.join(projectPath, "knowledge"), { recursive: true }); fs.mkdirSync(path.join(projectPath, "src"), { recursive: true }); fs.mkdirSync(path.join(projectPath, "tests"), { recursive: true }); console.log(`Created AIEF project: ${projectPath}`); createStarterFile(opts.assistant, projectPath); installSkills(opts.assistant ?? null, projectPath); }
 // `aief bootstrap` (current directory) replaces `init`/`adopt` (Change
 // 0052). It creates only visible structure via runAdoption() and ends with
 // one recommended next command.

@@ -68,6 +68,23 @@ files directly, never from a separate index. `checkChangeReadiness()` (`change-v
 one readiness rule `close` applies, and `next-action.js` turns it into the single "what's next" that
 `status`, `prompt`, the verify Hook and Skills share.
 
+### Reading sections
+
+`markdown-sections.js` is the one reader of `##` sections in Change files (Change 0174). It returns
+where each heading and section starts and ends; what a section means is decided by its caller. A
+`##` line inside a code block counts as a heading, and a section ends at the next `##`, so its `###`
+sub-headings belong to it. Only `\n` and `\r\n` end a line,
+except in Acceptance Criteria, where a lone `\r`, U+2028 or U+2029 also does. A bare `##` takes its title from the
+next line only for approvals, dependencies and `--strict`, so a heading split in two never hides an
+approval. `## Status` and `## Type` are single values with their own rules.
+
+## Assistant descriptors
+
+`assistants.js` describes each assistant once: its instruction file, how a project shows it is used,
+its skill path and its hook settings (Change 0175). The prompt, skill, guardrail and `doctor` code
+derive their lists from it. `policy-loading.js` holds one rule per assistant that says, from files
+alone, whether `AGENTS.md` would be loaded.
+
 ## Prompt composition
 
 `aief prompt` is the only place context is composed into one prompt — no source file references

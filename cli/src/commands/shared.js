@@ -352,9 +352,10 @@ export function listStandards() {
 }
 // --- interactive stdin (prompt's ambiguous-assistant choice) ---
 
-// Blocking, dependency-free stdin read — only ever called after an isTTY
-// check, so it never hangs a non-interactive shell (CI, piped input, the
-// test suite).
+// Blocking, dependency-free stdin read — only ever called after a
+// tty.isatty(0) check, so it never hangs a non-interactive shell (CI, piped
+// input, the test suite). Nothing may touch process.stdin before it: that
+// makes the terminal non-blocking and the read fails at once (Change 0176).
 export function promptSync(question) {
   process.stdout.write(question);
   const buffer = Buffer.alloc(2048);

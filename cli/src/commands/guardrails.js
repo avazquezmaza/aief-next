@@ -5,7 +5,7 @@ import { denyRules, GUARDRAIL_ASSISTANTS } from "../core/domain/guardrails.js";
 import { hasAssistant } from "../core/domain/assistant-resolver.js";
 import { section, parseArgs, printNext } from "./shared.js";
 
-const USAGE = "Usage: aief guardrails install [--local] [--approval-hook] [--assistant claude|gemini]";
+const USAGE = `Usage: aief guardrails install [--local] [--approval-hook] [--assistant ${GUARDRAIL_ASSISTANTS.join("|")}]`;
 
 // Returns the assistant to install for, or an error message.
 function resolveAssistant(parsed) {
