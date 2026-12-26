@@ -26,6 +26,7 @@ holds and whatever the file's line endings are. D-A, D-B and D-C can no longer b
 - **Mutations:** 21 of 22 make a test fail. The other one treats an indented `###` after the report as a
   heading; the code reads it as text, as before.
 - Linux, Node 24. CI covers Node 22 and 24.
+- PR: https://github.com/avazquezmaza/aief-next/pull/128
 
 ## Findings
 
