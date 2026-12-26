@@ -20,29 +20,22 @@ import { readHeadings } from "./markdown-sections.js";
 
 const SUB_HEADING = "Captured Test Report";
 
-// { bodyStart, bodyEnd } of the section, or null: from after the blank line
-// that follows "## <heading>" to the line break before the next "## " heading.
-// The match is stricter than findSection() on purpose, because this span is
-// written to: exact case, one space, "\n" line endings and a blank line below.
-//
-// Known defects, kept on purpose (Change 0174): a file with "\r\n" endings never
-// matches, so the caller appends a second section; and when the section is
-// empty, the search for its end starts after the next heading, so that
-// heading's section is taken as part of this one.
+// { bodyStart, bodyEnd } of the section, or null: from the end of its heading
+// line to the next `##` heading. The title must match exactly, case and spacing
+// included, because this span is written to. An empty section is a span too, and
+// "\n" and "\r\n" read the same (Change 0177).
 export function sectionBodySpan(evidenceMd, heading) {
-  const headings = readHeadings(evidenceMd).filter((h) => h.raw.startsWith("## "));
-  const found = headings.find((h) => h.raw === `## ${heading}` && evidenceMd.startsWith("\n\n", h.end));
-  if (!found) return null;
-  const bodyStart = found.end + 2;
-  const next = headings.find((h) => h.start > bodyStart);
-  return { bodyStart, bodyEnd: next ? next.start - 1 : evidenceMd.length };
+  const headings = readHeadings(evidenceMd).filter((h) => h.level === 2 && !h.indented);
+  const at = headings.findIndex((h) => h.raw === `## ${heading}`);
+  if (at === -1) return null;
+  return { bodyStart: headings[at].end, bodyEnd: headings[at + 1]?.start ?? evidenceMd.length };
 }
 
 // replaceOrAppendEvidenceSection(evidenceMd, heading, ownMarkerPrefix, newBody)
 //   -> the updated evidence.md string.
 //
 // The capture always lands as `### Captured Test Report\n\n<newBody>`:
-// - Section body is exactly "Pending." -> that sub-block becomes the whole
+// - Section body is empty or exactly "Pending." -> that sub-block becomes the whole
 //   body (nothing human-written is lost — there was nothing there).
 // - Section body already contains a `### Captured Test Report` sub-block
 //   whose own content starts with `ownMarkerPrefix` (a previous capture) ->
@@ -53,33 +46,31 @@ export function sectionBodySpan(evidenceMd, heading) {
 // - Heading not found at all (a non-standard evidence.md) -> a new
 //   `## <heading>` section (with the sub-block as its body) is appended at
 //   the end of the file.
+// What is written uses the file's own line ending, the first one found in it.
 export function replaceOrAppendEvidenceSection(evidenceMd, heading, ownMarkerPrefix, newBody) {
-  const subBlock = `### ${SUB_HEADING}\n\n${newBody}`;
+  const eol = evidenceMd.match(/\r?\n/)?.[0] ?? "\n";
+  const subBlock = `### ${SUB_HEADING}\n\n${newBody}`.replace(/\r?\n/g, eol);
   const span = sectionBodySpan(evidenceMd, heading);
   if (!span) {
-    const separator = evidenceMd.endsWith("\n") ? "\n" : "\n\n";
-    return `${evidenceMd}${separator}## ${heading}\n\n${subBlock}\n`;
+    const separator = evidenceMd.endsWith("\n") ? eol : eol + eol;
+    return `${evidenceMd}${separator}## ${heading}${eol}${eol}${subBlock}${eol}`;
   }
   const { bodyStart, bodyEnd } = span;
-  const currentBody = evidenceMd.slice(bodyStart, bodyEnd).replace(/\n+$/, "");
-  const before = evidenceMd.slice(0, bodyStart);
+  // Starts with the line breaks below the heading, so kept text stays where it is.
+  const body = withoutTrailingBreaks(evidenceMd.slice(bodyStart, bodyEnd));
   const after = evidenceMd.slice(bodyEnd);
+  const write = (kept, rest = "") =>
+    `${evidenceMd.slice(0, bodyStart)}${kept}${eol}${eol}${subBlock}${rest}${eol}${after && eol}${after}`;
 
-  if (currentBody === "Pending.") {
-    return `${before}${subBlock}\n${after}`;
-  }
+  if (body.trim() === "Pending.") return write("");
 
-  const subHeadingMarker = `### ${SUB_HEADING}\n\n`;
-  const subStart = currentBody.indexOf(subHeadingMarker);
-  if (subStart !== -1 && currentBody.slice(subStart + subHeadingMarker.length).startsWith(ownMarkerPrefix)) {
-    // Replace only this prior sub-block, preserving everything before it
-    // (human prose, or an earlier unrelated "### " sub-section) untouched.
-    const beforeSub = currentBody.slice(0, subStart).replace(/\n+$/, "");
-    const afterSubStart = currentBody.indexOf("\n### ", subStart + subHeadingMarker.length);
-    const restAfterSub = afterSubStart === -1 ? "" : currentBody.slice(afterSubStart).replace(/^\n+/, "\n");
-    const rebuilt = beforeSub ? `${beforeSub}\n\n${subBlock}` : subBlock;
-    return `${before}${rebuilt}${restAfterSub}\n${after}`;
-  }
-
-  return `${before}${currentBody}\n\n${subBlock}\n${after}`;
+  const subHeadings = readHeadings(body).filter((h) => h.level === 3 && !h.indented);
+  const own = subHeadings.findIndex((h) => h.raw === `### ${SUB_HEADING}` && body.slice(h.end).trimStart().startsWith(ownMarkerPrefix));
+  if (own === -1) return write(body);
+  // Replace only this prior sub-block, preserving everything before it (human
+  // prose, or an earlier unrelated "### " sub-section) and after it untouched.
+  const next = subHeadings[own + 1];
+  return write(withoutTrailingBreaks(body.slice(0, subHeadings[own].start)), next ? eol + body.slice(next.start) : "");
 }
+
+const withoutTrailingBreaks = (text) => text.replace(/(?:\r?\n)+$/, "");

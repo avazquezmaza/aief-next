@@ -60,31 +60,31 @@ function stripInlineCode(text) {
   return String(text || "").replace(/`[^`]*`/gs, "");
 }
 
-// The first non-empty line after a `##` or `###` heading; "" when nothing
-// follows it, null when the heading is absent (Enrichment's spec.md has no
-// `## Requirements` at all and must never be flagged for lacking one).
-//
-// Known defect, kept on purpose (Change 0174): the callers below ask whether a
-// section is still a placeholder, but judge it by this one line. A section that
-// starts with a bare "-" reads as empty whatever follows, and an empty section
-// followed by another heading reads as filled. Judging the whole body changes
-// what --strict reports, so it waits for the owner's decision.
+// Whether the `##` or `###` sections with this title say anything: true, false
+// when they hold only blank lines, bare bullets, headings without a title and,
+// for Acceptance Criteria, unlabeled empty checkboxes; or null when there is no
+// such heading (Enrichment's spec.md has no `## Requirements` at all and must
+// never be flagged for lacking one). A section runs to the next heading of its
+// own level or higher, and every line counts (Change 0177).
 //
 // `anyLineBreak` is for Acceptance Criteria only, see parseSpecApprovalLines().
-// There the line must also be separated from the heading by a "\n", as in 4.3.0.
-export function firstLineAfterHeading(md, title, { anyLineBreak = false } = {}) {
-  const text = String(md || "");
-  for (const h of readHeadings(text, { splitTitle: true, anyLineBreak })) {
-    if ((h.level !== 2 && h.level !== 3) || h.indented || h.title.toLowerCase() !== title.toLowerCase()) continue;
-    const below = text.slice(h.end);
-    const line = anyLineBreak ? below.match(/^\s*\n(.*)/)?.[1] : below && (below.split(/\r?\n/).find((l) => l.trim()) ?? "");
-    if (line !== undefined && below) return line.trim();
-  }
-  return null;
-}
+const SCAFFOLD_LINE = /^(?:[-*+]|#{1,6})?$/;
+const SCAFFOLD_CRITERION = /^[-*+] \[ \]$/;
 
-function isPlaceholderContent(content) {
-  return content === "" || content === "-";
+export function sectionHasContent(md, title, { anyLineBreak = false, emptyCheckboxes = false } = {}) {
+  const text = String(md || "");
+  const headings = readHeadings(text, { splitTitle: true, anyLineBreak }).filter((h) => !h.indented);
+  const wanted = title.toLowerCase();
+  const isContent = (line) => !SCAFFOLD_LINE.test(line) && !(emptyCheckboxes && SCAFFOLD_CRITERION.test(line));
+  let found = null;
+  for (const [i, h] of headings.entries()) {
+    if ((h.level !== 2 && h.level !== 3) || h.title.toLowerCase() !== wanted) continue;
+    const next = headings.slice(i + 1).find((other) => other.level <= h.level);
+    const lines = text.slice(h.end, next?.start ?? text.length).split(anyLineBreak ? /[\n\r\u2028\u2029]/ : /\r?\n/);
+    if (lines.some((line) => isContent(line.trim()))) return true;
+    found = false;
+  }
+  return found;
 }
 
 // Change 0086 — a Definition Change (Change 0079) governance invariant: a
@@ -121,18 +121,11 @@ export function checkStrictCompleteness(change) {
     if (TODO_TBD.test(stripInlineCode(content))) problems.push(`${label} contains an unresolved TODO/TBD`);
   }
 
-  const successCriteria = firstLineAfterHeading(changeMd, "Success Criteria");
-  if (successCriteria !== null && isPlaceholderContent(successCriteria)) problems.push("change.md Success Criteria is still the scaffold placeholder");
+  if (sectionHasContent(changeMd, "Success Criteria") === false) problems.push("change.md Success Criteria is still the scaffold placeholder");
+  if (sectionHasContent(changeMd, "In scope") === false) problems.push("change.md Scope › In scope is still the scaffold placeholder");
+  if (sectionHasContent(changeMd, "Out of scope") === false) problems.push("change.md Scope › Out of scope is still the scaffold placeholder");
+  if (sectionHasContent(specMd, "Requirements") === false) problems.push("spec.md Requirements is empty");
 
-  const inScope = firstLineAfterHeading(changeMd, "In scope");
-  if (inScope !== null && isPlaceholderContent(inScope)) problems.push("change.md Scope › In scope is still the scaffold placeholder");
-  const outScope = firstLineAfterHeading(changeMd, "Out of scope");
-  if (outScope !== null && isPlaceholderContent(outScope)) problems.push("change.md Scope › Out of scope is still the scaffold placeholder");
-
-  const requirements = firstLineAfterHeading(specMd, "Requirements");
-  if (requirements !== null && isPlaceholderContent(requirements)) problems.push("spec.md Requirements is empty");
-
-  const acceptanceCriteria = firstLineAfterHeading(specMd, "Acceptance Criteria", { anyLineBreak: true });
   // The scaffold's own untouched placeholder is one unchecked box with no
   // label — genericChangeFiles() always writes it as "- [ ]" (shared.js),
   // but "-", "*" and "+" are equally valid CommonMark bullets, the same
@@ -140,7 +133,7 @@ export function checkStrictCompleteness(change) {
   // tasks.md (Change 0075). This exact-string check only ever recognized
   // "-", so an author who typed "* [ ]" instead had this placeholder
   // silently accepted as real content under --strict (Change 0109).
-  if (acceptanceCriteria !== null && (isPlaceholderContent(acceptanceCriteria) || /^[-*+] \[ \]$/.test(acceptanceCriteria))) problems.push("spec.md Acceptance Criteria is empty");
+  if (sectionHasContent(specMd, "Acceptance Criteria", { anyLineBreak: true, emptyCheckboxes: true }) === false) problems.push("spec.md Acceptance Criteria is empty");
 
   const definitionProblem = definitionDecisionOutcomeProblem(change);
   if (definitionProblem) problems.push(definitionProblem);

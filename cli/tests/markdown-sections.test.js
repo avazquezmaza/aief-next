@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readHeadings, readSections, findSection } from "../src/core/domain/markdown-sections.js";
-import { firstLineAfterHeading } from "../src/core/services/change-verifier.js";
+import { sectionHasContent } from "../src/core/services/change-verifier.js";
 import { sectionBodySpan } from "../src/core/domain/evidence-sections.js";
 import { parseDependsOn } from "../src/core/domain/change.js";
 import { splitSections } from "../src/core/domain/definition-enrichment.js";
@@ -104,12 +104,11 @@ test("a lone CR, U+2028 and U+2029 are text inside a line, never a line break", 
   }
 });
 
-// Known defects of the 4.3.0 readers, kept until the owner decides (Change
-// 0174). A test that fails here means a result changed, not that it is wrong.
-test("known defects are unchanged", () => {
-  assert.equal(firstLineAfterHeading("## In scope\n\n-\n- real content\n", "In scope"), "-");
-  assert.equal(firstLineAfterHeading("## Requirements\n\n## Acceptance Criteria\n", "Requirements"), "## Acceptance Criteria");
+// The 4.3.0 defects that Change 0174 pinned here, corrected by Change 0177.
+test("the defects pinned by Change 0174 are corrected", () => {
+  assert.equal(sectionHasContent("## In scope\n\n-\n- real content\n", "In scope"), true);
+  assert.equal(sectionHasContent("## Requirements\n\n## Acceptance Criteria\n", "Requirements"), false);
   const empty = "## Verification\n\n## Risks\n\nNone.\n";
-  assert.equal(sectionBodySpan(empty, "Verification").bodyEnd, empty.length);
-  assert.equal(sectionBodySpan("## Verification\r\n\r\nx\r\n", "Verification"), null);
+  assert.equal(sectionBodySpan(empty, "Verification").bodyEnd, empty.indexOf("## Risks"));
+  assert.deepEqual(sectionBodySpan("## Verification\r\n\r\nx\r\n", "Verification"), { bodyStart: 15, bodyEnd: 22 });
 });
