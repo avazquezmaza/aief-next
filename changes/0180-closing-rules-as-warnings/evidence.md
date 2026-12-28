@@ -20,6 +20,7 @@
 - **Known Changes:** 590 compared with the previous code. What blocks a close is the same in all of them.
   The output of `verify --change` changes only in 32 open Changes, which now show notices.
 - `verify`, `verify --strict`, `verify --json` and `status` for whole projects: identical in 104 comparisons.
+- PR: https://github.com/avazquezmaza/aief-next/pull/131
 - Lint, `git diff --check` and `aief verify` clean.
 
 ## Findings
