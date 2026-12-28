@@ -16,6 +16,7 @@ Four options that AIEF 5.0 retires now print what to use instead. They work as b
 ## Verification
 
 - `npm test`: 974 pass, 0 fail, 0 skipped. Lint, `git diff --check` and `aief verify` clean.
+- PR: https://github.com/avazquezmaza/aief-next/pull/132
 - `retired-options.test.js`, 6 tests: the standard output with `--profile` differs from a plain prompt only in the
   role name, and every registered Skill has a replacement.
 
