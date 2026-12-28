@@ -363,3 +363,18 @@ export function promptSync(question) {
   try { bytesRead = fs.readSync(0, buffer, 0, buffer.length, null); } catch { bytesRead = 0; }
   return buffer.toString("utf8", 0, bytesRead).trim();
 }
+
+// Options retired in AIEF 5.0, with what to use instead (Change 0181). On
+// stderr, so that a prompt sent to a file or a tool stays clean.
+const RETIRED = {
+  "use-profile": "say in your request whether the assistant should implement or review",
+  "--profile": "say in your request whether the assistant should implement or review",
+  "--list-skills": "your assistant lists its own skills, aief-change included",
+  "--skill adversarial-review": "the aief-review skill, which 5.0 installs",
+  "--skill change-context": "aief status --change <id>",
+  "--skill architecture-definition": "the aief-change skill, which will include this guidance",
+  "--skill data-definition": "the aief-change skill, which will include this guidance"
+};
+export function warnRetired(option) {
+  console.warn(`! ${option} is retired in AIEF 5.0. Instead: ${RETIRED[option]}.\n`);
+}

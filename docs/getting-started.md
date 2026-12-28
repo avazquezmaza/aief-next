@@ -78,7 +78,7 @@ skeleton — it's optional, not part of this path. Once the skeleton is in place
 
 aief new-change initial-setup            # 7. create the first Delivery Change
 # edit change.md and spec.md             #    define what "initial setup" means for your stack
-aief prompt claude --profile developer   # 8. generate a context-complete prompt
+aief prompt claude   # 8. generate a context-complete prompt
 # paste into your assistant              #    the assistant implements inside the Change
 # add evidence to evidence.md            #    record what actually happened
 aief verify                              # 9. check structure and evidence
@@ -189,14 +189,14 @@ other local change.
 ```bash
 aief new-change add-login                # 1. create the Change skeleton
 # edit change.md and spec.md             # 2. define the work
-aief prompt claude --profile developer   # 3. generate a context-complete prompt
+aief prompt claude   # 3. generate a context-complete prompt
                                           #    (or: gemini, codex, cursor)
 # paste into your assistant              # 4. the assistant implements inside the Change
 aief verify                              # 5. check structure and evidence
 aief close --yes                         # 6. readiness checks pass -> Change marked Closed
 ```
 
-The generated prompt carries `AGENTS.md`, the assistant file, your profile, your project standards,
+The generated prompt carries `AGENTS.md`, the assistant file, your project standards,
 and any recommended Skills — the assistant starts with full context, not a blank chat.
 
 Not sure what to do next for a given Change? Ask AIEF:

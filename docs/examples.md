@@ -94,10 +94,10 @@ Edit `change.md` (objective, scope, success criteria) and `spec.md` (requirement
 criteria), then:
 
 ```bash
-aief prompt claude --profile developer --change 0007-add-rate-limiting
+aief prompt claude --change 0007-add-rate-limiting
 ```
 
-This prints a ready-to-paste prompt carrying `AGENTS.md`, `CLAUDE.md`, the `developer` profile,
+This prints a ready-to-paste prompt carrying `AGENTS.md`, `CLAUDE.md`,
 your project's standards, and any recommended Skills. Paste it into Claude; the assistant
 implements only what `change.md`/`spec.md` scope, then updates `evidence.md`.
 

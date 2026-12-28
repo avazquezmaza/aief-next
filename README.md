@@ -102,7 +102,7 @@ cd aief-next && npm install && npm link   # installs the global `aief` command
 aief doctor                              # environment + project readiness
 aief bootstrap                           # adopt AIEF in the current project
 aief new-change add-login                # create a Change
-aief prompt claude --profile developer   # generate a context-complete prompt
+aief prompt claude   # generate a context-complete prompt
 aief verify                              # check structure and evidence
 aief close --yes                         # mark the Change Closed
 aief status --next                       # what to do next

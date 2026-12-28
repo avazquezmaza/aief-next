@@ -140,8 +140,12 @@ test("prompt --skill <id> appends exactly one clearly-labeled section for an app
   aief(dir, ["new-change", "skill-applicable-thing"]);
   const changeDir = path.join(dir, "changes", "0001-skill-applicable-thing");
   const without = aief(dir, ["prompt", "--change", "0001-skill-applicable-thing"]).out;
-  const { out, status } = aief(dir, ["prompt", "--skill", "change-context", "--change", "0001-skill-applicable-thing"]);
+  const { out: both, status } = aief(dir, ["prompt", "--skill", "change-context", "--change", "0001-skill-applicable-thing"]);
   assert.equal(status, 0);
+  // aief() joins stdout and stderr; the retirement notice (Change 0181) is on stderr.
+  const notice = "! --skill change-context is retired in AIEF 5.0. Instead: aief status --change <id>.\n\n";
+  assert.ok(both.endsWith(notice));
+  const out = both.slice(0, -notice.length);
   assert.match(out, /─── Skill: change-context \(ready\) ───/);
   assert.match(out, /was not executed, and following it is not evidence/);
   // Strictly additive: removing the one new section (by index, not regex —

@@ -63,5 +63,5 @@ export function analyze(args) {
   // Explicit selection in the hint: after adoption there are typically two
   // open Changes (adopt-aief + this Analysis), so the suggested command must
   // name its target instead of relying on implicit "latest open".
-  printNext(dir ? `aief prompt claude --profile architect --change ${path.basename(dir)}` : "aief prompt claude --profile architect");
+  printNext(dir ? `aief prompt claude --change ${path.basename(dir)}` : "aief prompt claude");
 }
