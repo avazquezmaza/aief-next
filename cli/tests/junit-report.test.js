@@ -79,3 +79,22 @@ test("renderCapturedVerification: a provenance argument appends a Provenance blo
   assert.match(body, /- Duration: 1s\n\n\*\*Provenance:\*\*/);
   assert.match(body, /- SHA-256: `sha256:abc`/);
 });
+
+// --- Change 0180: suites inside suites ---
+
+test("parseJUnitReport: nested suites are counted once", () => {
+  const xml = '<testsuites><testsuite name="all" tests="5" failures="1" time="3"><testsuite name="a" tests="3" failures="1" time="2"><testcase name="t"/></testsuite><testsuite name="b" tests="2" time="1"/></testsuite><testsuite name="other" tests="4"/></testsuites>';
+  assert.deepEqual(parseJUnitReport(xml), { suiteCount: 2, suiteNames: ["all", "other"], tests: 9, failures: 1, errors: 0, skipped: 0, time: 3, passed: 8 });
+});
+
+test("parseJUnitReport: an outer suite without totals, or with a wrong 0, takes those inside", () => {
+  assert.equal(parseJUnitReport('<testsuite name="all"><testsuite tests="3"/><testsuite tests="2" errors="1"/></testsuite>').tests, 5);
+  const hidden = parseJUnitReport('<testsuite tests="2" failures="0"><testsuite tests="2" failures="1"></testsuite ></testsuite>');
+  assert.deepEqual([hidden.tests, hidden.failures], [2, 1]);
+});
+
+test("parseJUnitReport: a > in a name, comments and captured output do not change the counts", () => {
+  const xml = '<testsuite name="a > b" tests="2" failures="1"><!-- <testsuite tests="9"> --><testcase><system-out><![CDATA[<testsuite tests="9" failures="9">]]></system-out></testcase></testsuite>';
+  const report = parseJUnitReport(xml);
+  assert.deepEqual([report.suiteCount, report.tests, report.failures], [1, 2, 1]);
+});

@@ -7,7 +7,8 @@ import path from "node:path";
 import { createVerificationReport, addLine, setNext } from "../domain/verification-report.js";
 import { analyzeDefinitionSections } from "../domain/definition-enrichment.js";
 import { parseApprovalLines, parseSpecApprovalLines, CHANGE_TYPES } from "../domain/change.js";
-import { readHeadings } from "../domain/markdown-sections.js";
+import { verificationOutcome } from "../domain/verification-outcome.js";
+import { findSection, readHeadings } from "../domain/markdown-sections.js";
 import { approvalsNeverUnchecked } from "./approval-history.js";
 
 // Enrichment Changes are Discovery-phase: they precede a real implemented
@@ -108,19 +109,12 @@ export function definitionDecisionOutcomeProblem(change) {
   return null;
 }
 
-// checkStrictCompleteness(change) -> string[] — one problem string per
-// objective gap found. Never subjective: every rule below is "this exact,
-// literal condition is true", never a heuristic score.
-export function checkStrictCompleteness(change) {
+// Sections that hold nothing but what the scaffold leaves. Used by --strict and
+// by closingProblems(), with the same text.
+function emptySectionProblems(change) {
   const problems = [];
   const changeMd = change.files?.["change.md"] || "";
   const specMd = change.files?.["spec.md"] || "";
-  const tasksMd = change.files?.["tasks.md"] || "";
-
-  for (const [label, content] of [["change.md", changeMd], ["spec.md", specMd], ["tasks.md", tasksMd]]) {
-    if (TODO_TBD.test(stripInlineCode(content))) problems.push(`${label} contains an unresolved TODO/TBD`);
-  }
-
   if (sectionHasContent(changeMd, "Success Criteria") === false) problems.push("change.md Success Criteria is still the scaffold placeholder");
   if (sectionHasContent(changeMd, "In scope") === false) problems.push("change.md Scope › In scope is still the scaffold placeholder");
   if (sectionHasContent(changeMd, "Out of scope") === false) problems.push("change.md Scope › Out of scope is still the scaffold placeholder");
@@ -134,6 +128,23 @@ export function checkStrictCompleteness(change) {
   // "-", so an author who typed "* [ ]" instead had this placeholder
   // silently accepted as real content under --strict (Change 0109).
   if (sectionHasContent(specMd, "Acceptance Criteria", { anyLineBreak: true, emptyCheckboxes: true }) === false) problems.push("spec.md Acceptance Criteria is empty");
+  return problems;
+}
+
+// checkStrictCompleteness(change) -> string[] — one problem string per
+// objective gap found. Never subjective: every rule below is "this exact,
+// literal condition is true", never a heuristic score.
+export function checkStrictCompleteness(change) {
+  const problems = [];
+  const changeMd = change.files?.["change.md"] || "";
+  const specMd = change.files?.["spec.md"] || "";
+  const tasksMd = change.files?.["tasks.md"] || "";
+
+  for (const [label, content] of [["change.md", changeMd], ["spec.md", specMd], ["tasks.md", tasksMd]]) {
+    if (TODO_TBD.test(stripInlineCode(content))) problems.push(`${label} contains an unresolved TODO/TBD`);
+  }
+
+  problems.push(...emptySectionProblems(change));
 
   const definitionProblem = definitionDecisionOutcomeProblem(change);
   if (definitionProblem) problems.push(definitionProblem);
@@ -214,6 +225,37 @@ export function checkChangeReadiness(change) {
     ...abandonedApprovals,
     ...specApprovals
   ];
+}
+
+// The closing rules that ADR-044 adds: what AIEF 5.0 will require before a Change
+// closes, beyond checkChangeReadiness(). In 4.4 they are notices, shown by
+// `aief close` and `aief verify --change` for an open Change. To make them
+// block, add them to checkChangeReadiness(). A closed Change is never judged.
+export function closingProblems(change) {
+  if (change.closed) return [];
+  const specMd = change.files?.["spec.md"] || "";
+  const evidenceMd = change.files?.["evidence.md"] || "";
+  const problems = emptySectionProblems(change);
+
+  // Unlabeled criteria only: (human) and (review) ones already block.
+  const section = findSection(specMd, "Acceptance Criteria", { splitTitle: true, anyLineBreak: true });
+  if (!section) problems.push("spec.md has no Acceptance Criteria section");
+  const criteria = section?.body || "";
+  const unchecked = (criteria.match(/^[ \t]*[-*+][ \t]*\[ \][ \t]*(?!\((?:human|review)\))\S/gim) || []).length;
+  if (unchecked) problems.push(`${unchecked} unchecked Acceptance Criteria in spec.md`);
+
+  // An untouched or partial evidence.md is reported by the readiness rules.
+  if (change.evidenceState !== "complete") return problems;
+  const { failed, notRun, passed } = verificationOutcome(evidenceMd);
+  const accepted = [...parseApprovalLines(change.files?.["tasks.md"]), ...parseSpecApprovalLines(specMd)]
+    .some((line) => line.label === "human" && line.state === "checked" && /^accept(?:s|ed)?\b/i.test(line.text));
+  const accept = 'a person can accept it with a checked "(human) Accepted: ..." item';
+  if (!accepted) {
+    for (const line of failed) problems.push(`evidence.md declares a failed verification: "${line}" — ${accept}`);
+    for (const line of notRun) problems.push(`evidence.md declares a check that was not run: "${line}" — ${accept}`);
+  }
+  if (!passed && !failed.length && !notRun.length) problems.push("evidence.md shows no verification: a command, a `Manual:` check or an imported report");
+  return problems;
 }
 
 // Full `aief verify` report: required top-level files, then every Change
@@ -328,6 +370,8 @@ export function verifyChange(change, cwd, strict = false) {
   const report = createVerificationReport();
   addLine(report, "info", `Verified Change: ${path.relative(cwd, change.dir)}`);
   addChangeLines(report, change, cwd, strict);
+  const reported = strict ? checkStrictCompleteness(change) : [];
+  for (const p of closingProblems(change).filter((p) => !reported.includes(p))) addLine(report, "warn", `! AIEF 5.0 will not close this: ${p}`);
   if (!report.passed) setNext(report, "fix the issues above, then run aief verify again");
   else if (change.closed) setNext(report, "aief status");
   else if (change.evidenceState !== "complete") setNext(report, `aief prompt --change ${change.basename}, then aief close --change ${change.basename}`);

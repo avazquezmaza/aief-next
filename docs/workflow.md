@@ -188,7 +188,8 @@ action, or an error when none is open.
 evidence classified as more than a placeholder, how many tasks are still open. `aief verify
 --strict` adds objective completeness checks (untouched placeholders, unresolved TODO/TBD,
 unchecked `(human)`/`(review)` approvals in `tasks.md` or in `spec.md`'s Acceptance Criteria).
-`aief close` runs the readiness checks before it marks a Change Closed.
+`aief close` runs the readiness checks before it marks a Change Closed. It also names what
+AIEF 5.0 will require: see [Closing rules](cli.md#closing-rules).
 
 ## Responsibilities
 

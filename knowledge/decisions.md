@@ -4,6 +4,38 @@ Key decisions behind AIEF Next. Each entry follows a lightweight ADR format: dec
 
 ---
 
+## ADR-044: One closing contract; what evidence declares is not proof; new rules warn in 4.4 and block in 5.0
+
+**Status: Accepted (2026-12-28), by the project owner. First part implemented in [Change 0180](../changes/0180-closing-rules-as-warnings/).**
+
+**Decision.** `aief close` and `aief verify --change` apply one list of rules. To close, a Change needs:
+sections that are not template text, every Acceptance Criterion checked or marked `[-]`, and a recorded
+verification without failures. `evidence.md` can declare five outcomes:
+
+| Outcome | How it is written | Can the Change close? |
+|---|---|---|
+| Passed | A command and its result, `Manual: <what was seen>`, or an imported report without failures | Yes |
+| Failed | `Failed: <what>`, or an imported report with failures | Only if accepted |
+| Not run | `Not run: <reason>` | Only if accepted |
+| Not applicable | `Not applicable: <reason>` | Yes, if another check passed |
+| Accepted | A checked `(human) Accepted: <what>` item, in `tasks.md` or the Acceptance Criteria | Yes; the original outcome stays written |
+
+**In two releases.** 4.4 shows the new rules as notices and closes anyway. 5.0 blocks. The rules that already
+blocked still do.
+
+**Context.** 4.3 closes a Change whose `spec.md` was never edited, and one whose imported report has
+failures. Blocking at once could stop work in progress, so projects see the notices first.
+
+**Limits.** AIEF runs nothing (ADR-021): it reports what a file declares and cannot confirm it. Only
+explicit markers count, because the word "failed" in prose usually describes something already fixed. One
+acceptance covers every failure in the Change; the person who checks it is responsible for what it covers.
+AIEF does not check that a `[-]` criterion gives a reason.
+
+**Consequences.** A closed Change is never judged by these rules. `verify` without `--change` does not show
+them. `--strict` keeps its own checks until 5.0.
+
+---
+
 ## ADR-043: Codex is detected by its `.codex/` directory, not by `CODEX.md`
 
 **Status: Accepted (2026-12-25), by the project owner. Implemented in [Change 0175](../changes/0175-assistant-descriptors-and-policy-check/). Amends ADR-031: the passive detection of Codex, nothing else.**
