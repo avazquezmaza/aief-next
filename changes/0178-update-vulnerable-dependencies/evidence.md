@@ -23,6 +23,7 @@ Four lockfiles updated. `npm audit` finds nothing in any of them.
 
 - `npm audit`: 0 vulnerabilities in the four projects.
 - `npm test`: 968 pass, 0 fail. Lint, `npm sbom`, `git diff --check` and `aief verify` clean.
+- PR: https://github.com/avazquezmaza/aief-next/pull/129
 - The three samples build. In `executions-service`, one of two tests fails, with the old versions too: it
   returns rows of another tenant. The other two samples pass.
 
