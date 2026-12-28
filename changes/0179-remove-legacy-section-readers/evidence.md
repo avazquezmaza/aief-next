@@ -18,6 +18,7 @@ comparison protected.
 - `npm test`: 964 pass, 0 fail, 0 skipped: five comparison tests less, one test more.
 - Coverage: 99.11 % lines, 88.78 % branches, 97.83 % functions. `markdown-sections.js`: 100 % in all three.
 - Known Changes: 568 compared before and after the deletion, 15 results each, 0 differences.
+- PR: https://github.com/avazquezmaza/aief-next/pull/130
 - Lint, `git diff --check` and `aief verify` clean.
 
 ## Findings
