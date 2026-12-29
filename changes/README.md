@@ -242,6 +242,25 @@ Released by Change 0170.
 - [0169](0169-worktree-aware-change-id-allocation/) worktree aware change id allocation
 - [0170](0170-aief-4-3-0-release/) aief 4 3 0 release
 
-## Unreleased (after 4.3.0) — 0171+
+## 4.4.0 — 0171–0184
+
+Released by Change 0184.
+
+- [0171](0171-close-rewrites-status-declarations-instead-of-appending/) close rewrites status declarations instead of appending
+- [0172](0172-approval-and-evidence-audit-follow-ups/) approval and evidence audit follow ups
+- [0173](0173-new-change-race-enrich-match-credential-docs/) new change race enrich match credential docs
+- [0174](0174-shared-markdown-section-reader/) shared markdown section reader
+- [0175](0175-assistant-descriptors-and-policy-check/) assistant descriptors and policy check
+- [0176](0176-interactive-assistant-choice/) interactive assistant choice
+- [0177](0177-strict-and-evidence-section-defects/) strict and evidence section defects
+- [0178](0178-update-vulnerable-dependencies/) update vulnerable dependencies
+- [0179](0179-remove-legacy-section-readers/) remove legacy section readers
+- [0180](0180-closing-rules-as-warnings/) closing rules as warnings
+- [0181](0181-notices-for-retired-options/) notices for retired options
+- [0182](0182-read-light-changes/) read light changes
+- [0183](0183-summarize-closed-changes-in-verify/) summarize closed changes in verify
+- [0184](0184-aief-4-4-0-release/) aief 4 4 0 release
+
+## Unreleased (after 4.4.0) — 0185+
 
 Merged on `main`, not yet in a tagged release. None yet.
