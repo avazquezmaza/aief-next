@@ -29,7 +29,8 @@ test("a complete Light Change is verified, closed, and still passes when closed"
   assert.match(aief(dir, ["status", "--change", "0001"]).out, /Depth: light/);
   assert.equal(aief(dir, ["close", "--yes"]).status, 0);
   assert.match(changeMd(dir), /## Status\n\nClosed \(/);
-  assert.match(aief(dir, ["verify"]).out, /✓ changes\/0001-t \(closed\)[\s\S]*Result: PASS/);
+  assert.match(verify(dir).out, /✓ changes\/0001-t \(closed\)[\s\S]*Result: PASS/);
+  assert.match(aief(dir, ["verify"]).out, /Result: PASS/);
 });
 
 test("only change.md alone is Light: every other combination names what is missing", () => {
