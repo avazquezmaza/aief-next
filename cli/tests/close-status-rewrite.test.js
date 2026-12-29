@@ -134,5 +134,5 @@ test("0171: close --yes closes a Change whose status is declared inline, and ver
   const changeMd = fs.readFileSync(path.join(changeDir, "change.md"), "utf8");
   assert.equal(parseChangeStatus(changeMd).declarations.length, 1, "no second, contradicting declaration");
   assert.equal(parseChangeStatus(changeMd).state, "closed");
-  assert.match(aief(dir, ["verify"]).out, /0001-thing \(closed\)/);
+  assert.match(aief(dir, ["verify", "--change", "0001"]).out, /0001-thing \(closed\)/);
 });

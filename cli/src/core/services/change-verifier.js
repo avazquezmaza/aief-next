@@ -325,9 +325,13 @@ export function verifyProject({ hasReadme, hasAgents, hasChangesDir, hasKnowledg
   if (hasKnowledge) addLine(report, "ok", "✓ knowledge/");
   else addLine(report, "warn", "! Recommended but missing: knowledge/");
 
+  // Closed Changes without problems are counted, not listed: their number only
+  // grows, and it hid the open ones (Change 0183).
+  const closed = { count: 0 };
   for (const change of changes) {
-    addChangeLines(report, change, cwd, strict);
+    addChangeLines(report, change, cwd, strict, closed);
   }
+  if (closed.count) addLine(report, "ok", `✓ ${closed.count} closed Change${closed.count === 1 ? "" : "s"}`);
 
   if (!report.passed) {
     setNext(report, "fix the issues above, then run aief verify again");
@@ -352,8 +356,9 @@ export function verifyProject({ hasReadme, hasAgents, hasChangesDir, hasKnowledg
 
 // One Change's report lines — shared verbatim between the whole-project mode
 // and the single-Change mode (`aief verify --change <id>`), so both print the
-// same judgment for the same Change.
-function addChangeLines(report, change, cwd, strict = false) {
+// same judgment for the same Change. With `closed`, a closed Change that is
+// complete adds to its count instead of a line; its problems are still printed.
+function addChangeLines(report, change, cwd, strict = false, closed = null) {
   const name = path.relative(cwd, change.dir);
   if (!change.missing.length && !change.empty.length) {
     const structuralProblems = change.light ? lightChangeProblems(change)
@@ -366,6 +371,8 @@ function addChangeLines(report, change, cwd, strict = false) {
       for (const p of structuralProblems) addLine(report, "error", `✗ ${name}: ${p}`);
     } else if (status) {
       // already reported
+    } else if (change.evidenceState === "complete" && change.closed && closed) {
+      closed.count += 1;
     } else if (change.evidenceState === "complete") {
       addLine(report, "ok", `✓ ${name}${change.closed ? " (closed)" : ""}`);
     } else if (change.closed) {

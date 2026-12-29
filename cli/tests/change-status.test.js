@@ -141,5 +141,6 @@ test("F1: a well-formed closed Change still verifies clean (no new noise)", () =
   const report = verifyProject({ hasReadme: true, hasAgents: true, hasChangesDir: true, hasKnowledge: true, changes: [change], cwd: path.dirname(change.dir) });
   assert.equal(report.passed, true);
   assert.equal(report.errors.length, 0);
-  assert.ok(report.lines.some((l) => l.text.includes("(closed)")));
+  // Counted, not listed, since Change 0183.
+  assert.deepEqual(report.lines.at(-1), { level: "ok", text: "✓ 1 closed Change" });
 });
