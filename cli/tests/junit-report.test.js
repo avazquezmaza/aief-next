@@ -98,3 +98,9 @@ test("parseJUnitReport: a > in a name, comments and captured output do not chang
   const report = parseJUnitReport(xml);
   assert.deepEqual([report.suiteCount, report.tests, report.failures], [1, 2, 1]);
 });
+
+test("parseJUnitReport: the text around a comment never joins into a tag", () => {
+  assert.equal(parseJUnitReport('<test<!-- x -->suite name="fake" tests="9">'), null);
+  const named = parseJUnitReport('<testsuite name="a <!-- b --> c" tests="2" failures="1"/>');
+  assert.deepEqual([named.suiteNames, named.tests, named.failures], [["a <!-- b --> c"], 2, 1]);
+});

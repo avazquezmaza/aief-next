@@ -15,13 +15,16 @@
 
 ## Verification
 
-- `npm test`: 984 pass, 0 fail, 0 skipped. Coverage: 99.13 % lines, 89.55 % branches, 97.92 % functions.
+- `npm test`: 985 pass, 0 fail, 0 skipped. Coverage: 99.13 % lines, 89.55 % branches, 97.92 % functions.
 - 22 deliberate mistakes in the new code: all make a test fail.
 - **Known Changes:** 590 compared with the previous code. What blocks a close is the same in all of them.
   The output of `verify --change` changes only in 32 open Changes, which now show notices.
 - `verify`, `verify --strict`, `verify --json` and `status` for whole projects: identical in 104 comparisons.
 - PR: https://github.com/avazquezmaza/aief-next/pull/131
 - Lint, `git diff --check` and `aief verify` clean.
+- CodeQL alert 8 on the PR (removing comments could join the text around them into a tag): comments and CDATA
+  are now skipped while reading, not removed. A new test fails with the previous code. Coverage and the
+  comparisons above were measured before this fix.
 
 ## Findings
 

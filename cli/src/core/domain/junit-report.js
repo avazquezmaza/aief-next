@@ -10,9 +10,10 @@
 
 import { renderProvenance } from "./evidence-provenance.js";
 
-// Quoted values may contain ">". Comments and CDATA are test output, not markup.
-const TESTSUITE_RE = /<testsuite\b((?:[^>"']|"[^"]*"|'[^']*')*)>|<\/testsuite\s*>/gi;
-const NOT_MARKUP_RE = /<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>/g;
+// Quoted values may contain ">". Comments and CDATA are test output, not markup:
+// they are matched whole and skipped, never removed, so the text around them
+// cannot join into a tag.
+const TOKEN_RE = /<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>|<testsuite\b((?:[^>"']|"[^"]*"|'[^']*')*)>|<\/testsuite\s*>/gi;
 const ATTR_RE = /(\w[\w:-]*)="([^"]*)"/g;
 
 function num(value) {
@@ -40,10 +41,10 @@ function sumSuites(suites) {
 //   errors, skipped, time, passed } | null (no <testsuite> element found).
 // Suites inside another suite are part of it: they are not counted apart.
 export function parseJUnitReport(content) {
-  const text = String(content || "").replace(NOT_MARKUP_RE, "");
   const root = { nested: [] };
   const open = [root];
-  for (const match of text.matchAll(TESTSUITE_RE)) {
+  for (const match of String(content || "").matchAll(TOKEN_RE)) {
+    if (match[0].startsWith("<!")) continue;
     if (match[1] === undefined) { if (open.length > 1) open.pop(); continue; }
     const suite = { attrs: Object.fromEntries([...match[1].matchAll(ATTR_RE)].map((a) => [a[1], a[2]])), nested: [] };
     open.at(-1).nested.push(suite);
