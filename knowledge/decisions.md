@@ -4,6 +4,29 @@ Key decisions behind AIEF Next. Each entry follows a lightweight ADR format: dec
 
 ---
 
+## ADR-045: A Change with only change.md is Light, and its closing rules block from 4.4
+
+**Status: Accepted when Change 0182 is merged. The owner approved three depths, including Light, on 2026-12-28.
+Implemented in [Change 0182](../changes/0182-read-light-changes/).**
+
+**Decision.** A Change whose only file is `change.md` is Light. No field declares it. `change.md` must have
+`Scope`, `Why light`, `Acceptance Criteria` and `Verification`. A `(human)`, `(review)` or `(gate:…)` item, a
+`Decision` section, and the types Analysis, Definition and Enrichment are errors: that work needs the other files.
+
+The rules of ADR-044 block a Light Change already in 4.4. They are notices for other Changes to protect work in
+progress, and no known Change has this form.
+
+**Context.** A `Fix` needs as many words as any other Change. AIEF 4.3 reports a Light Change as three missing
+files, so a release must read the form before another one creates it.
+
+**Consequences.** A Change that lost its other three files is still an error, unless its `change.md` has the
+four sections. A Light Change cannot accept a failed check, because that needs a `(human)` item. Once a project has
+a Light Change, everyone who verifies it needs 4.4 or later.
+
+**Limits.** AIEF cannot tell whether work is simple. `Why light` is there for the reviewer to disagree with.
+
+---
+
 ## ADR-044: One closing contract; what evidence declares is not proof; new rules warn in 4.4 and block in 5.0
 
 **Status: Accepted (2026-12-28), by the project owner. First part implemented in [Change 0180](../changes/0180-closing-rules-as-warnings/).**

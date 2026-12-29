@@ -66,7 +66,7 @@ export function close(args) {
   // --evidence-from <path> (Change 0071): AIEF never executes a test, a
   // command, or reaches the network (ADR-021) — this only reads a report
   // file the user's own test runner/CI already produced, and fills in
-  // evidence.md's ## Verification section with it. Runs before the
+  // evidence.md's ## Verification section (change.md's, when Light) with it. Runs before the
   // readiness check below, so a freshly-captured report is reflected in it.
   if (typeof parsed["evidence-from"] === "string") {
     const reportPath = parsed["evidence-from"];
@@ -81,12 +81,13 @@ export function close(args) {
     // what AIEF hashed and what it actually parsed.
     const provenance = buildProvenance(reportPath, reportContent, "aief close --evidence-from", "junit-xml", process.cwd());
     const verificationBody = renderCapturedVerification(reportPath, report, provenance);
-    const evidencePath = path.join(changeDir, "evidence.md");
+    const evidenceFile = change.light ? "change.md" : "evidence.md";
+    const evidencePath = path.join(changeDir, evidenceFile);
     const currentEvidence = read(evidencePath);
     const updatedEvidence = replaceOrAppendEvidenceSection(currentEvidence, "Verification", "Captured from `", verificationBody);
     if (updatedEvidence !== currentEvidence) {
       writeFile(evidencePath, updatedEvidence, true);
-      console.log(`Captured ${report.tests} test(s) (${report.failures} failed, ${report.errors} error(s)) from ${reportPath} into ${name}/evidence.md's Verification section.\n`);
+      console.log(`Captured ${report.tests} test(s) (${report.failures} failed, ${report.errors} error(s)) from ${reportPath} into ${name}/${evidenceFile}'s Verification section.\n`);
       change = loadChange(changeDir); // re-read: evidenceState may have changed
     }
   }
@@ -101,7 +102,7 @@ export function close(args) {
   }
   else for (const problem of problems) console.log(`○ ${problem}`);
   // ADR-044: notices in 4.4, so that a project can adapt before 5.0 blocks.
-  for (const problem of closingProblems(change)) console.log(`! AIEF 5.0 will not close this: ${problem}`);
+  for (const problem of closingProblems(change).filter((p) => !problems.includes(p))) console.log(`! AIEF 5.0 will not close this: ${problem}`);
   printOpenDependencies(change.basename);
   if (!parsed.yes) { printNext(blocked ? "resolve the items above, then: aief close --yes" : "aief close --yes"); return; }
   if (blocked) { console.error("\nNot closed: resolve the items above first."); process.exitCode = 1; return; }

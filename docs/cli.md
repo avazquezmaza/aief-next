@@ -80,6 +80,10 @@ stop it from closing; in 5.0 they will (ADR-044).
 | `Failed: …`, or an imported report with failures | Fix it, or a person checks `- [x] (human) Accepted: <what>` |
 | `Not run: …` | Run it, or a person accepts it in the same way |
 
+A Light Change (only `change.md`, see [Concepts — Change](concepts.md#change)) is blocked by these rules from
+4.4, because no earlier work has that form (ADR-045). Its result is read from `## Verification` in
+`change.md`, and `--evidence-from` writes there. It cannot accept a failure: fix it, or add the other files.
+
 AIEF reads what `evidence.md` declares. It runs nothing and cannot confirm that a result is true.
 
 `--evidence-from <path>` is deliberately not required to be project-local: CI systems commonly

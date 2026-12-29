@@ -186,7 +186,8 @@ action, or an error when none is open.
 
 ## Verification
 
-`aief verify` runs **Structural Verification**: are the Change's required files present, is
+`aief verify` runs **Structural Verification**: are the Change's required files present (or, in a
+[Light Change](concepts.md#change), the required sections of `change.md`), is
 evidence classified as more than a placeholder, how many tasks are still open. `aief verify
 --strict` adds objective completeness checks (untouched placeholders, unresolved TODO/TBD,
 unchecked `(human)`/`(review)` approvals in `tasks.md` or in `spec.md`'s Acceptance Criteria).

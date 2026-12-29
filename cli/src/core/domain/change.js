@@ -1,6 +1,6 @@
-// The Change domain model. A Change is fully derived from its four files
-// (change.md, spec.md, tasks.md, evidence.md) — no hidden state, matching
-// ADR-009. loadChange() is a minimal loader, not a repository: it reads one
+// The Change domain model. A Change is fully derived from its files —
+// change.md, spec.md, tasks.md and evidence.md, or change.md alone when it is
+// Light (ADR-045) — with no hidden state, matching ADR-009. loadChange() is a minimal loader, not a repository: it reads one
 // Change directory and returns a plain object with its raw file contents plus
 // the small set of derived flags every verification rule actually needs
 // (missing/empty files, closed, type, evidence-placeholder, open task count).
@@ -351,8 +351,10 @@ export function parseDependsOn(changeMd) {
   return ids;
 }
 
-// Reads the four required Change files and reports which are missing or
-// empty.
+// Reads the Change files and reports which are missing or empty. A Change whose
+// only file is change.md is Light: nothing is missing, and change-verifier.js
+// asks change.md for what the other files would hold (ADR-045). A design.md
+// belongs to a larger Change, so then the other files are missing.
 export function readChangeFiles(changeDir) {
   const files = {};
   const missing = [];
@@ -365,7 +367,8 @@ export function readChangeFiles(changeDir) {
     if (!fileExists) missing.push(file);
     else if (!content.trim()) empty.push(file);
   }
-  return { files, missing, empty };
+  const light = missing.length === CHANGE_FILES.length - 1 && !missing.includes("change.md") && !fs.existsSync(path.join(changeDir, "design.md"));
+  return { files, missing: light ? [] : missing, empty, light };
 }
 
 // Loads a Change from its directory: raw file contents plus every flag
@@ -373,15 +376,18 @@ export function readChangeFiles(changeDir) {
 // checkChangeReadiness() (used by `verify` and `close` respectively) read
 // the same derived values instead of recomputing them differently.
 export function loadChange(changeDir) {
-  const { files, missing, empty } = readChangeFiles(changeDir);
+  const { files, missing, empty, light } = readChangeFiles(changeDir);
   const status = parseChangeStatus(files["change.md"]);
-  const evidenceState = classifyEvidence(files["evidence.md"]);
+  // In a Light Change, `## Verification` in change.md is the evidence.
+  const evidenceState = !light ? classifyEvidence(files["evidence.md"])
+    : evidenceSectionIsPlaceholder(files["change.md"], "Verification") ? "placeholder" : "complete";
   return {
     dir: changeDir,
     basename: path.basename(changeDir),
     files,
     missing,
     empty,
+    light,
     closed: status.state === "closed",
     // "closed" | "open" | "unknown" — `unknown` means a status was declared and
     // could not be interpreted; the verifier turns it into an explicit error
@@ -393,7 +399,7 @@ export function loadChange(changeDir) {
     // "placeholder" | "partial" | "complete" (finding F3).
     evidenceState,
     evidencePlaceholder: evidenceState === "placeholder",
-    openTasksCount: countOpenTasks(files["tasks.md"]),
+    openTasksCount: countOpenTasks(files[light ? "change.md" : "tasks.md"]),
     dependsOn: parseDependsOn(files["change.md"]),
     // AIEF 4.0 no longer reads manifest.json (ADR-038); verify names a
     // leftover one so its author knows it has no effect.

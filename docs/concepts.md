@@ -17,6 +17,29 @@ changes/0001-add-login/
 └── evidence.md    # what actually happened, verified
 ```
 
+A small, clear and reversible Change can be **Light** (ADR-045): `change.md` is its only file, with
+these sections. AIEF 4.4 reads, verifies and closes it; AIEF 5.0 will also create it.
+
+```markdown
+# Change
+## Type
+Fix
+## Scope
+Correct the install command in the README.
+## Why light
+One sentence, no behavior change, easy to undo.
+## Acceptance Criteria
+- [x] The command works when copied.
+## Verification
+- `npm install -g ./cli`: installed.
+## Status
+Open
+```
+
+A Light Change cannot hold a `(human)` or `(review)` item or a decision, and cannot be an Analysis,
+Definition or Enrichment. For any of those, add `spec.md`, `tasks.md` and `evidence.md`. Everyone who
+runs `aief verify` in the project needs AIEF 4.4 or later: 4.3 reports the three files as missing.
+
 A Change is **open** until its `change.md` carries a `## Status / Closed` section (written only by
 `aief close --yes`). **The files are the only source of truth**: there is no database, no session
 state, no hidden flag. Selection is always derived by reading `changes/` fresh.

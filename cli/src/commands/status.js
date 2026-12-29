@@ -120,6 +120,7 @@ function statusSingleChange(parsed) {
   const change = loadChange(changeDir);
   console.log(`Change: ${name}`);
   console.log(`Status: ${change.closed ? "closed" : "open"}`);
+  if (change.light) console.log("Depth: light (change.md only)");
   if (change.dependsOn.length) console.log(`Depends on: ${change.dependsOn.join(", ")}`);
 
   if (parsed.next) {
