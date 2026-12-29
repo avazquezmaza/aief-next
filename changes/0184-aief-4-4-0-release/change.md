@@ -36,4 +36,4 @@ before 5.0.
 
 ## Status
 
-In Progress
+Closed (2026-12-29)

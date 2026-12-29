@@ -7,4 +7,4 @@
 - [x] Check the docs for the old version; regenerate diagrams.
 - [x] Run tests, lint, audit, `aief verify` and `git diff --check`.
 - [x] Update evidence.md
-- [ ] (human) Approve 4.4.0 release readiness before close.
+- [x] (human) Approve 4.4.0 release readiness before close.
