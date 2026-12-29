@@ -21,6 +21,7 @@ AIEF 4.4.0 is prepared: version, release notes and release index. The tag and th
   - `aief guardrails install --approval-hook` replaces the old guard.
   - `aief verify` passes, and `aief close` shows the new notices for a Change that is still the template.
 - No current document names 4.3. `aief verify` and `git diff --check` clean.
+- PR: https://github.com/avazquezmaza/aief-next/pull/135
 
 ## Findings
 
