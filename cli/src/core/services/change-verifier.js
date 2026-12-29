@@ -26,6 +26,28 @@ function checkEnrichmentChange(change) {
   return problems;
 }
 
+// What makes a Change with only change.md a valid Light Change (ADR-045). AIEF
+// cannot tell whether work is simple, so it refuses what needs the other files:
+// approvals, decisions and the types built on them. A Change that lost its other
+// files does not have these sections, so it is still an error.
+const LIGHT_SECTIONS = ["Scope", "Why light", "Acceptance Criteria", "Verification"];
+const TYPES_NEVER_LIGHT = ["analysis", "definition", "enrichment"];
+const ADD_FILES = "add spec.md, tasks.md and evidence.md";
+
+function lightChangeProblems(change) {
+  const changeMd = change.files["change.md"];
+  const has = (title) => findSection(changeMd, title, { splitTitle: true, anyLineBreak: true }) !== null;
+  const absent = LIGHT_SECTIONS.filter((title) => !has(title));
+  const problems = [];
+  if (absent.length) problems.push(`only change.md exists and it has no section: ${absent.join(", ")} — write what is missing for a Light Change, or ${ADD_FILES}`);
+  if (TYPES_NEVER_LIGHT.includes(change.type)) problems.push(`Type ${change.type} cannot be a Light Change — ${ADD_FILES}`);
+  if (has("Decision") || has("Decision (human)")) problems.push(`a Light Change cannot hold a Decision — ${ADD_FILES}`);
+  for (const line of parseApprovalLines(changeMd.replace(/[\r\u2028\u2029]/g, "\n"))) {
+    problems.push(`a Light Change cannot hold a (${line.label}) approval: "${line.text}" — ${ADD_FILES}`);
+  }
+  return problems;
+}
+
 // Change 0150 (Analysis 0149, C0149-F1): `[-]` resolves an ordinary task
 // but must not resolve a `(human)` or `(review)` approval — otherwise an
 // approval can be skipped silently. `(gate:<id>)` lines already behave this
@@ -114,7 +136,11 @@ export function definitionDecisionOutcomeProblem(change) {
 function emptySectionProblems(change) {
   const problems = [];
   const changeMd = change.files?.["change.md"] || "";
-  const specMd = change.files?.["spec.md"] || "";
+  const specFile = change.light ? "change.md" : "spec.md";
+  const specMd = change.files?.[specFile] || "";
+  if (change.light) {
+    for (const title of ["Scope", "Why light"]) if (sectionHasContent(changeMd, title) === false) problems.push(`change.md ${title} is empty`);
+  }
   if (sectionHasContent(changeMd, "Success Criteria") === false) problems.push("change.md Success Criteria is still the scaffold placeholder");
   if (sectionHasContent(changeMd, "In scope") === false) problems.push("change.md Scope › In scope is still the scaffold placeholder");
   if (sectionHasContent(changeMd, "Out of scope") === false) problems.push("change.md Scope › Out of scope is still the scaffold placeholder");
@@ -127,7 +153,7 @@ function emptySectionProblems(change) {
   // tasks.md (Change 0075). This exact-string check only ever recognized
   // "-", so an author who typed "* [ ]" instead had this placeholder
   // silently accepted as real content under --strict (Change 0109).
-  if (sectionHasContent(specMd, "Acceptance Criteria", { anyLineBreak: true, emptyCheckboxes: true }) === false) problems.push("spec.md Acceptance Criteria is empty");
+  if (sectionHasContent(specMd, "Acceptance Criteria", { anyLineBreak: true, emptyCheckboxes: true }) === false) problems.push(`${specFile} Acceptance Criteria is empty`);
   return problems;
 }
 
@@ -200,6 +226,7 @@ function statusProblem(change) {
 // (the safety property — nobody closes on an empty template), while residual
 // "Pending." markers inside real evidence no longer do (finding F3).
 export function checkChangeReadiness(change) {
+  if (change.light) return lightReadiness(change);
   const evidenceProblem =
     change.evidenceState === "placeholder" ? "evidence.md has not been completed yet"
       : change.evidenceState === "partial" ? "evidence.md is only partially completed (placeholders still dominate)"
@@ -227,34 +254,54 @@ export function checkChangeReadiness(change) {
   ];
 }
 
+// A Light Change is new in 4.4, so no work in progress depends on softer rules:
+// closingProblems() blocks it from the start (ADR-045).
+function lightReadiness(change) {
+  if (change.empty.length) return ["change.md is empty"];
+  const status = statusProblem(change);
+  return [
+    ...(status ? [status] : []),
+    ...lightChangeProblems(change),
+    ...(change.evidenceState === "complete" ? [] : ["change.md Verification has not been completed yet"]),
+    ...closingProblems(change)
+  ];
+}
+
 // The closing rules that ADR-044 adds: what AIEF 5.0 will require before a Change
-// closes, beyond checkChangeReadiness(). In 4.4 they are notices, shown by
+// closes, beyond checkChangeReadiness(). For a Change with four files, in 4.4 they are notices, shown by
 // `aief close` and `aief verify --change` for an open Change. To make them
 // block, add them to checkChangeReadiness(). A closed Change is never judged.
 export function closingProblems(change) {
   if (change.closed) return [];
   const specMd = change.files?.["spec.md"] || "";
-  const evidenceMd = change.files?.["evidence.md"] || "";
+  const evidenceFile = change.light ? "change.md" : "evidence.md";
+  const evidenceMd = change.files?.[evidenceFile] || "";
   const problems = emptySectionProblems(change);
 
-  // Unlabeled criteria only: (human) and (review) ones already block.
-  const section = findSection(specMd, "Acceptance Criteria", { splitTitle: true, anyLineBreak: true });
-  if (!section) problems.push("spec.md has no Acceptance Criteria section");
-  const criteria = section?.body || "";
-  const unchecked = (criteria.match(/^[ \t]*[-*+][ \t]*\[ \][ \t]*(?!\((?:human|review)\))\S/gim) || []).length;
-  if (unchecked) problems.push(`${unchecked} unchecked Acceptance Criteria in spec.md`);
+  if (change.light) {
+    // Criteria and optional tasks are in one file, and none carries an approval.
+    if (change.openTasksCount) problems.push(`${change.openTasksCount} unchecked item(s) in change.md`);
+  } else {
+    // Unlabeled criteria only: (human) and (review) ones already block.
+    const section = findSection(specMd, "Acceptance Criteria", { splitTitle: true, anyLineBreak: true });
+    if (!section) problems.push("spec.md has no Acceptance Criteria section");
+    const criteria = section?.body || "";
+    const unchecked = (criteria.match(/^[ \t]*[-*+][ \t]*\[ \][ \t]*(?!\((?:human|review)\))\S/gim) || []).length;
+    if (unchecked) problems.push(`${unchecked} unchecked Acceptance Criteria in spec.md`);
+  }
 
   // An untouched or partial evidence.md is reported by the readiness rules.
   if (change.evidenceState !== "complete") return problems;
   const { failed, notRun, passed } = verificationOutcome(evidenceMd);
   const accepted = [...parseApprovalLines(change.files?.["tasks.md"]), ...parseSpecApprovalLines(specMd)]
     .some((line) => line.label === "human" && line.state === "checked" && /^accept(?:s|ed)?\b/i.test(line.text));
-  const accept = 'a person can accept it with a checked "(human) Accepted: ..." item';
+  const accept = change.light ? `fix it, or ${ADD_FILES} so that a person can accept it`
+    : 'a person can accept it with a checked "(human) Accepted: ..." item';
   if (!accepted) {
-    for (const line of failed) problems.push(`evidence.md declares a failed verification: "${line}" — ${accept}`);
-    for (const line of notRun) problems.push(`evidence.md declares a check that was not run: "${line}" — ${accept}`);
+    for (const line of failed) problems.push(`${evidenceFile} declares a failed verification: "${line}" — ${accept}`);
+    for (const line of notRun) problems.push(`${evidenceFile} declares a check that was not run: "${line}" — ${accept}`);
   }
-  if (!passed && !failed.length && !notRun.length) problems.push("evidence.md shows no verification: a command, a `Manual:` check or an imported report");
+  if (!passed && !failed.length && !notRun.length) problems.push(`${evidenceFile} shows no verification: a command, a \`Manual:\` check or an imported report`);
   return problems;
 }
 
@@ -309,19 +356,20 @@ export function verifyProject({ hasReadme, hasAgents, hasChangesDir, hasKnowledg
 function addChangeLines(report, change, cwd, strict = false) {
   const name = path.relative(cwd, change.dir);
   if (!change.missing.length && !change.empty.length) {
-    const enrichmentProblems = change.type === "enrichment" ? checkEnrichmentChange(change) : [];
+    const structuralProblems = change.light ? lightChangeProblems(change)
+      : change.type === "enrichment" ? checkEnrichmentChange(change) : [];
     // An uninterpretable status is reported before anything else: while it
     // stands, every other judgment about this Change rests on a guess (F1).
     const status = statusProblem(change);
     if (status) addLine(report, "error", `✗ ${name}: ${status}`);
-    if (enrichmentProblems.length) {
-      for (const p of enrichmentProblems) addLine(report, "error", `✗ ${name}: ${p}`);
+    if (structuralProblems.length) {
+      for (const p of structuralProblems) addLine(report, "error", `✗ ${name}: ${p}`);
     } else if (status) {
       // already reported
     } else if (change.evidenceState === "complete") {
       addLine(report, "ok", `✓ ${name}${change.closed ? " (closed)" : ""}`);
     } else if (change.closed) {
-      addLine(report, "warn", `! ${name} is closed but evidence.md was never completed`);
+      addLine(report, "warn", `! ${name} is closed but ${change.light ? "its Verification" : "evidence.md"} was never completed`);
     } else if (change.evidenceState === "partial") {
       addLine(report, "info", `○ ${name} — in progress (evidence partially completed; placeholders still dominate)`);
     } else {
@@ -371,7 +419,8 @@ export function verifyChange(change, cwd, strict = false) {
   addLine(report, "info", `Verified Change: ${path.relative(cwd, change.dir)}`);
   addChangeLines(report, change, cwd, strict);
   const reported = strict ? checkStrictCompleteness(change) : [];
-  for (const p of closingProblems(change).filter((p) => !reported.includes(p))) addLine(report, "warn", `! AIEF 5.0 will not close this: ${p}`);
+  const notice = change.light ? "this Change cannot close yet" : "AIEF 5.0 will not close this";
+  for (const p of closingProblems(change).filter((p) => !reported.includes(p))) addLine(report, "warn", `! ${notice}: ${p}`);
   if (!report.passed) setNext(report, "fix the issues above, then run aief verify again");
   else if (change.closed) setNext(report, "aief status");
   else if (change.evidenceState !== "complete") setNext(report, `aief prompt --change ${change.basename}, then aief close --change ${change.basename}`);

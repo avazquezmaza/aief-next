@@ -2,7 +2,7 @@
 name: aief-change
 description: Work an AIEF Change in this project — select one, read its change.md/spec.md/tasks.md, implement within scope, verify, record evidence.md, and close when approved. Use whenever asked to work on, implement, continue, verify or close a Change; when a Change id (e.g. "0012", "changes/0012-...") is mentioned; or when aief, change.md, spec.md, tasks.md or evidence.md come up in a request about this project's work. Not for general questions about how AIEF itself is built.
 metadata:
-  version: 2.1.0
+  version: 2.2.0
   source: AIEF (installed by aief bootstrap / aief skill install — edit freely; AIEF never overwrites a modified copy)
 ---
 
@@ -32,6 +32,11 @@ Read in `changes/<id>-<slug>/`:
 - `change.md` — objective, in scope, out of scope, success criteria, `## Depends on`.
 - `spec.md` — requirements and acceptance criteria. Implement nothing it does not ask for.
 - `tasks.md` — the checklist, and which items are approvals.
+
+If `change.md` is the only file, it is a **Light Change**: its scope, acceptance criteria and
+verification are all there, and `## Why light` says why that is enough. Record the result in its
+`## Verification`. If the work turns out to need an approval, a decision or more scope, tell the user:
+it needs the other three files.
 
 Then the project documentation they point to.
 
