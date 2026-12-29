@@ -35,4 +35,4 @@ this repository, more with each Change. The open ones and the problems were hard
 
 ## Status
 
-In Progress
+Closed (2026-12-29)

@@ -18,6 +18,7 @@ characters.
   equal once the replaced lines are counted, including errors and exit code.
 - 5 deliberate mistakes in the new code: all make a test fail.
 - Lint, `git diff --check` and `aief verify` clean.
+- PR: https://github.com/avazquezmaza/aief-next/pull/134
 
 ## Findings
 
