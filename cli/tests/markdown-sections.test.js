@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { readHeadings, readSections, findSection } from "../src/core/domain/markdown-sections.js";
 import { sectionHasContent } from "../src/core/services/change-verifier.js";
 import { sectionBodySpan } from "../src/core/domain/evidence-sections.js";
-import { parseDependsOn } from "../src/core/domain/change.js";
+import { evidenceSectionIsPlaceholder, parseDependsOn } from "../src/core/domain/change.js";
 import { splitSections } from "../src/core/domain/definition-enrichment.js";
 
 const bodies = (markdown, options) => readSections(markdown, options).map((s) => [s.title, s.body]);
@@ -111,4 +111,12 @@ test("the defects pinned by Change 0174 are corrected", () => {
   const empty = "## Verification\n\n## Risks\n\nNone.\n";
   assert.equal(sectionBodySpan(empty, "Verification").bodyEnd, empty.indexOf("## Risks"));
   assert.deepEqual(sectionBodySpan("## Verification\r\n\r\nx\r\n", "Verification"), { bodyStart: 15, bodyEnd: 22 });
+});
+
+// Evidence placeholders: these two readings were covered only by the comparison
+// with the 4.3.0 readers, removed by Change 0179.
+test("an evidence section is found under an indented heading, and a bare ## does not end it", () => {
+  assert.equal(evidenceSectionIsPlaceholder("  ## Summary\n\nWork.\n", "Summary"), false);
+  assert.equal(evidenceSectionIsPlaceholder("## Summary\n\nPending.\n\n  ## Verification\n\nok\n", "Summary"), true);
+  assert.equal(evidenceSectionIsPlaceholder("## Summary\n\n##\n\nWork.\n", "Summary"), false);
 });
