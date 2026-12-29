@@ -21,7 +21,7 @@ import { buildEvent, buildHookContext } from "../core/services/hook-context.js";
 import { evaluateEvent, formatHookResultsBlock } from "../core/services/hook-service.js";
 import {
   cwd, exists, read, section, parseArgs, printNext, resolveExplicitChange, resolveImplicitChange,
-  changeType, evidenceIsPlaceholder, listStandards, promptSync
+  changeType, evidenceIsPlaceholder, listStandards, promptSync, warnRetired
 } from "./shared.js";
 
 // `aief prompt --set-assistant/--show-assistant/--clear-assistant` (Change
@@ -75,6 +75,8 @@ export function prompt(args) {
   const parsed = parseArgs("prompt", args);
   if (!parsed) return;
   const profile = typeof parsed.profile === "string" ? parsed.profile : "developer";
+  if (parsed.profile !== undefined) warnRetired("--profile");
+  if (parsed["list-skills"] === true) warnRetired("--list-skills");
   if (parsed["set-assistant"] !== undefined) return setAssistantPreference(typeof parsed["set-assistant"] === "string" ? parsed["set-assistant"] : "");
   if (parsed["clear-assistant"] === true) return clearAssistantPreference();
   if (parsed["show-assistant"] === true) return showAssistantPreference();
@@ -85,7 +87,7 @@ export function prompt(args) {
   const requested = typeof parsed.assistant === "string" ? parsed.assistant : (parsed._[0] || "");
   let assistant = requested.toLowerCase();
   if (requested && !hasAssistant(assistant)) {
-    console.error(`Unknown assistant "${requested}".\n\nKnown assistants:\n\n${assistantIds().map((a) => `- ${a}`).join("\n")}\n\nIf you meant a role, use:\n\n--profile ${requested}`);
+    console.error(`Unknown assistant "${requested}".\n\nKnown assistants:\n\n${assistantIds().map((a) => `- ${a}`).join("\n")}\n\nIf you meant a role, say it in your request to the assistant.`);
     process.exitCode = 1;
     return;
   }
@@ -184,6 +186,7 @@ export function prompt(args) {
       process.exitCode = 1;
       return;
     }
+    warnRetired(`--skill ${requestedSkillId}`);
     skillSection = renderSkillSection(result);
   }
   // CRLF/LF tolerant, via the shared changeType() helper — a Change written on

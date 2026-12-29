@@ -12,7 +12,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { slugify, writeFile } from "./shared.js";
+import { slugify, warnRetired, writeFile } from "./shared.js";
 import { assistantIds } from "../core/domain/assistant-resolver.js";
 import { GUARDRAIL_ASSISTANTS } from "../core/domain/guardrails.js";
 
@@ -47,7 +47,7 @@ const COMMAND_HELP = {
     reads: "Project signals (package.json, README.md, docs).",
     writes: "changes/<next-id>-analyze-current-architecture/ (or the name you pass).",
     example: "aief analyze",
-    next: "aief prompt --profile architect."
+    next: "aief prompt."
   },
   "new-change": {
     purpose: "Create a new Change skeleton (change.md, spec.md, tasks.md, evidence.md). --depends-on <id>[,<id>...] writes a ## Depends on section naming existing Changes. --type definition scaffolds a pre-implementation Definition Change (context, open questions, decisions requiring human approval) instead of the default general skeleton. --type fix|feature|documentation|analysis|general writes that ## Type (case and aliases ignored); an unknown type fails before anything is created.",
@@ -78,7 +78,7 @@ const COMMAND_HELP = {
     when: "After creating a Change. With several open Changes, name the target with --change <id>. Use --set-assistant/--show-assistant/--clear-assistant to manage the saved project preference.",
     reads: "AGENTS.md, assistant files, AIEF_ASSISTANT, knowledge/assistant.json, profiles and the selected Change (implicit only when exactly one Change is open).",
     writes: "Nothing for a normal prompt (including the interactive TTY choice — that applies to the current run only, never saved). --set-assistant writes/overwrites knowledge/assistant.json; --clear-assistant deletes it if present. --show-assistant writes nothing.",
-    example: "aief prompt gemini --profile architect --change 0002-add-login   (single open Change: aief prompt gemini; set a default: aief prompt --set-assistant claude)",
+    example: "aief prompt gemini --change 0002-add-login   (single open Change: aief prompt gemini; set a default: aief prompt --set-assistant claude)",
     next: "Paste the prompt into your assistant; afterwards aief verify."
   },
   verify: {
@@ -130,7 +130,7 @@ const COMMAND_HELP = {
     next: "Fill in the release notes, then tag the release."
   },
   "use-profile": {
-    purpose: "Print a minimal prompt header for a role profile.",
+    purpose: "Print a minimal prompt header for a role profile. Retired in AIEF 5.0: say the role in your request instead.",
     when: "When you want the assistant to act as a specific role.",
     reads: "Nothing.",
     writes: "Nothing.",
@@ -176,7 +176,7 @@ export function commandRemoved(oldName) {
   process.exitCode = 1;
 }
 
-export function useProfile(profile) { console.log(`Use AGENTS.md.\n\nAct as the ${slugify(profile || "developer")} profile.\n\nWork only on the active Change.\n`); }
+export function useProfile(profile) { warnRetired("use-profile"); console.log(`Use AGENTS.md.\n\nAct as the ${slugify(profile || "developer")} profile.\n\nWork only on the active Change.\n`); }
 export function release(version) { const clean = String(version || "").replace(/^v/, ""); if (!clean) { console.error("Version is required. Example: aief release 0.1.0"); process.exitCode = 1; return; } const file = path.join("releases", `v${clean}.md`); const created = writeFile(file, `# Release v${clean}\n\n## Summary\n\n-\n\n## Verification\n\n-\n`); console.log(created ? `Created release notes: ${file}` : `Release notes already exist (not overwritten): ${file}`); }
 export function printVersion() {
   // One extra ".." vs. cli.js's own original version of this function: this

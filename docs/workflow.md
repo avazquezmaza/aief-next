@@ -60,6 +60,8 @@ are defined in the same contract but not yet built — requesting one fails loud
 
 ## Skills Runtime
 
+> Retired in AIEF 5.0. `--skill` prints what to use instead (Change 0181).
+
 `aief prompt --skill <id>` attaches one registered Skill's output to the generated prompt, after
 every other context block. A Skill reports one of seven statuses; only `ready` carries real
 instructions — every other status (`not_applicable`, `blocked`, `unsupported`, `completed`) is

@@ -100,6 +100,8 @@ Inference `[I]` / Assumption `[S]`, always requiring human review before impleme
 
 ## Skill
 
+> `aief prompt --skill` is retired in AIEF 5.0 (Change 0181). The `aief-change` skill stays.
+
 A versioned, registered capability that `aief prompt --skill <id>` can attach to a generated
 prompt. A Skill declares what it needs and what it's allowed to do (its `capabilities`), and
 reports one of seven honest statuses (`ready`, `completed`, `not_applicable`, `blocked`,

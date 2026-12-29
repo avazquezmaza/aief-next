@@ -119,6 +119,8 @@ default. See `assistant-resolver.js`.
 
 ## Profiles — `profiles/`
 
+> Retired in AIEF 5.0 (Change 0181). Say in your request whether the assistant implements or reviews.
+
 Role guidance selected explicitly per Change with `--profile <role>` (e.g. `architect`,
 `developer`) — never auto-detected. `aief use-profile <role>` prints the minimal header alone;
 `aief prompt --profile <role>` includes it as part of a full Change-aware prompt.

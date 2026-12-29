@@ -49,9 +49,9 @@ both now print a one-line redirect and exit 1.
 | `aief enrich <provider> <source-id> [--file path]` | The Requirement Source, read-only | A new Change (`Requires Human Review`) | Seed a Change from Jira/manual instead of an idea. See [Workflow — Requirement Sources](workflow.md#starting-from-a-requirement-source). |
 | `aief propose "<idea>"` | `changes/` | A local Change + `proposal.md` | Turn an idea into a proposal. Never runs an external tool (ADR-038 removed OpenSpec delegation). |
 | `aief propose --change <id>` | The existing Change | Only `proposal.md` inside it | Continue an existing Change (e.g. after `enrich` + Human Review) without forking a new one. |
-| `aief prompt [assistant] [--profile role] [--change id]` | `AGENTS.md`, assistant file, `AIEF_ASSISTANT`, `knowledge/assistant.json`, profile, `knowledge/standards/`, the selected Change | Nothing | Generate a ready-to-paste, context-complete prompt. With no explicit assistant argument, resolves one automatically — see [Assistants](#assistants) below (Change 0061/ADR-031). Points to the installed `aief-change` skill, or includes the Change procedure when the assistant has none (Gemini, Cursor, generic — ADR-039). A `failed`/`invalid` Hook result is shown, never affecting the command's own exit code. |
-| `aief prompt --skill <id> [...]` | The Skill's declared context | Nothing | Attach one registered Skill's output to the prompt. Unknown id, or a `invalid`/`failed` Skill result, exits 1 before any prompt is printed. |
-| `aief prompt --list-skills` | The Skill registry | Nothing | List every registered Skill (id, version, title, description). |
+| `aief prompt [assistant] [--profile role] [--change id]` | `AGENTS.md`, assistant file, `AIEF_ASSISTANT`, `knowledge/assistant.json`, profile, `knowledge/standards/`, the selected Change | Nothing | Generate a ready-to-paste, context-complete prompt. `--profile` is **retired in 5.0** (Change 0181) and prints a notice on stderr: say the role in your request. With no explicit assistant argument, resolves one automatically — see [Assistants](#assistants) below (Change 0061/ADR-031). Points to the installed `aief-change` skill, or includes the Change procedure when the assistant has none (Gemini, Cursor, generic — ADR-039). A `failed`/`invalid` Hook result is shown, never affecting the command's own exit code. |
+| `aief prompt --skill <id> [...]` | The Skill's declared context | Nothing | Attach one registered Skill's output to the prompt. Unknown id, or a `invalid`/`failed` Skill result, exits 1 before any prompt is printed. **Retired in 5.0** (Change 0181): prints a notice on stderr. |
+| `aief prompt --list-skills` | The Skill registry | Nothing | List every registered Skill (id, version, title, description). **Retired in 5.0** (Change 0181): prints a notice on stderr. |
 | `aief prompt --set-assistant <name>` | The assistant registry | `knowledge/assistant.json` (creates or overwrites) | Persist the project's default assistant. Unknown `<name>` exits 1 and writes nothing (Change 0061/ADR-031). |
 | `aief prompt --show-assistant` | `AIEF_ASSISTANT`, `knowledge/assistant.json`, assistant files | Nothing | Report the configured preference, the resolved assistant, and its source. |
 | `aief prompt --clear-assistant` | `knowledge/assistant.json` | Deletes `knowledge/assistant.json` if present | Remove the saved preference. Exit 0, no error, if nothing was saved. |
@@ -101,7 +101,7 @@ Change is structurally sound to keep working on, while `close` confirms it isn't
 
 | Command | Reads | Writes | Purpose |
 |---|---|---|---|
-| `aief use-profile <role>` | Nothing | Nothing | Print a minimal prompt header for a role, without a full Change context. |
+| `aief use-profile <role>` | Nothing | Nothing | Print a minimal prompt header for a role, without a full Change context. **Retired in 5.0** (Change 0181): prints a notice on stderr. |
 | `aief release <version>` | `releases/` | `releases/v<version>.md` if it doesn't already exist | Scaffold release notes. |
 | `aief help [command]` / `aief explain <command>` | Nothing | Nothing | Self-documenting help. |
 

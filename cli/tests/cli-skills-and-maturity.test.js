@@ -333,7 +333,8 @@ test("unknown positional assistant fails with guidance — never a silent fallba
   assert.equal(r.status, 1);
   assert.match(r.out, /Unknown assistant "architect"/);
   assert.match(r.out, /- claude/);
-  assert.match(r.out, /--profile architect/);
+  assert.match(r.out, /If you meant a role, say it in your request/);
+  assert.doesNotMatch(r.out, /--profile/); // retired in 5.0 (Change 0181)
   assert.doesNotMatch(r.out, /Copy this prompt/);
 });
 
