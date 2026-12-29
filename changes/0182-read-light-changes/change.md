@@ -37,4 +37,4 @@ three missing files, so everyone in a project needs a version that reads the for
 
 ## Status
 
-In Progress
+Closed (2026-12-29)

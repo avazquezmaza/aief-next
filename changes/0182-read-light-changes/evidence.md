@@ -20,6 +20,7 @@ AIEF reads, verifies and closes a Change that has only `change.md`. Nothing chan
 - **Known Changes:** 594 compared with `main`, 15 fields each: 0 differences. None has only `change.md`.
 - `verify`, `verify --strict`, `verify --json` and `status` in whole projects: identical in 104 comparisons.
 - Lint, `git diff --check` and `aief verify` clean.
+- PR: https://github.com/avazquezmaza/aief-next/pull/133
 
 ## Findings
 
