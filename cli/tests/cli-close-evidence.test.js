@@ -147,7 +147,7 @@ test("close --yes marks a ready Change as Closed; the Change stops being active"
   assert.equal(closed.status, 0);
   assert.match(closed.out, /✓ Closed changes\/0001-thing/);
   assert.match(fs.readFileSync(path.join(changeDir, "change.md"), "utf8"), /## Status\n\nClosed \(\d{4}-\d{2}-\d{2}\)/);
-  const verify = aief(dir, ["verify"]);
+  const verify = aief(dir, ["verify", "--change", "0001"]);
   assert.match(verify.out, /0001-thing \(closed\)/);
   const noOpen = aief(dir, ["prompt"]);
   assert.equal(noOpen.status, 1);
@@ -231,7 +231,7 @@ test("close works when change.md prose merely mentions \"## Status\"", () => {
   const closed = aief(dir, ["close", "--yes"]);
   assert.equal(closed.status, 0);
   assert.match(fs.readFileSync(path.join(changeDir, "change.md"), "utf8"), /\n## Status\n\nClosed \(\d{4}-\d{2}-\d{2}\)/);
-  const verify = aief(dir, ["verify"]);
+  const verify = aief(dir, ["verify", "--change", "0001"]);
   assert.match(verify.out, /0001-thing \(closed\)/);
 });
 
