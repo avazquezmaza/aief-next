@@ -6,7 +6,7 @@ Key decisions behind AIEF Next. Each entry follows a lightweight ADR format: dec
 
 ## ADR-050: Profiles are retired; the request says the role
 
-**Status: Proposed. Accepted when Change 0190 is closed, after an independent review (ADR-014) and the owner's approval.
+**Status: Accepted (2026-12-30), by the project owner, after an independent review (ADR-014).
 Implemented in [Change 0190](../changes/0190-retire-profiles/).**
 
 **Decision.** AIEF has no Profile concept. Supersedes ADR-036, and with it what remained of ADR-012. The instruction
@@ -401,7 +401,7 @@ tracked or not — this Change records the decision, not the implementation.
 
 ## ADR-036: ADR-012's structured Profile model is amended down to what actually shipped — a named role selector, not a `goal`/`thinkingStyle`/`priorities`/`expectedOutputs`/`avoid` schema
 
-> **Superseded by ADR-050 when Change 0190 is closed.**
+> **Superseded by ADR-050 (2026-12-30).**
 
 **Status: Accepted (2026-09-01), by the project owner.**
 
@@ -1895,7 +1895,7 @@ The danger this ADR addresses is specific and predictable: AIEF 2.0 ships *on to
 
 ## ADR-012: Operational Profiles
 
-> **Superseded by ADR-036 and ADR-050 when Change 0190 is closed.**
+> **Superseded by ADR-036 and ADR-050 (2026-12-30).**
 
 **Status: Accepted (2026-07-05). Proposed 2026-07-04; revised twice after review (structured model; orthogonality principle). Acceptance of this ADR is the milestone — implementation (0025) is a separate decision, not yet started.**
 

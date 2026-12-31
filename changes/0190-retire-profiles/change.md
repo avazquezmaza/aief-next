@@ -31,3 +31,7 @@ Remove Profiles, a role name in the prompt that nothing defines, without breakin
 ## Depends on
 
 - 0189-retire-skills-runtime
+
+## Status
+
+Closed (2026-12-31)

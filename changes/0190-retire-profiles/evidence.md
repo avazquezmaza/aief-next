@@ -3,7 +3,7 @@
 ## Summary
 
 `aief prompt` names no role, `use-profile` says what to do instead, and `bootstrap` creates no `profiles/`. The role files of this
-repository are removed. Pending: the independent review and the owner's approval.
+repository are removed. The independent review and the owner's approval are done.
 
 ## Verification
 
@@ -41,7 +41,7 @@ The project owner ran two sessions of Antigravity CLI with Gemini on 2026-12-30:
 
 | Condition | State |
 |---|---|
-| An ADR that supersedes ADR-012 and ADR-036, and changes the hierarchy of ADR-004 | ADR-050, proposed until the owner approves it |
+| An ADR that supersedes ADR-012 and ADR-036, and changes the hierarchy of ADR-004 | ADR-050, accepted (2026-12-30) |
 | `use-profile` names the replacement and exits 1; the message names `prompt --review` | Done |
 | `--profile` exits 1 | **Not followed.** The owner decided on 2026-12-28 that old options are accepted during 5.x. The prompt without the role is complete, and the notice says that the option has no effect |
 | No `profiles/` in `bootstrap` and `status`; existing folders not touched | Done, with tests |
