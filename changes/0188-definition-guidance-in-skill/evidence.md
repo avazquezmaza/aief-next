@@ -7,6 +7,7 @@
 ## Verification
 
 - `npm test`: 959 pass, 0 fail. Lint, `git diff --check` and `aief verify` clean.
+- PR: https://github.com/avazquezmaza/aief-next/pull/139
 - **Update:** in a project with the 2.4.0 skill, `aief update` replaces it with 2.5.0. An edited copy stays as it is.
 - **`change-context`:** a test compares it with `aief status --change` and finds every fact there.
 

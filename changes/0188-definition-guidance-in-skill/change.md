@@ -28,3 +28,7 @@ The guidance of the two Definition Skills is in `aief-change`, so that the Skill
 ## Depends on
 
 - 0187-retire-hooks-runtime
+
+## Status
+
+Closed (2026-12-31)
