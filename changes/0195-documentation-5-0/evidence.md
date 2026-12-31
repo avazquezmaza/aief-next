@@ -12,7 +12,7 @@ first steps correct.
 - 108 runs of `verify` and `status` in known projects: identical.
 - Manual: the two diagrams that changed were opened and read.
 - README files and guides: 2,104 lines before, 1,963 after.
-- PR: pending
+- PR: https://github.com/avazquezmaza/aief-next/pull/147
 
 ## Findings
 

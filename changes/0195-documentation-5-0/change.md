@@ -29,3 +29,7 @@ The current documents describe the AIEF that exists, and a new user can finish a
 ## Depends on
 
 - 0194-closing-rules-block
+
+## Status
+
+Closed (2026-12-31)
