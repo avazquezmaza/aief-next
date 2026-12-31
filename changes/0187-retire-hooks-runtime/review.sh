@@ -9,7 +9,7 @@ R=$(cd "$(dirname "$0")/../.." && pwd); REVIEWER=${REVIEWER:-agy --no-server -i}
 mkdir -p "$1"; T=$(cd "$1" && pwd)
 HEAD=$(git -C "$R" rev-parse HEAD); BASE=$(git -C "$R" merge-base HEAD origin/main)
 copy() { # copy <folder> <commit>: no remote, so nothing can be pushed
-  git init -qb main "$T/$1"; git -C "$T/$1" fetch -q "$R" "$BASE"; git -C "$T/$1" reset -q --hard FETCH_HEAD
+  git init -qb empty "$T/$1"; git -C "$T/$1" fetch -q "$R" "$BASE"; git -C "$T/$1" switch -qc main FETCH_HEAD
   if [ "$2" != "$BASE" ]; then git -C "$T/$1" fetch -q "$R" "$2"; git -C "$T/$1" switch -qc review FETCH_HEAD; fi
   mkdir -p "$T/$1-bin"; printf '#!/bin/sh\nexec node "%s/cli/bin/aief.js" "$@"\n' "$T/$1" > "$T/$1-bin/aief"; chmod +x "$T/$1-bin/aief"
 }

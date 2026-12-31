@@ -25,7 +25,7 @@ Pending: the independent review and the owner's approval.
 
 ## Tests removed
 
-67 tests of the runtime itself, two of its lint rule, and three about its lines in `prompt` and `verify`. One test was added for
+67 tests of the runtime itself, two of its lint rule, and four about its lines in `prompt` and `verify`. One test was added for
 `Next:`. The test that `verify --change` writes nothing stays.
 
 ## Risks
