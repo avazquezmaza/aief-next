@@ -232,3 +232,18 @@ test("verify's Next agrees with close and status: work left means prompt, not cl
     assert.equal(aief(dir, ["close", "--yes"]).status, closes);
   }
 });
+
+// Change 0188: `status --change` must cover the change-context Skill before it is retired.
+test("status --change shows every fact of the change-context Skill", () => {
+  const dir = makeProject({ "README.md": "# x", "AGENTS.md": "# x" });
+  aief(dir, ["new-change", "first-thing"]);
+  aief(dir, ["new-change", "second-thing", "--depends-on", "0001-first-thing"]);
+  const { out } = aief(dir, ["prompt", "--skill", "change-context", "--change", "0002"]);
+  const skill = out.split("following it is not evidence that the work it describes was done.\n\n")[1].split("\n\n")[0].split("\n");
+  assert.deepEqual(skill.map((line) => line.split(":")[0].trim()).filter((label) => !label.startsWith("-")), ["Change", "Status", "Next", "Blockers", "Depends on"]);
+  const status = aief(dir, ["status", "--change", "0002"]).out;
+  for (const line of skill) {
+    const fact = line.replace(/^\s*-\s*|^(Next|Change):\s*|^Blockers:$/g, "").trim();
+    assert.ok(status.includes(fact), `status --change does not show "${fact}"`);
+  }
+});
