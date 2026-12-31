@@ -15,7 +15,7 @@ AIEF 5.0.0 is prepared: version, release notes, release index and a script to tr
 - `pilot.sh`, in disposable projects: the original is identical, byte by byte, and keeps its branch. The copy has no remotes, no `.env` and no link that leads
   out of it. It also works from a git worktree. It refuses an existing folder, a copy inside the project, and a project without AIEF.
 - Not run: the pilots in real projects. The owner runs them.
-- PR: pending
+- PR: https://github.com/avazquezmaza/aief-next/pull/149
 
 ## Acceptance criteria of the 5.0 plan
 
