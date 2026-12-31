@@ -20,7 +20,7 @@ const CLI_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."
 // or any environment that ran `npm ci` first) — skipped, not failed,
 // everywhere else. The rules themselves are still fully enforced on every
 // push/PR regardless, by the separate `lint` CI job, which does run
-// `npm ci` and lints the entire `src` tree including these three rules.
+// `npm ci` and lints the entire `src` tree including these two rules.
 let ESLint = null;
 try {
   ({ ESLint } = await import("eslint"));
@@ -83,6 +83,6 @@ test("architecture fitness: an Application Service importing a Domain Model (the
 test("architecture fitness: the real cli/src tree has zero violations of any of the above", { skip }, async () => {
   const eslint = new ESLint({ overrideConfigFile: path.join(CLI_ROOT, "eslint.config.js"), cwd: CLI_ROOT });
   const results = await eslint.lintFiles(["src/**/*.js"]);
-  const fitnessMessages = results.flatMap((r) => r.messages).filter((m) => m.ruleId === "no-restricted-imports" || m.ruleId === "no-restricted-properties");
+  const fitnessMessages = results.flatMap((r) => r.messages).filter((m) => m.ruleId === "no-restricted-imports");
   assert.deepEqual(fitnessMessages, []);
 });

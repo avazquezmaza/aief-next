@@ -363,9 +363,8 @@ export function verifyProject({ hasReadme, hasAgents, hasChangesDir, hasKnowledg
     if (!open.length) setNext(report, "no open Change — aief new-change <name> or aief analyze");
     else if (open.length === 1) {
       const activeChange = open[0];
-      // Follow the evidence classification, not a placeholder count: a Change
-      // whose evidence is complete must be pointed at `close`, never back at
-      // `prompt` (finding F3 — the hint used to send finished work to be redone).
+      // The same rules as `close` (ADR-048): recommend it only when it would
+      // accept the Change, and never send finished work back to `prompt`.
       if (!checkChangeReadiness(activeChange).length) setNext(report, `aief close --yes (active Change ${activeChange.basename} looks ready)`);
       else setNext(report, `aief prompt (work the active Change: ${activeChange.basename}), then aief close`);
     } else {

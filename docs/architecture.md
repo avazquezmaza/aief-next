@@ -66,7 +66,7 @@ A Change is a directory (`changes/<id>-<slug>/`) of plain files: `change.md`, `s
 evidence placeholder-or-not, open task count, approval lines, `## Depends on` — by reading those
 files directly, never from a separate index. `checkChangeReadiness()` (`change-verifier.js`) is the
 one readiness rule `close` applies, and `next-action.js` turns it into the single "what's next" that
-`status`, `prompt`, `verify` and Skills share.
+`status`, `prompt` and Skills share. The `Next:` line of `verify` applies the same rule.
 
 ### Reading sections
 

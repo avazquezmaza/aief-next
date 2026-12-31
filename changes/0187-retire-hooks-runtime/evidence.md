@@ -3,7 +3,7 @@
 ## Summary
 
 The Hooks Runtime is removed, and `Next:` in `verify` now gives the right command. `cli/src` goes from 7,037 to 6,481 lines.
-Pending: the independent review and the owner's approval.
+Gemini reviewed it twice. The owner's approval is pending.
 
 ## Verification
 
@@ -32,3 +32,32 @@ Pending: the independent review and the owner's approval.
 
 - A script that reads `Hook recommendation:` stops finding it.
 - Rollback: revert the pull request.
+
+## Independent review (ADR-014)
+
+The project owner ran two sessions of Antigravity CLI with Gemini on 2026-12-30:
+
+1. **Opinion without seeing the proposal:** [second-opinion.md](second-opinion.md), on the version before the removal. Result: REMOVE WITH
+   CONDITIONS. It found by itself that `Next:` did not replace the Hook, and proposed the same correction.
+2. **Review of the proposal:** below. No serious finding.
+
+| Condition | State |
+|---|---|
+| Consensus and the owner's approval | Consensus: yes. Approval: pending in `tasks.md` |
+| An ADR that supersedes ADR-020 | ADR-048, accepted with the merge |
+| `Next:` uses the readiness rules | Done, with a test |
+| Decide about `doctor --verbose` | Accepted, adds nothing and says so |
+| Clean removal, before the Skills Runtime | Done. A comment in `shared.js` was missing, and is corrected |
+
+## Review
+
+Reviewed by Antigravity CLI (Gemini), 2026-12-30, at commit 5d4205f. Independence: another tool.
+Not checked: `npm run lint` and the 6 ESLint tests in `cli/tests/architecture-fitness.test.js` (`cli/node_modules` is not installed in this copy); the external known-project comparison runs cited in `evidence.md` (not present in this repository).
+
+| ID | Severity | Finding | Status | Checked by |
+|---|---|---|---|---|
+| R1 | Minor | `docs/architecture.md:68-69` states that `next-action.js` turns `checkChangeReadiness()` into the single "what's next" shared by `status`, `prompt`, `verify` and Skills. `cli/src/commands/verify.js` and `cli/src/core/services/change-verifier.js` do not import or call `next-action.js`; `verify` calls `checkChangeReadiness()` directly (as `cli/src/core/services/next-action.js:23` reflects). | Fixed: the text says that `verify` applies the same rule | |
+| R2 | Minor | `cli/src/core/services/change-verifier.js:366-368` keeps an outdated comment ("a Change whose evidence is complete must be pointed at `close`, never back at `prompt`") directly above line 369, which now uses `!checkChangeReadiness(activeChange).length` and points incomplete readiness back to `prompt`. | Fixed: comment rewritten | |
+| R3 | Minor | `cli/tests/architecture-fitness.test.js:24` still refers to "these three rules" and line 85 still filters for `m.ruleId === "no-restricted-properties"`, which only belonged to the removed `src/hooks/**/*.js` lint rule in `cli/eslint.config.js`. | Fixed: both references removed | |
+
+Verdict: PASS WITH GAPS
