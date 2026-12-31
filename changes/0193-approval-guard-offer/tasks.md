@@ -19,4 +19,4 @@
 
 ## Approvals
 
-- [ ] (human) Approve ADR-052: `aief bootstrap` offers the approval guard
+- [x] (human) Approve ADR-052: `aief bootstrap` offers the approval guard

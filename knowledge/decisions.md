@@ -6,7 +6,8 @@ Key decisions behind AIEF Next. Each entry follows a lightweight ADR format: dec
 
 ## ADR-052: `aief bootstrap` offers the approval guard, and installs it only after a yes
 
-**Status: Proposed (2026-12-30). Implemented in [Change 0193](../changes/0193-approval-guard-offer/).**
+**Status: Accepted (2026-12-30), by the project owner.
+Implemented in [Change 0193](../changes/0193-approval-guard-offer/).**
 
 **Decision.** In a terminal, `aief bootstrap` ends by asking whether to install the approval guard. Only `y` or `yes` installs it.
 Without a terminal, or in CI, it does not ask and does not install. It asks for the chosen assistant; without one, for Claude Code, and for Gemini CLI when
