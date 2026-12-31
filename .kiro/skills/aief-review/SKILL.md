@@ -2,7 +2,7 @@
 name: aief-review
 description: Review the work of an AIEF Change independently, before it closes — read its criteria and its diff, look for ways it can fail, and record findings in the Change without modifying code. Use when asked to review, audit or give a second opinion on a Change, to give a `(review)` approval, or to confirm that review findings were fixed. Not for implementing a Change (use aief-change) or for a general code question.
 metadata:
-  version: 1.0.0
+  version: 1.1.0
   source: AIEF (installed by aief bootstrap / aief skill install — edit freely; AIEF never overwrites a modified copy)
 ---
 
@@ -28,7 +28,8 @@ Read in this order. Do not open `evidence.md` yet: the author's account would gu
    limit yourself to the files that the Change mentions.
 
 For each criterion, ask how it could still fail while the author believed it passed: empty or wrong input, partial
-failure, order, repetition, permissions, old data. Look also for work outside the scope, and for tests that only
+failure, order, repetition, permissions, old data. Look also where the change meets other parts of the system: callers,
+stored data, configuration and other services that still expect the old behavior. Look for work outside the scope, and for tests that only
 cover the case that works. Be stricter with security, personal data, payments and changes that cannot be undone.
 
 ## 3. Compare with the evidence
@@ -56,7 +57,8 @@ Verdict: FAIL
 
 - **Severity:** `Blocker` (wrong behavior, security or privacy problem, or a criterion that is not met), `Major` (likely
   error or important gap), `Minor` (can wait), `Question` (someone must answer it).
-- **Finding:** what fails, where, and how you know. Only report what you checked. Do not add praise.
+- **Finding:** what fails, where, how you know, and what must be corrected: code, tests, specification or evidence.
+  Only report what you checked. Do not add praise.
 - **Verdict:** `FAIL` with an open Blocker or Major, `PASS WITH GAPS` with others, `PASS` with none. With no findings, write
   no table and say what you checked.
 

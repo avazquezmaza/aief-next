@@ -1,4 +1,6 @@
 {
   "description": "sha256 of every aief-review SKILL.md AIEF shipped before the current template (ADR-047). An installed file matching one of these is unmodified and safe to replace.",
-  "sha256": []
+  "sha256": [
+    "9bc4c3c893a607557fa96e9ab615a1968a480b98fc0a5420cdd039aad9e2fdce"
+  ]
 }

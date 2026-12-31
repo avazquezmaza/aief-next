@@ -171,7 +171,6 @@ export const KNOWN_FLAGS = {
     profile: { type: "string" },
     change: { type: "string" },
     review: { type: "boolean" },
-    skill: { type: "string" },
     "list-skills": { type: "boolean" },
     "set-assistant": { type: "string" },
     "show-assistant": { type: "boolean" },
@@ -392,8 +391,8 @@ const RETIRED = {
   "--list-skills": "your assistant lists its own skills, aief-change included",
   "--skill adversarial-review": "aief prompt --review --change <id>, or the aief-review skill",
   "--skill change-context": "aief status --change <id>",
-  "--skill architecture-definition": "the aief-change skill, under Definition Changes",
-  "--skill data-definition": "the aief-change skill, under Definition Changes"
+  "--skill architecture-definition": "aief prompt --change <id>, or the aief-change skill, under Definition Changes",
+  "--skill data-definition": "aief prompt --change <id>, or the aief-change skill, under Definition Changes"
 };
 export function warnRetired(option) {
   console.warn(`! ${option} is retired in AIEF 5.0. Instead: ${RETIRED[option]}.\n`);
