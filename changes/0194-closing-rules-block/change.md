@@ -29,3 +29,7 @@ Feature
 ## Depends on
 
 - 0180-closing-rules-as-warnings
+
+## Status
+
+Closed (2026-12-31)

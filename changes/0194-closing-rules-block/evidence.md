@@ -11,7 +11,7 @@
 - Known projects, 539 closed Changes: none gives a different result.
 - Known projects, 75 open Changes: `verify` passes or fails as before. 10 could close in 4.4, and 5 of them now need something else.
 - 108 runs of `verify` and `status` for whole projects: identical.
-- PR: pending
+- PR: https://github.com/avazquezmaza/aief-next/pull/146
 
 ## Findings
 
