@@ -1,12 +1,14 @@
 // `aief update` (Change 0160): refreshes every file AIEF ships into a
-// project — AGENTS.md and any installed AIEF skill — when, and only
+// project — AGENTS.md, any installed AIEF skill and the approval guard — when, and only
 // when, it is an unmodified older AIEF version. Never creates a file that
-// is missing (bootstrap and `aief skill install` do that) and never touches
+// is missing (bootstrap, `aief skill install` and `aief guardrails install` do that) and never touches
 // an edited one.
 import fs from "node:fs";
 import path from "node:path";
 import { inspectAgents, agentsTemplate } from "../domain/agents-file.js";
 import { distinctSkillAssistantIds, inspectSkill, skillTemplate, SKILL_NAMES } from "../domain/assistant-skill.js";
+import { ASSISTANTS } from "../domain/assistants.js";
+import { GUARDRAIL_ASSISTANTS, inspectHook, hookTemplate } from "../domain/guardrails.js";
 
 const STATUS = { current: "up-to-date", "shipped-older": "updated", modified: "modified", missing: "missing" };
 
@@ -15,7 +17,7 @@ function refresh(projectDir, inspection, template) {
   return { path: inspection.path, status: STATUS[inspection.state] };
 }
 
-// updateProject(projectDir) -> [{ path, status }]; skills that are not
+// updateProject(projectDir) -> [{ path, status }]; skills and guards that are not
 // installed are left out.
 export function updateProject(projectDir) {
   const results = [refresh(projectDir, inspectAgents(projectDir), agentsTemplate())];
@@ -24,6 +26,11 @@ export function updateProject(projectDir) {
       const inspection = inspectSkill(projectDir, id, name);
       if (inspection.state !== "missing") results.push(refresh(projectDir, inspection, skillTemplate(name)));
     }
+  }
+  for (const id of GUARDRAIL_ASSISTANTS) {
+    const { hook } = ASSISTANTS[id].guardrail;
+    const state = inspectHook(projectDir, hook);
+    if (state !== "missing") results.push(refresh(projectDir, { path: hook, state }, hookTemplate()));
   }
   return results;
 }

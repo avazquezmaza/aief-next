@@ -2,6 +2,7 @@
 // [--local] [--approval-hook] [--assistant claude|gemini]` (Gemini: Change 0166, ADR-042).
 import { installGuardrails } from "../core/services/guardrails-installer.js";
 import { denyRules, GUARDRAIL_ASSISTANTS } from "../core/domain/guardrails.js";
+import { ASSISTANTS } from "../core/domain/assistants.js";
 import { hasAssistant } from "../core/domain/assistant-resolver.js";
 import { section, parseArgs, printNext } from "./shared.js";
 
@@ -17,6 +18,17 @@ function resolveAssistant(parsed) {
   }
   if (assistant === "gemini" && parsed.local === true) return { error: "--local applies to Claude Code only; Gemini CLI reads project hooks from .gemini/settings.json." };
   return { assistant };
+}
+
+// Also used by bootstrap, which offers the guard (ADR-052).
+export function printGuardResult(result, assistant) {
+  const { name, guardrail } = ASSISTANTS[assistant];
+  const messages = { created: "✓ Installed", updated: "✓ Updated", "up-to-date": "✓ Up to date:", modified: "! Edited, left as is:" };
+  console.log(`${messages[result.hookFile.status]} ${result.hookFile.path}`);
+  console.log(result.hookRegistered
+    ? `✓ Registered the approval guard as a ${guardrail.event} hook in ${result.settingsFile}`
+    : `✓ The approval guard is already registered`);
+  console.log(`\nThe hook is a mitigation, not a guarantee: a shell command can still change tasks.md. Restart ${name} to load it${assistant === "gemini" ? "; it runs project hooks only in a trusted folder and warns once about a new hook" : ""}.`);
 }
 
 export function guardrails(args) {
@@ -45,15 +57,6 @@ export function guardrails(args) {
       ? `✓ Added ${result.rulesAdded.length} of ${total} deny rules to ${result.settingsFile}`
       : `✓ ${result.settingsFile} already has all ${total} deny rules`);
   }
-  if (result.hookFile) {
-    const messages = { created: "✓ Installed", updated: "✓ Updated", "up-to-date": "✓ Up to date:", modified: "! Edited, left as is:" };
-    console.log(`${messages[result.hookFile.status]} ${result.hookFile.path}`);
-    console.log(result.hookRegistered
-      ? `✓ Registered the approval guard as a ${gemini ? "BeforeTool" : "PreToolUse"} hook in ${result.settingsFile}`
-      : `✓ The approval guard is already registered`);
-    console.log(gemini
-      ? "\nThe hook is a mitigation, not a guarantee: a shell command can still change tasks.md. Restart Gemini CLI to load it; it runs project hooks only in a trusted folder and warns once about a new hook."
-      : "\nThe hook is a mitigation, not a guarantee: a shell command can still change tasks.md. Restart Claude Code to load it.");
-  }
+  if (result.hookFile) printGuardResult(result, resolved.assistant);
   printNext(gemini ? "git diff .gemini/" : "git diff .claude/", "aief doctor");
 }

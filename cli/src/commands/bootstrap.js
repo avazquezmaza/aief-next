@@ -10,6 +10,7 @@ import { cwd, exists, writeFile, section, parseArgs, getChangeDirs, nextChangeId
 import { analyze } from "./analyze.js";
 import { newChange } from "./new-change.js";
 import { configuredAssistant, installSkills } from "./skill.js";
+import { offerApprovalGuard } from "./guard-offer.js";
 import { ASSISTANTS } from "../core/domain/assistants.js";
 import { inspectPolicyLoading } from "../core/domain/policy-loading.js";
 
@@ -213,7 +214,7 @@ function runAdoption(assistant = null) {
   } else console.log("✓ Adoption Change already exists");
   return artifacts;
 }
-function initProject(name, opts = {}) { if (!name) return bootstrapHere(opts); const projectPath = path.resolve(name); if (fs.existsSync(projectPath)) { console.error(`Project already exists: ${projectPath}\n\nChoose a different name, or cd into it and run aief bootstrap there.`); process.exitCode = 1; return; } writeFile(path.join(projectPath, "README.md"), `# ${name}\n\nThis project uses AIEF.\n`); writeFile(path.join(projectPath, "AGENTS.md"), fs.readFileSync(AGENTS_TEMPLATE, "utf8")); fs.mkdirSync(path.join(projectPath, "changes"), { recursive: true }); fs.mkdirSync(path.join(projectPath, "knowledge"), { recursive: true }); fs.mkdirSync(path.join(projectPath, "src"), { recursive: true }); fs.mkdirSync(path.join(projectPath, "tests"), { recursive: true }); console.log(`Created AIEF project: ${projectPath}`); createStarterFile(opts.assistant, projectPath); installSkills(opts.assistant ?? null, projectPath); }
+function initProject(name, opts = {}) { if (!name) return bootstrapHere(opts); const projectPath = path.resolve(name); if (fs.existsSync(projectPath)) { console.error(`Project already exists: ${projectPath}\n\nChoose a different name, or cd into it and run aief bootstrap there.`); process.exitCode = 1; return; } writeFile(path.join(projectPath, "README.md"), `# ${name}\n\nThis project uses AIEF.\n`); writeFile(path.join(projectPath, "AGENTS.md"), fs.readFileSync(AGENTS_TEMPLATE, "utf8")); fs.mkdirSync(path.join(projectPath, "changes"), { recursive: true }); fs.mkdirSync(path.join(projectPath, "knowledge"), { recursive: true }); fs.mkdirSync(path.join(projectPath, "src"), { recursive: true }); fs.mkdirSync(path.join(projectPath, "tests"), { recursive: true }); console.log(`Created AIEF project: ${projectPath}`); createStarterFile(opts.assistant, projectPath); installSkills(opts.assistant ?? null, projectPath); offerApprovalGuard(opts.assistant ?? null, projectPath); }
 // `aief bootstrap` (current directory) replaces `init`/`adopt` (Change
 // 0052). It creates only visible structure via runAdoption() and ends with
 // one recommended next command.
@@ -260,6 +261,7 @@ function bootstrapHere(opts = {}) {
   console.log(artifacts.length
     ? `Bootstrap complete — created ${artifacts.length} new artifact(s) (see above).`
     : "Bootstrap complete — this directory was already bootstrapped, nothing new to create.");
+  offerApprovalGuard(opts.assistant ?? null, process.cwd());
   const guided = opts.interactive === true && bootstrapInteractiveNextStep();
   if (guided) return;
   console.log("\nNext steps:");

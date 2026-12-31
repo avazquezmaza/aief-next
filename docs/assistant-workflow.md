@@ -23,7 +23,7 @@ is not already in context. `aief doctor` reports which assistants are configured
 `knowledge/assistant.json`), or for all of them when none is configured. `aief skill install
 [assistant]` installs or refreshes it later. An installed copy someone edited is never overwritten;
 `aief doctor` reports it when it falls behind AIEF's version. After upgrading AIEF, `aief update`
-refreshes `AGENTS.md` and installed skills that nobody edited.
+refreshes `AGENTS.md`, installed skills and the approval guard when nobody edited them.
 
 ## Passing work to another assistant
 

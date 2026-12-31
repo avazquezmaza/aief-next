@@ -66,6 +66,12 @@ function printPolicyLoading() {
   }
   console.log("Doctor reads files in this project and CLAUDE.md files above it, not your personal settings. It cannot prove that an assistant read or followed the policy.");
 }
+// A guard that an older AIEF installed works, but without later corrections.
+function guardInstalledLine(hook, note = "") {
+  return hook === "shipped-older"
+    ? "! Approval guard hook is from an older AIEF version — run: aief update"
+    : `✓ Approval guard hook installed and registered${hook === "modified" ? " (edited)" : ""}${note}`;
+}
 // Change 0162: Claude Code guardrails, only when the project has a .claude/
 // directory (otherwise there is nothing for them to apply to).
 function printGuardrails() {
@@ -86,12 +92,12 @@ function printGuardrails() {
   if (hook === "missing" && !registered) console.log("○ Approval guard hook not installed (optional: aief guardrails install --approval-hook)");
   else if (hook === "missing") console.log("! Approval guard is registered but .claude/hooks/aief-approval-guard.mjs is missing — run: aief guardrails install --approval-hook");
   else if (!registered) console.log("! .claude/hooks/aief-approval-guard.mjs exists but is not registered — run: aief guardrails install --approval-hook");
-  else console.log(`✓ Approval guard hook installed and registered${hook === "modified" ? " (edited)" : ""}`);
+  else console.log(guardInstalledLine(hook));
 }
 // Change 0166 (ADR-042): the same approval guard as a Gemini CLI BeforeTool
-// hook, only when the project has a .gemini/ directory.
+// hook, only when the project has a .gemini/ directory or a GEMINI.md.
 function printGeminiGuardrails() {
-  if (!exists(".gemini")) return;
+  if (!exists(".gemini") && !exists("GEMINI.md")) return;
   const read = readSettings(path.join(process.cwd(), GEMINI_SETTINGS_PATH));
   console.log("\nGemini CLI guardrails:");
   if (read.error) { console.log(`! ${GEMINI_SETTINGS_PATH} ${read.error}`); return; }
@@ -100,7 +106,7 @@ function printGeminiGuardrails() {
   if (hook === "missing" && !registered) console.log("○ Approval guard hook not installed (optional: aief guardrails install --assistant gemini)");
   else if (hook === "missing") console.log(`! Approval guard is registered but ${GEMINI_HOOK_PATH} is missing — run: aief guardrails install --assistant gemini`);
   else if (!registered) console.log(`! ${GEMINI_HOOK_PATH} exists but is not registered — run: aief guardrails install --assistant gemini`);
-  else console.log(`✓ Approval guard hook installed and registered${hook === "modified" ? " (edited)" : ""} (Gemini runs it only in a trusted folder)`);
+  else console.log(guardInstalledLine(hook, " (Gemini runs it only in a trusted folder)"));
 }
 function printSignals(project) {
   console.log("\nDetected project signals:");

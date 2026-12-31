@@ -329,3 +329,33 @@ test("hook allows Gemini edits that keep approvals unchecked, other tools, and f
   assert.equal(geminiDenial(runGeminiHook(dir, { tool_name: "write_file", tool_input: { file_path: "src/app.js", content: "b\n" } })), null);
   assert.equal(geminiDenial(runGeminiHook(dir, { tool_name: "run_shell_command", tool_input: { command: "ls" } })), null);
 });
+
+test("0193: doctor names an older guard, and update refreshes it in both assistants", () => {
+  const dir = makeProject();
+  aief(dir, ["guardrails", "install", "--approval-hook"]);
+  aief(dir, ["guardrails", "install", "--assistant", "gemini"]);
+  for (const hook of [HOOK_PATH, GEMINI_HOOK_PATH]) fs.writeFileSync(path.join(dir, hook), OLD_HOOK);
+  const before = aief(dir, ["doctor"]).out;
+  assert.equal(before.match(/! Approval guard hook is from an older AIEF version — run: aief update/g).length, 2);
+  assert.doesNotMatch(before, /✓ Approval guard/);
+  const { status, out } = aief(dir, ["update"]);
+  assert.equal(status, 0);
+  for (const hook of [HOOK_PATH, GEMINI_HOOK_PATH]) {
+    assert.ok(out.includes(`✓ Updated ${hook}`), out);
+    assert.equal(fs.readFileSync(path.join(dir, hook), "utf8"), hookTemplate());
+  }
+  assert.equal(aief(dir, ["doctor"]).out.match(/✓ Approval guard hook installed and registered/g).length, 2);
+});
+
+test("0193: update never creates a guard and never touches an edited one", () => {
+  const without = makeProject({ ".claude/settings.json": "{}" });
+  assert.doesNotMatch(aief(without, ["update"]).out, /approval-guard\.mjs/);
+  assert.ok(!fs.existsSync(path.join(without, HOOK_PATH)));
+  const edited = makeProject({ [HOOK_PATH]: `${OLD_HOOK}// ours\n` });
+  assert.ok(aief(edited, ["update"]).out.includes(`! ${HOOK_PATH} was edited — left as is`));
+  assert.equal(fs.readFileSync(path.join(edited, HOOK_PATH), "utf8"), `${OLD_HOOK}// ours\n`);
+});
+
+test("0193: doctor mentions the optional Gemini guard when the project has only GEMINI.md", () => {
+  assert.match(aief(makeProject({ "GEMINI.md": "@AGENTS.md\n" }), ["doctor"]).out, /Gemini CLI guardrails:\n○ Approval guard hook not installed \(optional/);
+});

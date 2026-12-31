@@ -117,6 +117,10 @@ and `aief-review` skills for your assistant (`--assistant <id>`), or for Claude 
 configured. It generates no CI configuration — to run `aief verify` in
 your CI, see [Configuration — CI gate](configuration.md#ci-gate).
 
+**What is the approval guard that `bootstrap` offers?** An optional hook for Claude Code and Gemini CLI. It refuses an
+edit that checks a `(human)` or `(review)` box, so that only you do it. `bootstrap` asks last, only in a terminal, and Enter means no
+([details](configuration.md#claude-code-guardrails--aief-guardrails-install)).
+
 **What does `bootstrap` preserve?** Everything else — application source, tests, package files, CI
 configuration, Git history, and any file that already exists at a path `bootstrap` would otherwise
 create. It never overwrites; a pre-existing `AGENTS.md` or `knowledge/standards/base-standards.md`
