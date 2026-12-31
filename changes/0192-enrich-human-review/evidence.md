@@ -11,7 +11,7 @@ the two providers that work.
 - Manual: the approval guard refused an edit that checked "(human) Review spec.md" in a Change created by `aief enrich`.
 - 576 runs of `prompt`, `status` and `verify` in known projects give the same output as before. No known project has an Enrichment Change.
 - 6 deliberate mistakes, all caught by the tests.
-- PR: pending
+- PR: https://github.com/avazquezmaza/aief-next/pull/144
 
 ## Findings
 

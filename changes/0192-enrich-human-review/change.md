@@ -26,3 +26,7 @@ Protect the human review of a Change created by `aief enrich`, and stop offering
 - Changes that already exist: AIEF does not edit them. The documentation says how to add the label.
 - New providers, and any network call.
 - The approval guard: it has its own Change.
+
+## Status
+
+Closed (2026-12-31)
