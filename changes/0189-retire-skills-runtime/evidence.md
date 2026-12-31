@@ -10,6 +10,7 @@ lines. Pending: the independent review and the owner's approval.
 - `npm test`: 836 pass, 0 fail. Lint, `git diff --check` and `aief verify` clean.
 - **Compared with the previous version** in known projects: 468 runs of `prompt`, `status --change` and `verify --change`, and 108 of `verify`,
   `verify --strict`, `verify --json` and `status`. All identical.
+- PR: https://github.com/avazquezmaza/aief-next/pull/140
 - 8 deliberate mistakes in the new code. Seven were caught at first, and a check was added for the other.
 
 ## Findings
