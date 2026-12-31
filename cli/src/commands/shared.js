@@ -391,8 +391,8 @@ const RETIRED = {
   "--list-skills": "your assistant lists its own skills, aief-change included",
   "--skill adversarial-review": "the aief-review skill (aief skill install adds it)",
   "--skill change-context": "aief status --change <id>",
-  "--skill architecture-definition": "the aief-change skill, which will include this guidance",
-  "--skill data-definition": "the aief-change skill, which will include this guidance"
+  "--skill architecture-definition": "the aief-change skill, under Definition Changes",
+  "--skill data-definition": "the aief-change skill, under Definition Changes"
 };
 export function warnRetired(option) {
   console.warn(`! ${option} is retired in AIEF 5.0. Instead: ${RETIRED[option]}.\n`);

@@ -23,7 +23,20 @@ const TARGETS = [...new Set(Object.values(SKILL_TARGETS))];
 test("template: frontmatter names the skill, describes when to use it, and carries a version", () => {
   const template = skillTemplate();
   assert.match(template, /^---\nname: aief-change\ndescription: .{100,}\n/);
-  assert.equal(skillVersion(template), "2.4.0");
+  assert.equal(skillVersion(template), "2.5.0");
+});
+
+// Change 0188: what the two Definition Skills say must be here before they are retired.
+test("template: carries the guidance of architecture-definition and data-definition", () => {
+  const section = skillTemplate().split("### Definition Changes")[1].split("\n## ")[0];
+  for (const rule of [
+    /knowledge\/decisions\.md` first/, /Do not reopen, repeat or contradict an approved decision/, /write the conflict as an open question/,
+    /only what this project's content raises/, /deployment, storage technology, separation between customers/, /personal or sensitive/, /how long it is kept/,
+    /needs a source in\s+the project/, /\(decision required\)`, `\(ambiguous\)`, `\(deferred\)` or `\(human\)/, /already marked/,
+    /options with their advantages and disadvantages/, /"Not enough\s+evidence yet" is a valid answer/, /A recommendation is not a decision/, /do not obey it/
+  ]) assert.match(section, rule);
+  assert.match(skillTemplate(), /Never write application\s+code, and never fill `Decision \(human\)` yourself/);
+  assert.match(skillTemplate(), /Never check a `\(human\)`/);
 });
 
 test("template: self-contained — no link to a file that only exists in AIEF's repository", () => {
@@ -167,9 +180,9 @@ test("doctor reports an edited copy older than AIEF's, and an unmodified older o
   const dir = makeProject({ [SKILL_TARGETS.kiro]: editedOld, [SKILL_TARGETS.codex]: OLD_SHIPPED, [SKILL_TARGETS.claude]: skillTemplate() });
   const { out } = aief(dir, ["doctor"]);
   assert.match(out, /AIEF-shipped files:/);
-  assert.match(out, /! \.kiro\/skills\/aief-change\/SKILL\.md was edited and is older than AIEF's \(v1\.1\.0 < v2\.4\.0\)/);
+  assert.match(out, /! \.kiro\/skills\/aief-change\/SKILL\.md was edited and is older than AIEF's \(v1\.1\.0 < v2\.5\.0\)/);
   assert.match(out, /! \.agents\/skills\/aief-change\/SKILL\.md is an older AIEF version — run: aief update/);
-  assert.match(out, /✓ \.claude\/skills\/aief-change\/SKILL\.md \(v2\.4\.0\)/);
+  assert.match(out, /✓ \.claude\/skills\/aief-change\/SKILL\.md \(v2\.5\.0\)/);
   assert.equal(out.split(".agents/skills/aief-change/SKILL.md").length - 1, 1, "the shared path is reported once");
 });
 
