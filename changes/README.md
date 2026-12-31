@@ -276,3 +276,4 @@ Merged on `main`, not yet in a tagged release.
 - [0193](0193-approval-guard-offer/) approval guard offer
 - [0194](0194-closing-rules-block/) closing rules block
 - [0195](0195-documentation-5-0/) documentation 5 0
+- [0196](0196-strict-closed-changes/) strict closed changes
