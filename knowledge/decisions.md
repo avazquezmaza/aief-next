@@ -6,7 +6,7 @@ Key decisions behind AIEF Next. Each entry follows a lightweight ADR format: dec
 
 ## ADR-051: One selector decides what an assistant reads for a Change
 
-**Status: Proposed. Accepted when Change 0191 is closed, with the owner's approval.
+**Status: Accepted (2026-12-30), by the project owner.
 Implemented in [Change 0191](../changes/0191-context-selector/).**
 
 **Decision.** `context-selector.js` chooses what to read for one Change and says why. `aief prompt` and `aief status --change` show the
@@ -2071,7 +2071,7 @@ below.
 
 ## ADR-010: Project standards and Skills are contextual knowledge; OpenSpec remains the spec workflow engine
 
-> **Amended by ADR-051 when Change 0191 is closed.**
+> **Amended by ADR-051 (2026-12-30).**
 
 **Reaffirmed unamended by [ADR-035](#adr-035-adr-010-standards-are-contextual-knowledge-aief-creates-survives-unamended--change-0096s-second-real-adoption-case-closes-the-tension-change-0037s-audit-raised)
 (2026-09-01)** — Change 0037's audit raised a tension (standards created, never edited, on the

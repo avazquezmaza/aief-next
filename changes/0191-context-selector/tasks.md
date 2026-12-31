@@ -20,4 +20,4 @@
 
 ## Approvals
 
-- [ ] (human) Approve ADR-051: what `aief prompt` asks to read
+- [x] (human) Approve ADR-051: what `aief prompt` asks to read

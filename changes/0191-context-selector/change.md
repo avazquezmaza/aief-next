@@ -31,3 +31,7 @@ Tell the assistant to read only what a Change needs, why, and what was left out.
 ## Depends on
 
 - 0190-retire-profiles
+
+## Status
+
+Closed (2026-12-31)

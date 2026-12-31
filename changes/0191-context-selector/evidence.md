@@ -3,7 +3,7 @@
 ## Summary
 
 `aief prompt` and `aief status --change` name only what a Change needs, why, and what they leave out. In 137 real Changes, the median of the
-prompt and the files it asks for goes from 40.0 KB with AIEF 4.4 to 21.9 KB. Pending: the owner's approval of ADR-051.
+prompt and the files it asks for goes from 40.0 KB with AIEF 4.4 to 21.9 KB. The owner approved ADR-051.
 
 ## Verification
 
