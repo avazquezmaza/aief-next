@@ -27,3 +27,7 @@ Fix
 ## Depends on
 
 - 0194-closing-rules-block
+
+## Status
+
+Closed (2026-12-31)

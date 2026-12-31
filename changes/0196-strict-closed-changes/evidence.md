@@ -9,7 +9,7 @@ For a closed Change, the checks of `aief verify --strict` are notices. They no l
 - `npm test`: 865 pass, 0 fail. Lint, `git diff --check` and `aief verify` clean.
 - 108 runs in known projects: 99 identical. The other 9 are `verify --strict` in projects with a closed Change that failed it (9 of 538).
 - The same `[strict]` lines appear before and after in every known project. Only the mark changes, from error to notice.
-- PR: pending
+- PR: https://github.com/avazquezmaza/aief-next/pull/148
 
 ## Findings
 
