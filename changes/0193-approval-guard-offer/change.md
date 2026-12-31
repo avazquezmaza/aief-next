@@ -25,3 +25,7 @@ Let every new project know about the approval guard: `aief bootstrap` asks wheth
 - A guard for Codex, Kiro or Cursor (ADR-042).
 - The credential rules of `aief guardrails install`.
 - Changes to the guard itself.
+
+## Status
+
+Closed (2026-12-31)
