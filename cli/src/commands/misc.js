@@ -50,12 +50,20 @@ const COMMAND_HELP = {
     next: "aief prompt."
   },
   "new-change": {
-    purpose: "Create a new Change skeleton (change.md, spec.md, tasks.md, evidence.md). --depends-on <id>[,<id>...] writes a ## Depends on section naming existing Changes. --type definition scaffolds a pre-implementation Definition Change (context, open questions, decisions requiring human approval) instead of the default general skeleton. --type fix|feature|documentation|analysis|general writes that ## Type (case and aliases ignored); an unknown type fails before anything is created.",
+    purpose: "Create a new Change skeleton (change.md, spec.md, tasks.md, evidence.md). --depends-on <id>[,<id>...] writes a ## Depends on section naming existing Changes. --type definition scaffolds a pre-implementation Definition Change (context, open questions, decisions requiring human approval) instead of the default general skeleton. --type fix|feature|documentation|analysis|general writes that ## Type (case and aliases ignored); an unknown type fails before anything is created. --depth light creates only change.md, for small, clear and reversible work; --depth full adds design.md, a (human) approval and a (review).",
     when: "Whenever you start a meaningful unit of work. Use --type definition before application code exists, when what's unresolved is requirements/architecture/product decisions rather than implementation.",
     reads: "changes/ to compute the next ID.",
     writes: "changes/<next-id>-<name>/.",
     example: "aief new-change add-login   (or: aief new-change \"define project architecture\" --type definition)",
     next: "Fill change.md and spec.md, then aief prompt."
+  },
+  grow: {
+    purpose: "Add spec.md, tasks.md and evidence.md to a Light Change that needs them. Keeps its id, branch and history.",
+    when: "When a Light Change turns out to need an approval, a decision or more scope.",
+    reads: "The selected Change (implicit only when exactly one is open).",
+    writes: "Only the files that are missing, from the usual templates. Never changes an existing file; running it again is safe.",
+    example: "aief grow --change 0002-fix-typo",
+    next: "Move the criteria to spec.md and the verification to evidence.md, then aief verify --change <id>."
   },
   enrich: {
     purpose: "Normalize a requirement from an external source (Requirement Source) into a Change, read-only.",
@@ -162,7 +170,7 @@ function printCommandHelp(command) {
 }
 export function help(topic) {
   if (topic) return printCommandHelp(topic);
-  console.log(`AIEF CLI\n\nUsage:\n  aief help [command]\n  aief explain <command>\n  aief --help | --version\n\nDiscovery:\n  aief doctor [--verbose]\n  aief status [--change change-id] [--next] [--graph]\n\nBootstrap:\n  aief bootstrap [--assistant id]  (bootstrap the current directory)\n  aief skill install [assistant]  (install or refresh the aief-change skill)\n  aief update                     (refresh unmodified AGENTS.md and skills)\n  aief guardrails install [--local] [--approval-hook] [--assistant ${GUARDRAIL_ASSISTANTS.join("|")}]  (secret rules, approval hook)\n  aief analyze [name]\n\nWork:\n  aief new-change <name>\n  aief enrich manual|jira <source-id> [--file path]\n  aief propose <idea> [--change change-id]\n  aief prompt [${assistantIds().join("|")}] [--profile architect] [--change change-id]
+  console.log(`AIEF CLI\n\nUsage:\n  aief help [command]\n  aief explain <command>\n  aief --help | --version\n\nDiscovery:\n  aief doctor [--verbose]\n  aief status [--change change-id] [--next] [--graph]\n\nBootstrap:\n  aief bootstrap [--assistant id]  (bootstrap the current directory)\n  aief skill install [assistant]  (install or refresh the aief-change skill)\n  aief update                     (refresh unmodified AGENTS.md and skills)\n  aief guardrails install [--local] [--approval-hook] [--assistant ${GUARDRAIL_ASSISTANTS.join("|")}]  (secret rules, approval hook)\n  aief analyze [name]\n\nWork:\n  aief new-change <name>\n  aief grow [--change change-id]  (Light Change to four files)\n  aief enrich manual|jira <source-id> [--file path]\n  aief propose <idea> [--change change-id]\n  aief prompt [${assistantIds().join("|")}] [--profile architect] [--change change-id]
               (long form: --assistant gemini; no name given: resolves automatically)
               (aief prompt --set-assistant <name> | --show-assistant | --clear-assistant)\n  aief verify [--change change-id]\n  aief close [--yes] [--change change-id]\n\nProject:\n  aief bootstrap <project-name>  (create a new project skeleton)\n  aief release <version>\n`);
 }

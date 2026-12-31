@@ -55,7 +55,7 @@ test("a Change that lost its other files is an error, open or closed", () => {
     const dir = project(genericChangeFiles("0001", "t")["change.md"].replace(/## Status\s+\S.*/, `## Status\n\n${status}`));
     const { status: code, out } = aief(dir, ["verify"]);
     assert.equal(code, 1, out);
-    assert.match(out, /no section: Why light, Acceptance Criteria, Verification — .*add spec\.md, tasks\.md and evidence\.md/);
+    assert.match(out, /no section: Why light, Acceptance Criteria, Verification — .*aief grow to add spec\.md, tasks\.md and evidence\.md/);
   }
 });
 
@@ -99,7 +99,7 @@ test("what is not finished blocks the close; verify names it and passes", () => 
     [{ "Acceptance Criteria": "- [ ] a\n- [x] b" }, /1 unchecked item\(s\) in change\.md/],
     [{ Tasks: "- [ ] one\n- [ ] two" }, /2 unchecked item\(s\) in change\.md/],
     [{ Verification: "All good." }, /change\.md shows no verification/],
-    [{ Verification: "- `npm test`\n- Failed: login" }, /change\.md declares a failed verification: "- Failed: login" — fix it, or add spec\.md/],
+    [{ Verification: "- `npm test`\n- Failed: login" }, /change\.md declares a failed verification: "- Failed: login" — fix it, or run aief grow to add spec\.md/],
     [{ Verification: "- `npm test`\n- Not run: no database" }, /change\.md declares a check that was not run/]
   ];
   for (const [changes, message] of unfinished) {

@@ -30,7 +30,7 @@ test("new-change --depends-on writes the section with full basenames, resolving 
   const { status } = aief(dir, ["new-change", "login", "--no-branch", "--depends-on", "0001,0002-auth"]);
   assert.equal(status, 0);
   const changeMd = fs.readFileSync(path.join(dir, "changes", "0003-login", "change.md"), "utf8");
-  assert.match(changeMd, /## Depends on\n\n- 0001-base-api\n- 0002-auth\n\n## Success Criteria/);
+  assert.match(changeMd, /## Depends on\n\n- 0001-base-api\n- 0002-auth\n$/);
 });
 
 test("new-change --depends-on rejects an unknown Change before writing anything", () => {

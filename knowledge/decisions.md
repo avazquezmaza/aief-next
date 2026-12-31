@@ -4,6 +4,33 @@ Key decisions behind AIEF Next. Each entry follows a lightweight ADR format: dec
 
 ---
 
+## ADR-046: Three depths chosen when a Change is created, and growth that never changes what is written
+
+**Status: Accepted when Change 0185 is merged. The owner approved the three depths, the shorter templates and the
+approval items as the mark of a Full Change on 2026-12-28.
+Implemented in [Change 0185](../changes/0185-create-and-grow-light-changes/).**
+
+**Decision.**
+
+- `aief new-change --depth light|normal|full` chooses the files. Normal is the default. No field records the depth.
+- A Full Change is a Normal one plus `design.md`, a `(human)` approval of the design and a `(review)` of the result.
+  Those two items are what makes it Full, and the existing rules enforce them. A `design.md` alone requires nothing.
+- `aief grow` adds the files a Light Change lacks. It never changes an existing file: the author moves the text, and
+  `close` blocks while criteria remain in `change.md`, where nothing would read them.
+- New Changes no longer have `Success Criteria` and `Goal`, which repeated the acceptance criteria and the objective.
+  `evidence.md` starts with `Summary` and `Verification`. Older Changes stay valid.
+
+**What it replaces (ADR-013).** One new command, `grow`. 5.0 retires `use-profile`, `--profile` and `--skill`.
+
+**Alternatives.** Moving the text automatically: rejected, because a wrong cut would lose what someone wrote.
+Growth as an option of `new-change`: rejected, because it does not create a Change.
+
+**Limits.** AIEF cannot tell whether work is simple. For a Light Change, `close` and `verify --change` point out a branch
+that changes dependencies, migrations, CI or many files. They never block for that. The approval items of a Full
+Change can be deleted, as any other text; `verify --strict` cannot detect it.
+
+---
+
 ## ADR-045: A Change with only change.md is Light, and its closing rules block from 4.4
 
 **Status: Accepted when Change 0182 is merged. The owner approved three depths, including Light, on 2026-12-28.

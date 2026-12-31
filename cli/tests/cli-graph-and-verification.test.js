@@ -164,7 +164,7 @@ test("aief verify --strict flags an untouched scaffold that default verify accep
   aief(dir, ["new-change", "untouched thing"]);
   const { status, out } = aief(dir, ["verify", "--strict"]);
   assert.equal(status, 1);
-  assert.match(out, /\[strict\] change.md Success Criteria is still the scaffold placeholder/);
+  assert.match(out, /\[strict\] change.md Scope › In scope is still the scaffold placeholder/);
   assert.match(out, /\[strict\] spec.md Requirements is empty/);
   assert.match(out, /\[strict\] spec.md Acceptance Criteria is empty/);
   assert.match(out, /Result: FAIL/);

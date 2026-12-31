@@ -19,8 +19,9 @@ Never treat AI output as automatically approved. The human owner is responsible 
 ## General Rules
 
 1. Read the relevant Change before making edits.
-2. Read `spec.md` before implementation. Do not implement without a specification.
-3. Read `tasks.md` before changing files.
+2. Read `spec.md` before implementation. Do not implement without a specification. In a Light Change,
+   `change.md` is the specification.
+3. Read `tasks.md`, if there is one, before changing files.
 4. Do not invent requirements.
 5. Ask when requirements are ambiguous.
 6. Keep changes small, focused and reviewable.
@@ -45,7 +46,8 @@ Claude Code, Kiro and Codex; other assistants get it in `aief prompt`'s output.
 switch with `--no-branch`. Do not reimplement this switch per assistant.
 
 A Change contains `change.md`, `spec.md`, `tasks.md` and `evidence.md`, and may add files such as
-`design.md` or `notes.md`.
+`design.md` or `notes.md`. Small, clear and reversible work can be a **Light** Change, with only
+`change.md` (`aief new-change <name> --depth light`). If in doubt, use the normal four files.
 
 ### Tasks and approvals
 

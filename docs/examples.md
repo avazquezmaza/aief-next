@@ -90,7 +90,7 @@ aief new-change add-rate-limiting
 Created Change: changes/0007-add-rate-limiting/
 ```
 
-Edit `change.md` (objective, scope, success criteria) and `spec.md` (requirements, acceptance
+Edit `change.md` (objective and scope) and `spec.md` (requirements, acceptance
 criteria), then:
 
 ```bash

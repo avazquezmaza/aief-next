@@ -152,7 +152,8 @@ export function parseCommandArgs(command, args, optionsSchema = {}) {
 export const KNOWN_FLAGS = {
   // --no-branch (Change 0114): opt-out of the automatic branch-per-Change
   // switch createChange() otherwise does when run from `main`/`dev`.
-  "new-change": { type: { type: "string" }, "no-branch": { type: "boolean" }, "depends-on": { type: "string" } },
+  "new-change": { type: { type: "string" }, "no-branch": { type: "boolean" }, "depends-on": { type: "string" }, depth: { type: "string" } },
+  grow: { change: { type: "string" } },
   // --no-branch on enrich (Change 0117): same escape hatch new-change has —
   // enrich auto-branches too now (see ensureChangeBranch() call in enrich.js).
   enrich: { file: { type: "string" }, "no-branch": { type: "boolean" } },
@@ -194,8 +195,10 @@ export function section(title) { console.log("\n" + title); console.log("─".re
 
 // --- evidence ---
 
-export function evidenceTemplate() {
-  return `# Evidence\n\n## Summary\n\nPending.\n\n## Activities Performed\n\nPending.\n\n## Verification\n\nPending.\n\n## Findings\n\nPending.\n\n## Risks\n\nPending.\n\n## Recommendations\n\nPending.\n\n## Artifacts Produced\n\nPending.\n\n## Lessons Learned\n\nPending.\n\n## Next Change\n\nPending.\n`;
+// What was done and how it was verified; anything else is added when there is
+// something to say (Change 0185). Analysis asks for its findings.
+export function evidenceTemplate(...extra) {
+  return `# Evidence\n\n${["Summary", "Verification", ...extra].map((title) => `## ${title}\n\nPending.\n`).join("\n")}`;
 }
 // evidenceIsPlaceholder(changeDir) stays a thin wrapper (delegating to the
 // domain content predicate) because prompt() reads it independently of any
@@ -246,7 +249,7 @@ export function analysisChangeFiles(id, slug, context) {
     "change.md": `# Change\n\n## ID\n\n\`${id}-${slug}\`\n\n## Type\n\nAnalysis\n\n## Objective\n\nAnalyze the current state of the project before implementing architectural or functional changes.\n\n## Scope\n\n### In scope\n\n- Analyze repository structure.\n- Review existing documentation.\n- Review current architecture.\n- Review runtime and development setup.\n- Review authentication and authorization.\n- Review integrations.\n- Review deployment and infrastructure.\n- Identify technical debt.\n- Identify risks.\n- Produce recommendations.\n\n### Out of scope\n\n- Implementing new functionality.\n- Refactoring existing code.\n- Modifying infrastructure.\n- Updating dependencies.\n\n## Success Criteria\n\n- Current architecture is documented.\n- Major gaps are identified.\n- Technical risks are documented.\n- Recommended next Changes are proposed.\n${analysisContextSection(context)}`,
     "spec.md": `# Specification\n\n## Goal\n\nProduce a practical architectural assessment of the existing project.\n\n## Deliverables\n\n- Current architecture summary.\n- Gap analysis.\n- Risk list.\n- Technical debt list.\n- Recommended Change roadmap.\n\n## Acceptance Criteria\n\n- [ ] Repository structure reviewed.\n- [ ] Documentation reviewed.\n- [ ] Major modules reviewed.\n- [ ] Risks identified.\n- [ ] Roadmap proposed.\n- [ ] Evidence updated.\n`,
     "tasks.md": `# Tasks\n\n- [ ] Review repository structure.\n- [ ] Review package and build configuration.\n- [ ] Review environment configuration.\n- [ ] Read README.\n- [ ] Read architecture documents.\n- [ ] Read assistant instruction files.\n- [ ] Confirm or discard the Detected Context section in change.md.\n- [ ] Review knowledge/standards/ against actual practice.\n- [ ] Review application architecture.\n- [ ] Review security model.\n- [ ] Review integrations.\n- [ ] Review infrastructure.\n- [ ] Identify strengths, gaps, risks and technical debt.\n- [ ] Complete evidence.md.\n`,
-    "evidence.md": evidenceTemplate()
+    "evidence.md": evidenceTemplate("Findings", "Risks", "Recommendations")
   };
 }
 // Definition Changes (Change 0079, ADR-013/ADR-031 pattern): pre-implementation
@@ -264,20 +267,36 @@ export function definitionChangeFiles(id, slug, title = "") {
   };
 }
 // `type` is a normalized Change type (Change 0164); written capitalized.
-export function genericChangeFiles(id, slug, title = "", type = "general") {
+function changeHeader(id, slug, title, type) {
   const label = type.charAt(0).toUpperCase() + type.slice(1);
+  return `# Change\n\n## ID\n\n\`${id}-${slug}\`\n\n## Type\n\n${label}\n\n## Objective\n\n${title || slug}\n\n`;
+}
+export function genericChangeFiles(id, slug, title = "", type = "general") {
   return {
-    "change.md": `# Change\n\n## ID\n\n\`${id}-${slug}\`\n\n## Type\n\n${label}\n\n## Objective\n\n${title || slug}\n\n## Scope\n\n### In scope\n\n-\n\n### Out of scope\n\n-\n\n## Success Criteria\n\n-\n`,
-    "spec.md": `# Specification\n\n## Goal\n\nWhat should be true after this Change?\n\n## Requirements\n\n-\n\n## Acceptance Criteria\n\n- [ ]\n`,
-    "tasks.md": `# Tasks\n\n## Implementation\n\n- [ ]\n\n## Documentation\n\n- [ ]\n\n## Verification\n\n- [ ]\n\n## Evidence\n\n- [ ] Update evidence.md\n`,
+    "change.md": `${changeHeader(id, slug, title, type)}## Scope\n\n### In scope\n\n-\n\n### Out of scope\n\n-\n`,
+    "spec.md": "# Specification\n\n## Requirements\n\n-\n\n## Acceptance Criteria\n\n- [ ]\n",
+    "tasks.md": "# Tasks\n\n## Implementation\n\n- [ ]\n\n## Documentation\n\n- [ ]\n\n## Verification\n\n- [ ]\n\n## Evidence\n\n- [ ] Update evidence.md\n",
     "evidence.md": evidenceTemplate()
   };
 }
-// Inserts `## Depends on` before `## Success Criteria` (or at the end).
+// Small, clear, reversible work in one file (ADR-045).
+function lightChangeFiles(id, slug, title, type) {
+  return { "change.md": `${changeHeader(id, slug, title, type)}## Scope\n\n-\n\n## Why light\n\n-\n\n## Acceptance Criteria\n\n- [ ]\n\n## Verification\n\nPending.\n` };
+}
+// Architecture, high risk or hard to undo. Its approval items are what makes it
+// Full: nothing else marks it, and the existing rules enforce them (ADR-046).
+function fullChangeFiles(id, slug, title, type) {
+  const files = genericChangeFiles(id, slug, title, type);
+  return {
+    ...files,
+    "design.md": "# Design\n\n## Context\n\n-\n\n## Options\n\n-\n\n## Proposal\n\n-\n\n## Risks and rollback\n\n-\n",
+    "tasks.md": `${files["tasks.md"]}\n## Approvals\n\n- [ ] (human) Approve design.md before implementation\n- [ ] (review) Independent review of the result, by someone other than the implementer\n`
+  };
+}
+export const CHANGE_DEPTHS = { light: lightChangeFiles, normal: genericChangeFiles, full: fullChangeFiles };
+// Adds `## Depends on` at the end.
 function withDependsOn(changeMd, ids) {
-  const section = `## Depends on\n\n${ids.map((id) => `- ${id}`).join("\n")}\n\n`;
-  const at = changeMd.search(/^## Success Criteria/m);
-  return at === -1 ? `${changeMd.replace(/\s*$/, "")}\n\n${section}` : `${changeMd.slice(0, at)}${section}${changeMd.slice(at)}`;
+  return `${changeMd.replace(/\s*$/, "")}\n\n## Depends on\n\n${ids.map((id) => `- ${id}`).join("\n")}\n`;
 }
 export function createChange(name, options = {}) {
   const slug = slugify(name); if (!slug) { console.error('Change name is required.\n\nExample: aief new-change "Add login"'); process.exitCode = 1; return null; }
@@ -306,7 +325,7 @@ export function createChange(name, options = {}) {
   const changeDir = cwd("changes", `${id}-${slug}`);
   const files = options.type === "analysis" ? analysisChangeFiles(id, slug, options.context)
     : options.type === "definition" ? definitionChangeFiles(id, slug, name)
-      : genericChangeFiles(id, slug, name, options.type);
+      : CHANGE_DEPTHS[options.depth || "normal"](id, slug, name, options.type);
   if (dependsOn.length) files["change.md"] = withDependsOn(files["change.md"], dependsOn);
   // Change 0173: two `new-change` runs with the same name at the same time
   // compute the same id. The directory is the claim: created non-recursively,

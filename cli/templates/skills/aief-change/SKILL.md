@@ -2,7 +2,7 @@
 name: aief-change
 description: Work an AIEF Change in this project — select one, read its change.md/spec.md/tasks.md, implement within scope, verify, record evidence.md, and close when approved. Use whenever asked to work on, implement, continue, verify or close a Change; when a Change id (e.g. "0012", "changes/0012-...") is mentioned; or when aief, change.md, spec.md, tasks.md or evidence.md come up in a request about this project's work. Not for general questions about how AIEF itself is built.
 metadata:
-  version: 2.2.0
+  version: 2.3.0
   source: AIEF (installed by aief bootstrap / aief skill install — edit freely; AIEF never overwrites a modified copy)
 ---
 
@@ -19,6 +19,16 @@ Change describes. Read the Change's own files every time; never rely on memory o
 - No Change fits and the user asked for implementation with a clear scope: scaffold one with
   `aief new-change "<name>"` (add `--depends-on <id>` if it needs another Change first), then write
   its scope, spec and tasks before implementing.
+- Choose how much to document, tell the user, and let them change it. If in doubt, use the deeper one:
+  - `--depth light`, only `change.md`: every answer below is "no".
+    1. Does it change a public interface, data format, database schema or dependency?
+    2. Does it affect security, credentials, permissions or personal data?
+    3. Does it affect production or infrastructure, or is it hard to undo?
+    4. Does it need a decision between options, or a human approval?
+    5. Does it have more than one independent result, or more than five acceptance criteria?
+  - No option, four files: usual work.
+  - `--depth full`, adds `design.md` and its approvals: it changes the architecture, crosses a security
+    boundary, migrates data with no way back, or needs an ADR.
 - An ambiguous request: ask for the missing requirements first. A read-only question needs no
   Change.
 
@@ -29,14 +39,16 @@ any other branch or worktree it stays put. Choose the intended checkout first.
 
 Read in `changes/<id>-<slug>/`:
 
-- `change.md` — objective, in scope, out of scope, success criteria, `## Depends on`.
+- `change.md` — objective, in scope, out of scope, `## Depends on`.
 - `spec.md` — requirements and acceptance criteria. Implement nothing it does not ask for.
 - `tasks.md` — the checklist, and which items are approvals.
+- `design.md`, if there is one. Do not implement before its `(human)` approval is checked.
 
 If `change.md` is the only file, it is a **Light Change**: its scope, acceptance criteria and
 verification are all there, and `## Why light` says why that is enough. Record the result in its
-`## Verification`. If the work turns out to need an approval, a decision or more scope, tell the user:
-it needs the other three files.
+`## Verification`. If any of the five answers in step 1 becomes "yes", tell the user and run
+`aief grow --change <id>`: it adds the other three files. Then move the criteria and the verification to
+them, and remove `## Why light`.
 
 Then the project documentation they point to.
 
@@ -64,12 +76,15 @@ will verify it.
 
 ## 6. Document
 
-Amend `evidence.md`, keeping what was already validated:
+Amend `evidence.md` (in a Light Change, `## Verification` in `change.md`), keeping what was already validated:
 
 1. What changed?
 2. How was it verified (real commands and results)?
 3. What remains pending?
 4. What was learned?
+
+`Summary` and `Verification` are required. Add sections such as `## Findings` or `## Risks` only when there is
+something to say.
 
 An Analysis Change keeps a `## Findings Status` table up to date. Update the README or docs if
 behavior changed.

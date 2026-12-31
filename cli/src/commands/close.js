@@ -5,6 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { loadChange, isClosedContent, markClosedContent, parseApprovalLines, parseSpecApprovalLines } from "../core/domain/change.js";
 import { checkChangeReadiness, closingProblems } from "../core/services/change-verifier.js";
+import { lightSignals } from "../core/services/light-signals.js";
 import { parseJUnitReport, renderCapturedVerification } from "../core/domain/junit-report.js";
 import { buildProvenance } from "../core/domain/evidence-provenance.js";
 import { replaceOrAppendEvidenceSection } from "../core/domain/evidence-sections.js";
@@ -103,6 +104,7 @@ export function close(args) {
   else for (const problem of problems) console.log(`○ ${problem}`);
   // ADR-044: notices in 4.4, so that a project can adapt before 5.0 blocks.
   for (const problem of closingProblems(change).filter((p) => !problems.includes(p))) console.log(`! AIEF 5.0 will not close this: ${problem}`);
+  for (const signal of lightSignals(change)) console.log(`! Light may not fit: ${signal}`);
   printOpenDependencies(change.basename);
   if (!parsed.yes) { printNext(blocked ? "resolve the items above, then: aief close --yes" : "aief close --yes"); return; }
   if (blocked) { console.error("\nNot closed: resolve the items above first."); process.exitCode = 1; return; }
