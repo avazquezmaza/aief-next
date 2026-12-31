@@ -11,13 +11,13 @@
 import fs from "node:fs";
 import path from "node:path";
 import tty from "node:tty";
-import { detectProject, recommendSkills } from "../detect.js";
 import { ASSISTANT_FILES, hasAssistant, assistantIds, assistantConfigPath, resolveAssistant, readProjectAssistantConfig } from "../core/domain/assistant-resolver.js";
 import { explain } from "../core/services/next-action.js";
+import { contextText, continueText } from "../core/services/context-selector.js";
 import { SKILL_TARGETS, REVIEW_SKILL, skillPath, skillProcedure } from "../core/domain/assistant-skill.js";
 import {
   exists, read, section, parseArgs, printNext, resolveExplicitChange, resolveImplicitChange,
-  changeType, evidenceIsPlaceholder, listStandards, promptSync, warnIgnored, failRetired
+  changeType, evidenceIsPlaceholder, promptSync, warnIgnored, failRetired, changeContext
 } from "./shared.js";
 
 // `aief prompt --set-assistant/--show-assistant/--clear-assistant` (Change
@@ -137,12 +137,6 @@ export function prompt(args) {
       assistant = resolution.assistantId || "";
     }
   }
-  // Change 0112: no cross-assistant fallback — an assistant with no native
-  // file present gets no assistant-file line at all (generic, AGENTS.md-only
-  // prompt), matching the warning above and docs/cli.md's documented
-  // behavior for every registered assistant, not just the ones that predate
-  // this fix.
-  const assistantFile = ASSISTANT_FILES[assistant] && exists(ASSISTANT_FILES[assistant]) ? ASSISTANT_FILES[assistant] : "";
   section("AIEF Prompt"); console.log(`Purpose: generate a ready-to-paste prompt for your AI assistant. Writes nothing.\n${resolutionNote}`);
   // Shared selection: composing a prompt for the wrong Change is a mutation of
   // the workflow in practice, so with multiple open Changes the selection must
@@ -159,11 +153,6 @@ export function prompt(args) {
   const isAnalysis = type === "analysis";
   const isEnrichment = type === "enrichment";
   const isDefinition = type === "definition";
-  const standards = listStandards();
-  const project = detectProject();
-  // Change 0072: a builtin recommended only from a "weak" (keyword-in-doc)
-  // signal is tagged — the one place this reasoning reaches an assistant.
-  const skills = recommendSkills(project).map((s) => ({ ...s, tag: s.confidence === "weak" ? " (weak signal — confirm before relying on this)" : "" }));
   const { change: promptChange } = explain(changeDir);
   // A Light Change (ADR-045) holds its criteria and verification in change.md.
   const light = promptChange.light;
@@ -182,13 +171,16 @@ export function prompt(args) {
   const procedureBlock = installedSkill
     ? `\nFollow the aief-change skill (${installedSkill}) for the Change procedure.\n`
     : `\nChange procedure (aief-change):\n\n${skillProcedure().trim()}\n`;
-  const feedbackNote = `\nWhere results belong:\n\n- Project evidence belongs in ${changeName}/${evidenceFile}${light ? ", under Verification" : ""}.\n- Feedback about AIEF or the tooling goes in your response to the user, not in the project evidence, unless the Change explicitly asks for a separate feedback file.\n`;
-  const standardsBlock = standards.length ? `\nProject standards to follow:\n\n${standards.map((file) => `- knowledge/standards/${file}`).join("\n")}\n` : "";
-  const skillsBlock = skills.length ? `\nRecommended Skills — contextual knowledge for this project (included as context, not executed):\n\n${skills.map((s) => s.promptContext
-    ? `- ${s.name || s.id}${s.tag || ""}: ${s.promptContext}${(s.commonRisks || []).length ? `\n  Watch out for: ${s.commonRisks.join("; ")}.` : ""}`
-    : `- ${s.name || s.id}${s.tag || ""}: recommended for this project, but it has no operational content yet — treat it as a topic to keep in mind.`).join("\n")}\n` : "";
+  const feedbackNote = `\nWhere results belong:\n\n- Project evidence belongs in ${changeName}/${evidenceFile}${light ? ", under Verification" : ""}.\n- Feedback about AIEF or the tooling goes in your response to the user, not in the project evidence.\n`;
+  // Only what must not be missed for each type; the aief-change skill has the rest.
+  const task = isEnrichment ? "This is an Enrichment Change.\n\nDo not implement application code.\nDo not modify the external requirement source: it is read-only.\nHelp the human to review spec.md and to answer its open questions, never marking Human Review tasks done yourself."
+    : isAnalysis ? `This is an Analysis Change.\n\nDo not modify application source code.\nAnalyze the project and complete or amend ${changeName}/${evidenceFile}.\nDo not mark ${light ? "" : "tasks.md "}items yourself unless the Change or the user explicitly asks: tell the user which tasks appear complete.`
+    : isDefinition ? "This is a Definition Change (pre-implementation).\n\nDo not implement application code.\nEvery architecture or product Decision requires explicit human approval: never fill in the Decision (human) section yourself."
+    : `Implement only the requested scope.\nAfter implementation, verify acceptance criteria and update ${changeName}/${evidenceFile}.`;
+  const context = changeContext(changeDir, assistant);
+  const continueFrom = continueText(context);
   console.log("Copy this prompt into your AI assistant:"); console.log("─".repeat(60));
-  console.log(`Use AGENTS.md.\n\nWork only on:\n\n${changeName}\n\nRead these files first:\n\n- ${changeName}/change.md\n${light ? "" : `- ${changeName}/spec.md\n- ${changeName}/tasks.md\n`}${assistantFile ? `- ${assistantFile}` : ""}\n${exists("README.md") ? "- README.md" : ""}\n${exists("knowledge/skills.md") ? "- knowledge/skills.md" : ""}\n${standardsBlock}${skillsBlock}${procedureBlock}${evidenceGuard}${feedbackNote}\nRespect the scope in change.md and the acceptance criteria in ${criteriaFile}.\nOnce those acceptance criteria are satisfied, stop — do not opportunistically extend scope into adjacent code or additional artifacts, even when the extra work seems clearly beneficial. Propose it as a follow-up Change instead.\n\n${isEnrichment ? `This is an Enrichment Change (Requirement Source: see change.md).\n\nDo not implement application code.\nDo not modify the external requirement source — it is read-only.\nThis Change Requires Human Review before implementation. Help the human by:\n\n- reviewing the Normalized Requirement and [H]/[I]/[S] classification in spec.md;\n- answering or refining Open Questions;\n- never marking Human Review tasks done yourself — only a human clears them.\n` : isAnalysis ? `This is an Analysis Change.\n\nDo not modify application source code.\nAnalyze the project and complete or amend:\n\n- ${changeName}/evidence.md\n\nDo not mark tasks.md items yourself unless the Change or the user explicitly asks — instead, tell the user which tasks appear complete.\n` : isDefinition ? `This is a Definition Change (pre-implementation).\n\nDo not implement application code.\nResolve project-definition questions in change.md: Context, Business/Product Constraints, Known Requirements, Assumptions, Open Questions, Decisions Required.\nExplain options and trade-offs in Options Considered; write a Recommendation only when evidence supports one.\nEvery architecture or product Decision requires explicit human approval — never fill in the Decision (human) section yourself, and never mark a task under "Human Approval" done yourself.\nOnce a decision is approved, record it in knowledge/decisions.md and update Implementation Prerequisites / Follow-up Changes.\n\nWhen an item in a bullet list is not simply known or missing, mark it explicitly at the end of the line — never leave the reader to infer this from prose:\n\n- "(decision required)" — a real choice exists and needs a Recommendation.\n- "(ambiguous)" — the requirement/answer is genuinely unclear, not just undecided.\n- "(deferred)" — intentionally left for the implementation Change, not for this one.\n- "(human)" — needs explicit human approval before it counts as decided (same convention as tasks.md).\n\n\`aief status --change ${changeName}\` reports Definition readiness (known/missing sections, and every marked item) derived only from these markers — it never invents a category from prose.\n` : `Implement only the requested scope.\nAfter implementation, verify acceptance criteria and update ${changeName}/${evidenceFile}.\n`}`); console.log("─".repeat(60));
+  console.log(`Use AGENTS.md.${context.readPolicy ? " If it is not already in your context, read it first." : ""}\n\nWork only on:\n\n${changeName}\n\n${task}\n\n${contextText(context)}${continueFrom ? `\n${continueFrom}` : ""}${procedureBlock}${evidenceGuard}${feedbackNote}\nRespect the scope in change.md and the acceptance criteria in ${criteriaFile}.\nOnce those acceptance criteria are satisfied, stop — do not opportunistically extend scope into adjacent code or additional artifacts, even when the extra work seems clearly beneficial. Propose it as a follow-up Change instead.`); console.log("─".repeat(60));
 }
 // aief prompt --review (Change 0189, ADR-049): the independent review for any
 // assistant. One with aief-review installed is pointed at it; the others get its text.

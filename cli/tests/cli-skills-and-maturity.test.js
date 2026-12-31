@@ -121,146 +121,25 @@ test("prompt: with no ai-specs/skills/, the Skill context is byte-identical to b
   assert.doesNotMatch(before, /ai-specs/);
 });
 
-test("prompt: a built-in Skill not overridden by any ai-specs/skills/ file keeps its full promptContext/commonRisks rendering", () => {
+test("prompt: a built-in Skill not overridden by any ai-specs/skills/ file is not affected by it", () => {
   const dir = makeProject({
     "README.md": "Multi-tenant SaaS platform with LLM features.",
     "ai-specs/skills/pair-programming.md": "# Pair Programming\n\nGuidance.\n"
   });
   aief(dir, ["bootstrap"]);
   const { out } = aief(dir, ["prompt", "--change", "0001-adopt-aief"]);
-  // "AI Workflow Governance" is triggered by the aiRoadmap detector (a weak,
-  // keyword-in-doc signal — "LLM" in README.md) — Change 0072 tags it
-  // accordingly.
-  assert.match(out, /- AI Workflow Governance \(weak signal — confirm before relying on this\): AI-generated artifacts start inactive/);
-  assert.match(out, /Watch out for: auto-activating generated artifacts/);
+  assert.match(out, /- knowledge\/skills\.md: no technology was detected with certainty/);
+  assert.doesNotMatch(out, /pair-programming|ai-specs/);
 });
 
-// --- Change 0072: weak-signal Skills are tagged in prompt's Skill context ---
+// --- Change 0191: only a strong signal (a real dependency) asks to read knowledge/skills.md ---
 
-test("prompt: a Skill triggered only by a weak (keyword-in-doc) signal is tagged 'weak signal — confirm before relying on this'", () => {
+test("prompt: a technology known only from a keyword is not requested, and the prompt says so", () => {
   const dir = makeProject({ "README.md": "Multi-tenant SaaS platform." });
   aief(dir, ["bootstrap"]);
   const { out } = aief(dir, ["prompt", "--change", "0001-adopt-aief"]);
-  assert.match(out, /- Multitenant SaaS Architect \(weak signal — confirm before relying on this\): This is a multitenant system/);
-});
-
-test("prompt: the no-signals fallback Skill is never tagged as a weak signal — it is an honest statement, not a guess", () => {
-  // A plain new-change on a project with no README keyword: a genuine
-  // zero-signal project. (Since Change 0141, bootstrap's own AGENTS.md no
-  // longer triggers aiRoadmap either — see the dedicated test.)
-  const dir = makeProject({ "README.md": "x" });
-  aief(dir, ["new-change", "thing"]);
-  const { out } = aief(dir, ["prompt"]);
-  assert.match(out, /- Project Architecture Reviewer: recommended for this project, but it has no operational content yet/);
-  assert.doesNotMatch(out, /weak signal/);
-});
-
-test("analyze creates an Analysis Change with the standard evidence structure", () => {
-  const dir = makeProject();
-  const { status } = aief(dir, ["analyze"]);
-  assert.equal(status, 0);
-  const changeDir = path.join(dir, "changes", "0001-analyze-current-architecture");
-  assert.match(fs.readFileSync(path.join(changeDir, "change.md"), "utf8"), /## Type\n\nAnalysis/);
-  const evidence = fs.readFileSync(path.join(changeDir, "evidence.md"), "utf8");
-  for (const sectionName of ["Summary", "Verification", "Findings", "Risks", "Recommendations"]) {
-    assert.match(evidence, new RegExp(`## ${sectionName}`), `evidence.md must contain ${sectionName}`);
-  }
-});
-
-// --- Change 0080: project maturity detection routes `aief analyze` ---
-
-const PRD_ONLY_README = `# Product Requirements
-
-## Context
-
-This project will let internal support agents look up a customer's account
-history across three legacy systems from a single screen, replacing the
-current process of opening each legacy system separately for every ticket.
-
-## Constraints
-
-Must integrate with the existing SSO provider. Must retain audit logs for
-seven years. No new legacy system integrations may be added without
-Compliance sign-off.
-
-## Open Questions
-
-Which legacy systems are in scope for the first release? What is the
-expected concurrent user count?
-`;
-
-test("analyze on a PRD-only repository (no application source) creates a Definition Change instead of Analysis", () => {
-  const dir = makeProject({ "README.md": PRD_ONLY_README });
-  const { status, out } = aief(dir, ["analyze"]);
-  assert.equal(status, 0);
-  assert.match(out, /Detected maturity: Definition/);
-  const changeDir = path.join(dir, "changes", "0001-analyze-current-architecture");
-  assert.match(fs.readFileSync(path.join(changeDir, "change.md"), "utf8"), /## Type\n\nDefinition/);
-});
-
-test("analyze on a real Node app (src/ present) is unaffected — still creates an Analysis Change", () => {
-  const dir = makeProject({
-    "README.md": PRD_ONLY_README,
-    "package.json": JSON.stringify({ name: "app", dependencies: { express: "^4.0.0" } }),
-    "src/index.js": "import express from \"express\";\nconst app = express();\napp.listen(3000);\n"
-  });
-  const { status, out } = aief(dir, ["analyze"]);
-  assert.equal(status, 0);
-  assert.doesNotMatch(out, /Detected maturity: Definition/);
-  const changeDir = path.join(dir, "changes", "0001-analyze-current-architecture");
-  assert.match(fs.readFileSync(path.join(changeDir, "change.md"), "utf8"), /## Type\n\nAnalysis/);
-});
-
-test("analyze on a sparse/ambiguous repository falls back to an Analysis Change, with an explicit (non-silent) note", () => {
-  const dir = makeProject();
-  const { status, out } = aief(dir, ["analyze"]);
-  assert.equal(status, 0);
-  assert.match(out, /Project maturity is ambiguous — defaulting to Analysis/);
-  const changeDir = path.join(dir, "changes", "0001-analyze-current-architecture");
-  assert.match(fs.readFileSync(path.join(changeDir, "change.md"), "utf8"), /## Type\n\nAnalysis/);
-});
-
-test("analyze --maturity definition forces Definition routing regardless of detection", () => {
-  const dir = makeProject();
-  const { status } = aief(dir, ["analyze", "--maturity", "definition"]);
-  assert.equal(status, 0);
-  const changeDir = path.join(dir, "changes", "0001-analyze-current-architecture");
-  assert.match(fs.readFileSync(path.join(changeDir, "change.md"), "utf8"), /## Type\n\nDefinition/);
-});
-
-test("analyze --maturity implemented forces Analysis routing on an otherwise Definition-looking repo", () => {
-  const dir = makeProject({ "README.md": PRD_ONLY_README });
-  const { status } = aief(dir, ["analyze", "--maturity", "implemented"]);
-  assert.equal(status, 0);
-  const changeDir = path.join(dir, "changes", "0001-analyze-current-architecture");
-  assert.match(fs.readFileSync(path.join(changeDir, "change.md"), "utf8"), /## Type\n\nAnalysis/);
-});
-
-test("analyze --maturity bogus is rejected explicitly, no Change is created", () => {
-  const dir = makeProject();
-  const { status, out } = aief(dir, ["analyze", "--maturity", "bogus"]);
-  assert.equal(status, 1);
-  assert.match(out, /Unknown --maturity/);
-  assert.ok(!fs.existsSync(path.join(dir, "changes")), "no changes/ directory should be created on a rejected --maturity value");
-});
-
-test("prompt recognizes an Analysis Change even with CRLF line endings", () => {
-  const dir = makeProject();
-  aief(dir, ["analyze"]);
-  const changeFile = path.join(dir, "changes", "0001-analyze-current-architecture", "change.md");
-  fs.writeFileSync(changeFile, fs.readFileSync(changeFile, "utf8").replace(/\n/g, "\r\n"), "utf8");
-  const { out } = aief(dir, ["prompt"]);
-  assert.match(out, /Do not modify application source code/);
-});
-
-test("prompt warns against overwriting when evidence has real content", () => {
-  const dir = makeProject();
-  aief(dir, ["new-change", "thing"]);
-  fs.writeFileSync(path.join(dir, "changes", "0001-thing", "evidence.md"), "# Evidence\n\n## Summary\n\nReal validated findings.\n", "utf8");
-  const { out } = aief(dir, ["prompt"]);
-  assert.match(out, /evidence\.md already exists and has real content/);
-  assert.match(out, /Do not overwrite it blindly/);
-  assert.match(out, /report that the evidence was re-verified/);
+  assert.match(out, /Not included:[\s\S]*- knowledge\/skills\.md: no technology was detected with certainty/);
+  assert.doesNotMatch(out, /Multitenant SaaS Architect/);
 });
 
 test("prompt has no overwrite warning for placeholder or empty evidence", () => {
@@ -290,7 +169,7 @@ test("prompt accepts the assistant as a positional argument for all five assista
   for (const [name, file] of [["gemini", "GEMINI.md"], ["claude", "CLAUDE.md"], ["codex", "CODEX.md"], ["cursor", "CURSOR.md"], ["kiro", ".kiro/skills/aief-change/SKILL.md"]]) {
     const r = aief(dir, ["prompt", name]);
     assert.equal(r.status, 0, `prompt ${name} must succeed`);
-    assert.ok(r.out.includes(`- ${file}`), `prompt ${name} must include ${file}`);
+    assert.ok(r.out.includes(name === "kiro" ? `skill (${file})` : `- ${file}: `), `prompt ${name} must include ${file}`);
   }
 });
 

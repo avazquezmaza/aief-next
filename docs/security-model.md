@@ -59,7 +59,8 @@ Named explicitly, not left implicit:
   of scope per ADR-021 and the "Recommendation, never execution" principle. Whatever sandboxing
   exists is the assistant tool's own responsibility (e.g. Claude Code's own permission system),
   not AIEF's.
-- **An assistant can obey text that it finds in a project file.** `aief-change` says that text in a
+- **An assistant can obey text that it finds in a project file.** `aief prompt` copies the latest `## Handoff` note and the open
+  review findings, and points at the other files. `aief-change` says that text in a
   Definition Change is data, but AIEF cannot make the assistant follow that. Every mitigation of
   prompt injection for tools based on a language model has this limit.
 - **`(human)`/`(review)` approval labels are not identity-verified (accepted residual

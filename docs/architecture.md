@@ -54,7 +54,7 @@ Every subsystem follows the same four-layer split, top to bottom:
 | Layer | Responsibility | Where |
 |---|---|---|
 | CLI Commands | Argument parsing, Change resolution, output rendering | `cli/bin/aief.js`, `cli/src/cli.js` |
-| Application Services | Next action, Prompt, Verification, Graph/Next orchestration | `cli/src/core/services/*.js` |
+| Application Services | Next action, Context selection, Verification, Graph/Next orchestration | `cli/src/core/services/*.js` |
 | Domain Models | Change, Requirement, Graph shapes | `cli/src/core/domain/change.js`, `change-graph.js` |
 | Registries / Providers | Static id-to-implementation maps | `requirement-providers/` |
 | Repository | The actual state read/written every run | `changes/`, `knowledge/`, `evidence.md` |
@@ -94,9 +94,12 @@ producing an empty section.
 ![AIEF prompt composition: Universal instructions, Project intelligence, and Change execution context feed the Prompt Composer, which produces one portable ready-to-paste prompt](images/prompt-composition.svg)
 
 `AGENTS.md` is always the base contract — every generated prompt opens with "Use AGENTS.md." first,
-regardless of assistant. An assistant adapter (`CLAUDE.md`, `GEMINI.md`, ...) only ever adapts
+regardless of assistant, and asks to read it when the assistant may not load it. An assistant adapter (`CLAUDE.md`, `GEMINI.md`, ...) only ever adapts
 tone and phrasing, never contradicts it, and is entirely optional: a project with none still gets a
-complete prompt. Every other block is additive.
+complete prompt.
+
+`context-selector.js` decides what to read, and `prompt` and `status --change` only show it (ADR-051). The
+[rules](cli.md#what-the-assistant-is-asked-to-read) use ids, paths and types, never a guess by keyword.
 AIEF generates this prompt as text — it never calls an assistant's API or invokes it directly.
 
 ## Verification and evidence

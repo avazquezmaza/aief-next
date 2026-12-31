@@ -29,8 +29,8 @@ function untouched(dir, run) {
 
 function targets(out, id) {
   const [own, other] = id === "claude" ? ["CLAUDE.md", "GEMINI.md"] : ["GEMINI.md", "CLAUDE.md"];
-  assert.match(out, new RegExp(`^- ${own.replace(".", "\\.")}$`, "m"));
-  assert.doesNotMatch(out, new RegExp(`^- ${other.replace(".", "\\.")}$`, "m"));
+  assert.match(out, new RegExp(`^- ${own.replace(".", "\\.")}: `, "m"));
+  assert.doesNotMatch(out, new RegExp(`^- ${other.replace(".", "\\.")}`, "m"));
 }
 
 // Simulated terminal: tests what AIEF does with an answer where no real one can

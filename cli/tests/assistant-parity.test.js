@@ -73,7 +73,7 @@ for (const [assistant, nativeFile] of Object.entries(assistants)) {
     const result = aief(dir, ["prompt", assistant, "--change", "0001"], { AIEF_ASSISTANT: "invalid" });
     assert.equal(result.status, 0, result.out);
     assert.ok(result.out.includes("changes/0001-first/spec.md"));
-    assert.ok(result.out.includes(`- ${nativeFile}`));
+    assert.match(result.out, nativeLine(assistant, nativeFile));
     assert.ok(!result.out.includes("changes/0002-second"));
     for (const other of Object.values(assistants).filter((file) => file !== nativeFile)) {
       assert.ok(!result.out.includes(`- ${other}`));
@@ -125,13 +125,16 @@ for (const [assistant, nativeFile] of Object.entries(assistants)) {
   });
 }
 
-test("prompt bodies are identical across assistants apart from their instruction file and procedure", (t) => {
+// Where the prompt names an assistant's own file (Change 0191): Kiro's is its skill.
+const nativeLine = (assistant, file) => new RegExp(assistant === "kiro" ? `Follow the aief-change skill \\(${file}\\)` : `^- ${file}: `, "m");
+
+test("prompt bodies are identical across assistants apart from their instruction file, policy reminder and procedure", (t) => {
   const dir = fixture(t);
   const prompts = Object.entries(assistants).map(([assistant, file]) => {
     const result = aief(dir, ["prompt", assistant, "--change", "0001"]);
     assert.equal(result.status, 0, result.out);
     assert.match(result.out, PROCEDURE);
-    return result.out.replace(`- ${file}`, "- ASSISTANT.md").replace(PROCEDURE, "\nPROCEDURE\n");
+    return result.out.replace(new RegExp(`^- ${file}: .*\n`, "m"), "").replace(" If it is not already in your context, read it first.", "").replace(PROCEDURE, "\nPROCEDURE\n");
   });
   for (const body of prompts.slice(1)) assert.equal(body, prompts[0]);
 });

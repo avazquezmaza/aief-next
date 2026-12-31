@@ -263,7 +263,7 @@ test("prompt references knowledge/skills.md and keeps Skills as context, not com
   // adopt + analyze leaves two open Changes, so the target is named explicitly.
   const { out } = aief(dir, ["prompt", "--change", "0002-analyze-current-architecture"]);
   assert.match(out, /- knowledge\/skills\.md/);
-  assert.match(out, /included as context, not executed/);
+  assert.doesNotMatch(out, /Multitenant SaaS Architect/); // Change 0191: named, never copied
   const changeMd = fs.readFileSync(path.join(dir, "changes", "0002-analyze-current-architecture", "change.md"), "utf8");
   assert.match(changeMd, /Full Skill knowledge: knowledge\/skills\.md/);
 });
@@ -307,25 +307,19 @@ test("analyze seeds the Change with real detections, marked as inference", () =>
   assert.match(changeMd, /knowledge\/standards\/security-standards\.md/);
 });
 
-test("prompt includes standards and Skill context honestly", () => {
+test("prompt asks for the standards that always apply, and says when the others do", () => {
   const dir = makeProject({ "README.md": "Multi-tenant SaaS." });
   aief(dir, ["bootstrap"]);
   aief(dir, ["analyze"]);
   const { out } = aief(dir, ["prompt", "--change", "0002-analyze-current-architecture"]);
-  assert.match(out, /Project standards to follow/);
-  assert.match(out, /knowledge\/standards\/base-standards\.md/);
-  assert.match(out, /included as context, not executed/);
-  assert.match(out, /Multitenant SaaS Architect/);
-  assert.match(out, /Watch out for: queries missing the tenant filter/);
+  assert.match(out, /Read these files first:[\s\S]*- knowledge\/standards\/base-standards\.md: project standard\n[\s\S]*Read only if it applies:[\s\S]*- knowledge\/standards\/security-standards\.md: if you touch input/);
 });
 
-// --- Change 0055/ADR-025: ai-specs/standards/ wired into aief prompt (consumption) and aief doctor --verbose (report) ---
-
-test("prompt: with no ai-specs/standards/, the standards block is byte-identical to before this Change", () => {
+test("prompt: the standards come only from knowledge/standards/", () => {
   const dir = makeProject({ "README.md": "plain project" });
   aief(dir, ["bootstrap"]);
   const { out } = aief(dir, ["prompt", "--change", "0001-adopt-aief"]);
-  assert.match(out, /Project standards to follow:\n\n- knowledge\/standards\/base-standards\.md/);
+  assert.match(out, /\n- knowledge\/standards\/base-standards\.md: project standard\n/);
   assert.doesNotMatch(out, /ai-specs/);
   assert.doesNotMatch(out, /\[project\]/);
   assert.doesNotMatch(out, /\[project override\]/);
@@ -354,19 +348,13 @@ test("bootstrap/analyze/Skill recommendations are unaffected by ai-specs/standar
   assert.doesNotMatch(changeMd, /api-design/);
 });
 
-test("prompt is honest when a recommended Skill has no operational content", () => {
-  const dir = makeProject({ "README.md": "A plain library." });
-  aief(dir, ["new-change", "thing"]);
-  const { out } = aief(dir, ["prompt"]);
-  assert.match(out, /no operational content yet/);
-});
-
-test("prompt renders protocol-security-reviewer for a socket.io project (Change 0151)", () => {
+test("prompt points at the guidance of a real dependency (Changes 0151, 0191)", () => {
   const dir = makeProject({ "package.json": JSON.stringify({ dependencies: { "socket.io": "4.7.0" } }) });
   aief(dir, ["new-change", "thing"]);
-  const { out } = aief(dir, ["prompt"]);
-  assert.match(out, /Protocol Security Reviewer:/);
-  assert.match(out, /validate the Origin header/);
+  assert.match(aief(dir, ["prompt"]).out, /Not included:[\s\S]*- guidance for [^\n]*Protocol Security Reviewer[^\n]*: aief bootstrap writes it to knowledge\/skills\.md/);
+  aief(dir, ["bootstrap"]);
+  assert.match(fs.readFileSync(path.join(dir, "knowledge/skills.md"), "utf8"), /validate the Origin header/);
+  assert.match(aief(dir, ["prompt", "--change", "0001"]).out, /Read only if it applies:[\s\S]*- knowledge\/skills\.md: if you work with one of these: [^\n]*Protocol Security Reviewer/);
 });
 
 test("verify passes right after adopt creates standards", () => {

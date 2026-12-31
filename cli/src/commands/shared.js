@@ -14,6 +14,8 @@ import path from "node:path";
 import { parseArgs as nodeParseArgs } from "node:util";
 import { changeTypeFromContent, matchChanges, isEvidencePlaceholderContent, loadChange } from "../core/domain/change.js";
 import { buildGraph } from "../core/domain/change-graph.js";
+import { detectProject, recommendSkills } from "../detect.js";
+import { selectContext } from "../core/services/context-selector.js";
 import { ensureChangeBranch, ChangeBranchError, gitKnownChangeIds } from "../core/services/git-branch.js";
 
 // --- fs/string primitives ---
@@ -79,6 +81,14 @@ export function resolveDependencyRef(ref, basenames) {
     if (byId.length === 1) return byId[0];
   }
   return ref;
+}
+// What to read for one Change (Change 0191), with its dependencies resolved.
+export function changeContext(changeDir, assistant = "") {
+  const dirs = getChangeDirs();
+  const basenames = dirs.map((dir) => path.basename(dir));
+  const dependencies = loadChange(changeDir).dependsOn.map((ref) => ({ ref, dir: dirs[basenames.indexOf(resolveDependencyRef(ref, basenames))] || null }));
+  const technologies = recommendSkills(detectProject()).filter((s) => s.confidence === "strong").map((s) => s.name || s.id);
+  return selectContext({ changeDir, projectDir: process.cwd(), assistant, dependencies, technologies });
 }
 export function buildProjectGraph() {
   const dirs = getChangeDirs();

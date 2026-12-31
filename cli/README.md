@@ -60,9 +60,9 @@ aief close --yes
 
 `aief doctor` and `aief bootstrap` inspect project signals and recommend possible Skills, always explaining why each Skill was recommended.
 
-Detectors, Skill recommendations and Skill content are data, not engine logic: they live in `src/skills-catalog.json` and are evaluated by `src/detect.js` with word-boundary keyword matching to avoid false positives. Skill content (promptContext, commonRisks, standardsToRead, evidenceExpectations) is injected into `aief prompt` output as context — Skills are never executed.
+Detectors, Skill recommendations and Skill content are data, not engine logic: they live in `src/skills-catalog.json` and are evaluated by `src/detect.js` with word-boundary keyword matching to avoid false positives. `aief bootstrap` writes the Skill content to `knowledge/skills.md`, and `aief prompt` points at it when a real dependency was detected. Skills are never executed.
 
-`aief bootstrap` also creates editable project standards under `knowledge/standards/` (from `templates/standards/`), matched to detected frontend/backend signals and never overwriting existing files. `aief analyze` seeds the Analysis Change with detected signals, Skills, standards and inferred risks; `aief prompt` tells the assistant to follow the standards.
+`aief bootstrap` also creates editable project standards under `knowledge/standards/` (from `templates/standards/`), matched to detected frontend/backend signals and never overwriting existing files. `aief analyze` seeds the Analysis Change with detected signals, Skills, standards and inferred risks; `aief prompt` asks for the standards that apply.
 
 Skills define specialized knowledge. Standards define project rules. None of them replaces `AGENTS.md`.
 

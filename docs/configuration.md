@@ -32,7 +32,8 @@ Editable project standards, created by `aief bootstrap` from
 - If frontend signals fire (Next.js/React/Tailwind): `frontend-standards.md`.
 - If backend signals fire (NestJS/Postgres/Cognito/n8n): `backend-standards.md`.
 
-`aief prompt` instructs the assistant to follow every file present here. Edit them freely — they
+`aief prompt` asks for the ones that always apply, and says when to read the others
+([rules](cli.md#what-the-assistant-is-asked-to-read)). A file that you add here is always requested. Edit them freely — they
 are a property of your project, not of AIEF.
 
 ## `knowledge/skills.md`
@@ -88,7 +89,7 @@ result with `git diff`; AIEF never commits.
 
 `CLAUDE.md`, `GEMINI.md`, `CODEX.md`, `CURSOR.md` at the project root — one per assistant, selected
 by `aief prompt [assistant]`. Each should extend `AGENTS.md`, never contradict it. Only the one
-matching the requested assistant is included in a given prompt; if the requested assistant's file
+matching the requested assistant is named in a given prompt, and it is requested only if the assistant does not load it by itself; if the requested assistant's file
 is missing, `aief prompt` warns and uses the generic, `AGENTS.md`-only prompt — never another
 assistant's file (Change 0112).
 

@@ -95,8 +95,8 @@ criteria), then:
 aief prompt claude --change 0007-add-rate-limiting
 ```
 
-This prints a ready-to-paste prompt carrying `AGENTS.md`, `CLAUDE.md`,
-your project's standards, and any recommended Skills. Paste it into Claude; the assistant
+This prints a ready-to-paste prompt that names the files of the Change, the standards that apply and
+what it left out. Paste it into Claude; the assistant
 implements only what `change.md`/`spec.md` scope, then updates `evidence.md`.
 
 ```bash

@@ -10,7 +10,7 @@ import sys
 sys.path.insert(0, os.path.dirname(__file__))
 from common import PALETTE, arrow, assemble, group_box, heading, write_svg, xml_escape  # noqa: E402
 
-WIDTH, HEIGHT = 1300, 550
+WIDTH, HEIGHT = 1300, 624
 SVG_PATH = "docs/images/prompt-composition.svg"
 PNG_PATH = "docs/images/prompt-composition.png"
 
@@ -23,11 +23,11 @@ OUTPUT_W = 270
 
 GROUPS = [
     ("Universal instructions", "slate", ["AGENTS.md — always the base contract", "Assistant adapter (optional)"]),
-    ("Project intelligence", "blue", ["Standards", "Recommended Skills"]),
+    ("Project intelligence", "blue", ["Standards that apply", "Guidance for detected technologies"]),
     (
         "Change execution context",
         "violet",
-        ["Change spec / tasks", "Procedure (aief-change)"],
+        ["Files of the Change", "Results it depends on, decisions it names", "Handoff note and open findings", "Procedure (aief-change)"],
     ),
 ]
 
@@ -123,8 +123,9 @@ def main():
         "pc-desc",
         "Three groups feed the Prompt Composer: Universal instructions (AGENTS.md as the always-"
         "present base contract, and an optional assistant adapter), Project "
-        "intelligence (Standards, recommended Skills), and Change execution context (Change "
-        "spec/tasks, and the aief-change procedure). The composer "
+        "intelligence (the standards that apply, and guidance for detected technologies), and Change execution context (the "
+        "files of the Change, the results it depends on, the decisions it names, the handoff note, the open findings, and the "
+        "aief-change procedure). The composer "
         "produces one portable, ready-to-paste prompt; AIEF generates this text but never invokes "
         "an assistant itself, and a group with nothing to contribute stays silent rather than "
         "rendering an empty section.",

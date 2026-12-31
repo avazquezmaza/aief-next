@@ -8,11 +8,12 @@ import { detectDuplicateChangeIds } from "../core/domain/change-id-collisions.js
 import { detectProject } from "../detect.js";
 import { collaborationText, latestHandoff, reviewFindings, isUnresolved, findingProblem } from "../core/domain/collaboration.js";
 import { nextAction, explain } from "../core/services/next-action.js";
+import { contextText } from "../core/services/context-selector.js";
 import { selectNextChange } from "../core/services/next-change-service.js";
 import { analyzeDefinitionSections, DEFINITION_SECTIONS } from "../core/domain/definition-enrichment.js";
 import {
   section, exists, getChangeDirs, openChangeDirs, buildProjectGraph, printNext,
-  resolveExplicitChange, resolveImplicitChange, parseArgs
+  resolveExplicitChange, resolveImplicitChange, parseArgs, changeContext
 } from "./shared.js";
 
 export function statusOverview(project = detectProject(), showNext = true) {
@@ -150,6 +151,7 @@ function statusSingleChange(parsed) {
   }
   printDefinitionReadiness(change);
   printCollaboration(change);
+  if (!change.closed) console.log(`\n${contextText(changeContext(changeDir)).trimEnd()}`);
   console.log(`\nNext:`);
   console.log(`  ${action.command || "(no further action — " + action.status + ")"}`);
 }

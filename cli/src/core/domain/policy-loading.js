@@ -56,6 +56,7 @@ function mentionNote(file, label) {
 }
 
 const loads = (detail, notes = []) => ({ state: "loads", detail, fix: null, notes });
+const loadsThrough = (file, notes) => ({ ...loads(`through ${file}`, notes), via: file });
 const blocked = (detail, fix, notes = []) => ({ state: "does-not-load", detail, fix, notes });
 const unknown = (detail, fix, notes = []) => ({ state: "unknown", detail, fix, notes });
 
@@ -79,7 +80,7 @@ function claude(projectDir) {
   const target = realPath(path.join(projectDir, POLICY));
   const label = (file) => path.relative(projectDir, file);
   const via = files.find((file) => reaches(file, target, IMPORT_DEPTH.claude));
-  if (via) return loads(`through ${label(via)}`);
+  if (via) return loadsThrough(label(via));
   const own = CLAUDE_FILES.slice(0, 2).map((name) => path.join(projectDir, name)).find((file) => files.includes(file));
   const detail = `${mentionNote(own || files[0], label(own || files[0]))}, and a CLAUDE.md stops Claude Code from reading ${POLICY} directly`;
   if (!own) return blocked(detail, `create CLAUDE.md here with this line: @${POLICY}`);
@@ -100,7 +101,7 @@ function gemini(projectDir) {
   const target = realPath(path.join(projectDir, POLICY));
   const present = names.filter((name) => fs.existsSync(path.join(projectDir, name)));
   const via = present.find((name) => reaches(path.join(projectDir, name), target, IMPORT_DEPTH.gemini));
-  if (via) return loads(`through ${via}`, notes);
+  if (via) return loadsThrough(via, notes);
   if (present.length) return blocked(mentionNote(path.join(projectDir, present[0]), present[0]), `add this line to ${present[0]}, outside any code block: @${POLICY}`, notes);
   if (configured !== undefined) return blocked(`context.fileName in ${settings} does not include ${POLICY}`, `add "${POLICY}" to context.fileName in ${settings}`, notes);
   return { ...blocked("there is no GEMINI.md", `create GEMINI.md with this line: @${POLICY}`, notes), missingFile: "GEMINI.md" };
@@ -125,7 +126,8 @@ const RULES = {
 };
 
 // inspectPolicyLoading(projectDir, id) ->
-//   { id, name, state: "loads" | "does-not-load" | "unknown", detail, fix, notes, missingFile? }
+//   { id, name, state: "loads" | "does-not-load" | "unknown", detail, fix, notes, via?, missingFile? }
+// `via` is the file that brings AGENTS.md in, when it is not read directly.
 // `missingFile` is set when creating that file is all it takes.
 // Assumes AGENTS.md exists; hasPolicy() says whether it does.
 export function inspectPolicyLoading(projectDir, id) {

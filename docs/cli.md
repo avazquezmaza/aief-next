@@ -20,7 +20,7 @@ introduced its flag.
 | `aief doctor --verbose` | Same | Nothing | Same. The option is still accepted, and adds nothing since 5.0 (ADR-048). |
 | `aief status` | `changes/`, project files, every Change's `## Depends on` | Nothing | Adoption overview, recent Changes, all open Changes, and — only when at least one Change declares a dependency — a "Dependency Graph:" section (Change 0058; ADR-038 moved the source to `change.md`). |
 | `aief status --graph` | Every Change's `## Depends on` | Nothing | The full Change dependency graph: every Change as a node, all edges, topological order (or an explicit cycle statement), all issues (Change 0058). |
-| `aief status --change <id>` | The selected Change | Nothing | Deep inspection: status, declared dependencies, readiness blockers and the next command. Shows the latest `## Handoff` note and the open `## Review` findings, when there are any; those that block are under Blockers (Change 0186). For a Definition Change (`## Type: Definition`), also a "Definition readiness:" block — a literal known/total section count plus every explicitly `(deferred)`/`(ambiguous)`/`(decision required)`/`(human)`-marked item, never inferred from prose and never a fabricated completeness score (Change 0081). Absent for every other Change type. |
+| `aief status --change <id>` | The selected Change | Nothing | Deep inspection: status, declared dependencies, readiness blockers and the next command. Shows the latest `## Handoff` note and the open `## Review` findings, when there are any; those that block are under Blockers (Change 0186). For an open Change, also [what to read](#what-the-assistant-is-asked-to-read) (Change 0191). For a Definition Change (`## Type: Definition`), also a "Definition readiness:" block — a literal known/total section count plus every explicitly `(deferred)`/`(ambiguous)`/`(decision required)`/`(human)`-marked item, never inferred from prose and never a fabricated completeness score (Change 0081). Absent for every other Change type. |
 | `aief status --change <id> --next` | The selected Change | Nothing | Compact Normalized Action: the one next command to run. |
 | `aief status --next` | Every open Change, their `## Depends on`, the Graph | Nothing | Zero open Changes: error. Exactly one: same compact Normalized Action as `--change <id> --next`. **2+ open Changes** (Change 0059/ADR-029): deterministically recommends the next eligible Change (open, dependencies closed, no Graph issue or cycle), tie-broken by lowest id — or explains why none is eligible. |
 
@@ -51,7 +51,7 @@ both now print a one-line redirect and exit 1.
 | `aief enrich <provider> <source-id> [--file path]` | The Requirement Source, read-only | A new Change (`Requires Human Review`) | Seed a Change from Jira/manual instead of an idea. See [Workflow — Requirement Sources](workflow.md#starting-from-a-requirement-source). |
 | `aief propose "<idea>"` | `changes/` | A local Change + `proposal.md` | Turn an idea into a proposal. Never runs an external tool (ADR-038 removed OpenSpec delegation). |
 | `aief propose --change <id>` | The existing Change | Only `proposal.md` inside it | Continue an existing Change (e.g. after `enrich` + Human Review) without forking a new one. |
-| `aief prompt [assistant] [--change id]` | `AGENTS.md`, assistant file, `AIEF_ASSISTANT`, `knowledge/assistant.json`, `knowledge/standards/`, the selected Change | Nothing | Generate a ready-to-paste, context-complete prompt. `--profile <role>` has **no effect since 5.0** (ADR-050) and prints a notice on stderr: say the role in your request, or use `--review` for a review. With no explicit assistant argument, resolves one automatically — see [Assistants](#assistants) below (Change 0061/ADR-031). Points to the installed `aief-change` skill, or includes the Change procedure when the assistant has none (Gemini, Cursor, generic — ADR-039). |
+| `aief prompt [assistant] [--change id]` | `AGENTS.md`, assistant file, `AIEF_ASSISTANT`, `knowledge/assistant.json`, `knowledge/`, the selected Change and its dependencies | Nothing | Generate a ready-to-paste prompt that names [only what to read](#what-the-assistant-is-asked-to-read), and why. `--profile <role>` has **no effect since 5.0** (ADR-050) and prints a notice on stderr: say the role in your request, or use `--review` for a review. With no explicit assistant argument, resolves one automatically — see [Assistants](#assistants) below (Change 0061/ADR-031). Points to the installed `aief-change` skill, or includes the Change procedure when the assistant has none (Gemini, Cursor, generic — ADR-039). |
 | `aief prompt [assistant] --review [--change id]` | The selected Change's name, the installed `aief-review` skill | Nothing | The prompt for an independent review (Change 0189). Paste it into another assistant or a new session. Points to the installed `aief-review` skill, or includes its text for an assistant without it. |
 | `aief prompt --skill <id>`, `--list-skills` | Nothing | Nothing | **Removed in 5.0** (ADR-049): names the replacement and exits 1. |
 | `aief prompt --set-assistant <name>` | The assistant registry | `knowledge/assistant.json` (creates or overwrites) | Persist the project's default assistant. Unknown `<name>` exits 1 and writes nothing (Change 0061/ADR-031). |
@@ -205,6 +205,28 @@ behavioral validation are separate; see [Working a Change with an assistant](ass
 | Kiro | Native target | `aief prompt kiro` includes the Skill file when present (Change 0112) | `.kiro/skills/aief-change/SKILL.md` | Same fallback — never `CLAUDE.md` or another assistant's file; the Skill must be added to the project first, `aief bootstrap` does not create it |
 | OpenCode | Generic prompt compatible | `opencode` is not a recognized positional value; use `aief prompt` (no assistant name) | `AGENTS.md` only | No dedicated `OPENCODE.md` adapter yet |
 | Continue, GitHub Copilot Chat, other prompt-driven assistants | Generic prompt compatible, not validated natively | Same generic `aief prompt` output, pasted manually | `AGENTS.md` only | Not exercised against these tools in this repository's evidence |
+
+### What the assistant is asked to read
+
+`aief prompt` and `aief status --change <id>` choose by these rules (Change 0191, ADR-051). They name files, sections or lines; they do
+not copy them.
+
+| Item | Rule |
+|---|---|
+| Files of the Change | Always, with `design.md` if it exists. A Light Change has only `change.md` |
+| A Change under `## Depends on` | Only the `Summary` of its evidence (`Verification` if it is Light). Only its objective while it is open |
+| `knowledge/decisions.md` | Only the entries whose id is written in the Change, such as `ADR-012` or `DEC-3` |
+| `base-standards.md`, and any standard that AIEF did not create | Always |
+| `testing-standards.md` | For a Feature, Fix or General Change; in others, if it applies |
+| `documentation-standards.md` | For a Documentation Change; in others, if it applies |
+| Security, backend and frontend standards | Only if it applies, and the prompt says when |
+| `knowledge/skills.md` | Only if it applies, and only for technologies found in a real dependency |
+| `CLAUDE.md`, `GEMINI.md`... | Only if the assistant does not load it by itself |
+| `README.md` | Only for an Analysis or a Definition Change |
+| Latest `## Handoff` note and open `## Review` findings | Always, if there are any |
+
+What is left out is under "Not included", so the assistant can open it. A dependency or a decision that does not exist is under "Check
+with the user".
 
 Naming an assistant `aief` doesn't recognize (`aief prompt <unknown>`) is a hard, loud error listing
 the known names — never a silent fallback to the generic form. Simplified summary (Assistant / Mode
