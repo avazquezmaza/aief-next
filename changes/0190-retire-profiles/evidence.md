@@ -11,7 +11,7 @@ repository are removed. Pending: the independent review and the owner's approval
 - **Compared with the previous version** in known projects: 468 runs of `prompt`, `status --change` and `verify --change`, and 108 of `verify`,
   `verify --strict`, `verify --json` and `status`. The only differences are the role line of `prompt` and the "Profiles" line of `status`.
 - 6 deliberate mistakes in the new code, all caught by the tests. The same tests pass in the copy without mistakes.
-- PR: pending
+- PR: https://github.com/avazquezmaza/aief-next/pull/142
 
 ## Findings
 
