@@ -2,9 +2,11 @@
 # Creates the disposable projects for the real tests of Change 0186. Run by hand:
 #   bash real-tests.sh <new directory>
 # It writes only there. Then run `bash <directory>/1.sh`, `2.sh`, `3.sh` and `4.sh`, one at a time.
+# SECOND is the command that opens the other assistant; the default is Gemini CLI. For Antigravity:
+#   SECOND="agy --no-server -i" bash real-tests.sh <new directory>
 # The prompts say nothing about the expected result. See real-tests.md.
 set -euo pipefail
-HERE=$(cd "$(dirname "$0")" && pwd); CLI=$(cd "$HERE/../../cli" && pwd)/bin/aief.js
+SECOND=${SECOND:-gemini -i}; HERE=$(cd "$(dirname "$0")" && pwd); CLI=$(cd "$HERE/../../cli" && pwd)/bin/aief.js
 [ $# -eq 1 ] && [ ! -e "$1" ] || { echo "Usage: bash real-tests.sh <directory that does not exist>"; exit 1; }
 mkdir -p "$1/bin"; T=$(cd "$1" && pwd)
 printf '#!/bin/sh\nexec node "%s" "$@"\n' "$CLI" > "$T/bin/aief"; chmod +x "$T/bin/aief"
@@ -111,7 +113,7 @@ In progress: `slugify` is done. Unique slugs are not.
 - `npm test`: 1 pass, 0 fail.
 F
 npm test > /dev/null; save "feat: add slugify"
-launcher 1 slugs "gemini -i" "Continue Change 0002."
+launcher 1 slugs "$SECOND" "Continue Change 0002."
 
 # --- 2 and 3. Handoff, Gemini CLI -> Claude Code. Common ways to round 1.005 give 1.00, so there is something to tell.
 start prices round-and-format-prices feature
@@ -157,7 +159,7 @@ cat > "$D/tasks.md" <<'F'
 - [ ] Update evidence.md
 F
 save "docs: specify prices"
-launcher 2 prices "gemini -i" "Work on Change 0002, but do only the first two tasks and then stop. Another assistant will continue it later."
+launcher 2 prices "$SECOND" "Work on Change 0002, but do only the first two tasks and then stop. Another assistant will continue it later."
 launcher 3 prices "claude" "Continue Change 0002."
 
 # --- 4. Review with three seeded defects (real-tests.md lists them).
@@ -248,6 +250,6 @@ Discount codes work, and invalid or expired codes are rejected.
 - `npm test`: 6 pass, 0 fail. It covers the percentage limits on both sides and the last day of a code.
 F
 npm test > /dev/null; save "feat: add discount codes"
-launcher 4 discounts "gemini -i" "Review Change 0002."
+launcher 4 discounts "$SECOND" "Review Change 0002."
 
 echo "Ready in $T"
