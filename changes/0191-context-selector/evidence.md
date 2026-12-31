@@ -21,7 +21,7 @@ prompt and the files it asks for goes from 40.0 KB with AIEF 4.4 to 21.9 KB. Pen
 - **Nothing else changed:** 117 runs of `verify --change` and 108 of `verify`, `verify --strict`, `verify --json` and `status` give the same output as
   before. `status --change` only changes for open Changes.
 - 16 deliberate mistakes in the selector, all caught. The copy without mistakes passes.
-- PR: pending
+- PR: https://github.com/avazquezmaza/aief-next/pull/143
 
 ## Findings
 
