@@ -107,11 +107,11 @@ root before assuming something else is wrong.
 
 **What does `doctor` inspect?** Your local toolchain (Node, npm, git, and optional build and
 assistant tools) plus the current project's files — `package.json`, `README.md`, `AGENTS.md`,
-`changes/`, `knowledge/`, `profiles/`. It never writes anything, in this
+`changes/`, `knowledge/`. It never writes anything, in this
 project or any other.
 
 **What does `bootstrap` create?** `AGENTS.md` (only if missing), `changes/`, `knowledge/`,
-`profiles/`, `knowledge/standards/` starter standards matched to your detected stack,
+`knowledge/standards/` starter standards matched to your detected stack,
 `knowledge/skills.md`, one Adoption Change (`changes/<id>-adopt-aief/`), and the `aief-change`
 and `aief-review` skills for your assistant (`--assistant <id>`), or for Claude Code, Kiro and Codex when none is
 configured. It generates no CI configuration — to run `aief verify` in

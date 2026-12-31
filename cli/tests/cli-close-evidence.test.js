@@ -237,7 +237,7 @@ test("close works when change.md prose merely mentions \"## Status\"", () => {
 
 test("help covers every documented command with six fields", () => {
   const dir = makeProject();
-  for (const command of ["doctor", "status", "bootstrap", "analyze", "new-change", "enrich", "propose", "prompt", "verify", "close", "release", "use-profile", "help", "explain"]) {
+  for (const command of ["doctor", "status", "bootstrap", "analyze", "new-change", "enrich", "propose", "prompt", "verify", "close", "release", "help", "explain"]) {
     const { status, out } = aief(dir, ["help", command]);
     assert.equal(status, 0, `help ${command} must exit 0`);
     for (const field of ["Purpose", "When to use it", "Reads", "Writes", "Example", "Next step"]) {

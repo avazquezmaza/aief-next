@@ -261,7 +261,7 @@ test("prompt references knowledge/skills.md and keeps Skills as context, not com
   aief(dir, ["bootstrap"]);
   aief(dir, ["analyze"]);
   // adopt + analyze leaves two open Changes, so the target is named explicitly.
-  const { out } = aief(dir, ["prompt", "--profile", "architect", "--change", "0002-analyze-current-architecture"]);
+  const { out } = aief(dir, ["prompt", "--change", "0002-analyze-current-architecture"]);
   assert.match(out, /- knowledge\/skills\.md/);
   assert.match(out, /included as context, not executed/);
   const changeMd = fs.readFileSync(path.join(dir, "changes", "0002-analyze-current-architecture", "change.md"), "utf8");
@@ -288,7 +288,8 @@ test("doctor no longer checks for OpenSpec; status has no mandatory warnings for
   const d = aief(dir, ["doctor"], { PATH: path.dirname(process.execPath) });
   assert.doesNotMatch(d.out, /openspec/);
   assert.doesNotMatch(d.out, /! Navigator/);
-  assert.doesNotMatch(d.out, /! Profiles/);
+  assert.doesNotMatch(d.out, /Profiles/);
+  assert.ok(!fs.existsSync(path.join(dir, "profiles"))); // Change 0190
   assert.doesNotMatch(d.out, /! OpenSpec adapter/);
   assert.doesNotMatch(d.out, /! Specboot adapter/);
   assert.match(d.out, /· Navigator: not present \(optional\)/);
@@ -310,7 +311,7 @@ test("prompt includes standards and Skill context honestly", () => {
   const dir = makeProject({ "README.md": "Multi-tenant SaaS." });
   aief(dir, ["bootstrap"]);
   aief(dir, ["analyze"]);
-  const { out } = aief(dir, ["prompt", "--profile", "architect", "--change", "0002-analyze-current-architecture"]);
+  const { out } = aief(dir, ["prompt", "--change", "0002-analyze-current-architecture"]);
   assert.match(out, /Project standards to follow/);
   assert.match(out, /knowledge\/standards\/base-standards\.md/);
   assert.match(out, /included as context, not executed/);

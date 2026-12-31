@@ -4,6 +4,35 @@ Key decisions behind AIEF Next. Each entry follows a lightweight ADR format: dec
 
 ---
 
+## ADR-050: Profiles are retired; the request says the role
+
+**Status: Accepted (2026-12-30), by the project owner, after an independent review (ADR-014).
+Implemented in [Change 0190](../changes/0190-retire-profiles/).**
+
+**Decision.** AIEF has no Profile concept. Supersedes ADR-036, and with it what remained of ADR-012. The instruction
+hierarchy of ADR-004 no longer has a profile.
+
+| Before | Now |
+|---|---|
+| `aief prompt --profile <role>` | Accepted without effect during 5.x, with a notice. The prompt names no role |
+| `aief use-profile <role>` | Names what to do instead and exits 1 |
+| `profiles/README.md` that `bootstrap` creates | Not created. A `profiles/` folder that exists is never touched |
+| The role files in this repository | Removed. They stay in the Git history |
+
+**Context.** A Profile only put a word in the prompt: `--profile anything` was accepted, and nothing said what the role meant. The role
+files never reached a project (ADR-036). The default was "developer" also in an Analysis or Definition Change, where the same prompt
+says not to implement. The prompt already gives the task for each type of Change, and `aief prompt --review` gives the review (ADR-049).
+
+**What ADR-036 kept, and why it changes.** It kept Profiles because nothing else expressed a role. Now the `aief-change` and
+`aief-review` skills (ADR-039, ADR-047) say how to do the two jobs that AIEF knows. For a specialist, assistants have their own subagents.
+
+**Alternatives.** Making Profiles real, with the role files in each project: rejected, because it adds a concept to maintain without
+evidence of demand (ADR-013). Making `--profile` fail: rejected, because the prompt without the role is complete and correct.
+
+**Limits.** AIEF no longer gives a one-line role such as "security" or "architect". The user writes it in the request.
+
+---
+
 ## ADR-049: The Skills Runtime is retired; native skills and `prompt --review` replace it
 
 **Status: Accepted (2026-12-30), by the project owner, after an independent review (ADR-014).
@@ -371,6 +400,8 @@ tracked or not — this Change records the decision, not the implementation.
 ---
 
 ## ADR-036: ADR-012's structured Profile model is amended down to what actually shipped — a named role selector, not a `goal`/`thinkingStyle`/`priorities`/`expectedOutputs`/`avoid` schema
+
+> **Superseded by ADR-050 (2026-12-30).**
 
 **Status: Accepted (2026-09-01), by the project owner.**
 
@@ -1863,6 +1894,8 @@ The danger this ADR addresses is specific and predictable: AIEF 2.0 ships *on to
 ---
 
 ## ADR-012: Operational Profiles
+
+> **Superseded by ADR-036 and ADR-050 (2026-12-30).**
 
 **Status: Accepted (2026-07-05). Proposed 2026-07-04; revised twice after review (structured model; orthogonality principle). Acceptance of this ADR is the milestone — implementation (0025) is a separate decision, not yet started.**
 

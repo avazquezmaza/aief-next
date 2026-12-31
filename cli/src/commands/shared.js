@@ -386,18 +386,19 @@ export function promptSync(question) {
 // Options retired in AIEF 5.0, with what to use instead (Change 0181). On
 // stderr, so that a prompt sent to a file or a tool stays clean.
 const RETIRED = {
-  "use-profile": "say in your request whether the assistant should implement or review",
-  "--profile": "say in your request whether the assistant should implement or review",
+  "use-profile": "say the role in your request. For an independent review, aief prompt --review --change <id>",
+  "--profile": "say the role in your request. For an independent review, aief prompt --review --change <id>",
   "--list-skills": "your assistant lists its own skills, aief-change included",
   "--skill adversarial-review": "aief prompt --review --change <id>, or the aief-review skill",
   "--skill change-context": "aief status --change <id>",
   "--skill architecture-definition": "aief prompt --change <id>, or the aief-change skill, under Definition Changes",
   "--skill data-definition": "aief prompt --change <id>, or the aief-change skill, under Definition Changes"
 };
-export function warnRetired(option) {
-  console.warn(`! ${option} is retired in AIEF 5.0. Instead: ${RETIRED[option]}.\n`);
+// Accepted without effect during 5.x (ADR-050).
+export function warnIgnored(option) {
+  console.warn(`! ${option} has no effect since AIEF 5.0. Instead: ${RETIRED[option]}.\n`);
 }
-// What 5.0 already removed (ADR-049): names the replacement and exits 1, as init and adopt do.
+// What 5.0 already removed (ADR-049, ADR-050): names the replacement and exits 1, as init and adopt do.
 export function failRetired(option) {
   console.error(`${option} was removed in AIEF 5.0. Instead: ${RETIRED[option] || "the skills of your assistant (aief-change, aief-review)"}.`);
   process.exitCode = 1;

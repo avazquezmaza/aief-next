@@ -117,14 +117,6 @@ preference — versioned, visible to every contributor. Written only by `aief pr
 only by `aief prompt --clear-assistant`, inspected by `aief prompt --show-assistant`. Absent by
 default. See `assistant-resolver.js`.
 
-## Profiles — `profiles/`
-
-> Retired in AIEF 5.0 (Change 0181). Say in your request whether the assistant implements or reviews.
-
-Role guidance selected explicitly per Change with `--profile <role>` (e.g. `architect`,
-`developer`) — never auto-detected. `aief use-profile <role>` prints the minimal header alone;
-`aief prompt --profile <role>` includes it as part of a full Change-aware prompt.
-
 ## Requirement Source providers
 
 Selected by name in `aief enrich <provider> <source-id>`. Implemented today: `manual` (a human

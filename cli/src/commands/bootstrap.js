@@ -173,7 +173,7 @@ function createStarterFile(assistant, projectDir = process.cwd()) {
   return null;
 }
 // Shared by bootstrap: creates only visible AIEF structure (AGENTS.md,
-// changes/, knowledge/, profiles/) — never a hidden .aief/ directory
+// changes/, knowledge/) — never a hidden .aief/ directory
 // (ADR-009: no hidden state) and never application code. Returns the list of
 // newly created artifacts (empty when everything already existed).
 function runAdoption(assistant = null) {
@@ -185,9 +185,8 @@ function runAdoption(assistant = null) {
   if (!exists("AGENTS.md")) {
     writeFile(cwd("AGENTS.md"), fs.readFileSync(AGENTS_TEMPLATE, "utf8")); console.log("✓ Created AGENTS.md"); artifacts.push("AGENTS.md");
   } else console.log("✓ AGENTS.md already exists");
-  fs.mkdirSync(cwd("changes"), { recursive: true }); fs.mkdirSync(cwd("knowledge"), { recursive: true }); fs.mkdirSync(cwd("profiles"), { recursive: true });
+  fs.mkdirSync(cwd("changes"), { recursive: true }); fs.mkdirSync(cwd("knowledge"), { recursive: true });
   if (writeFile(cwd("knowledge", "README.md"), "# Knowledge\n\nCapture decisions, lessons learned, constraints and project context here.\n")) artifacts.push("knowledge/README.md");
-  if (writeFile(cwd("profiles", "README.md"), "# Profiles\n\nUse AIEF role profiles from the source AIEF repository or define project-specific role guidance here.\n")) artifacts.push("profiles/README.md");
   const createdStandards = createStandards(project);
   for (const file of createdStandards) { console.log(`✓ Created knowledge/standards/${file}`); artifacts.push(`knowledge/standards/${file}`); }
   if (!createdStandards.length) console.log("✓ knowledge/standards/ already present (nothing overwritten)");
@@ -208,7 +207,7 @@ function runAdoption(assistant = null) {
     artifacts.push(`changes/${id}-adopt-aief/ (this Change)`);
     writeFile(path.join(dir, "change.md"), files["change.md"]);
     writeFile(path.join(dir, "spec.md"), files["spec.md"]);
-    writeFile(path.join(dir, "tasks.md"), `# Tasks\n\n- [x] Create or preserve AGENTS.md.\n- [x] Create changes/, knowledge/ and profiles/.\n- [x] Create knowledge/standards/ starter standards.\n- [x] Generate this Change's evidence automatically.\n- [ ] Edit knowledge/standards/ so the "(adapt)" lines match this project.\n- [ ] Run aief verify, then close this Change: aief close --yes --change adopt-aief\n\nNote: this Change can be closed before or after the Analysis Change. With more than one Change open, name the target explicitly: aief prompt --change <id> / aief close --yes --change <id>.\n`);
+    writeFile(path.join(dir, "tasks.md"), `# Tasks\n\n- [x] Create or preserve AGENTS.md.\n- [x] Create changes/ and knowledge/.\n- [x] Create knowledge/standards/ starter standards.\n- [x] Generate this Change's evidence automatically.\n- [ ] Edit knowledge/standards/ so the "(adapt)" lines match this project.\n- [ ] Run aief verify, then close this Change: aief close --yes --change adopt-aief\n\nNote: this Change can be closed before or after the Analysis Change. With more than one Change open, name the target explicitly: aief prompt --change <id> / aief close --yes --change <id>.\n`);
     writeFile(path.join(dir, "evidence.md"), adoptionEvidence(project, skills, artifacts));
     console.log(`✓ Created changes/${id}-adopt-aief (evidence generated automatically)`);
   } else console.log("✓ Adoption Change already exists");

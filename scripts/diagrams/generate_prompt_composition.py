@@ -10,7 +10,7 @@ import sys
 sys.path.insert(0, os.path.dirname(__file__))
 from common import PALETTE, arrow, assemble, group_box, heading, write_svg, xml_escape  # noqa: E402
 
-WIDTH, HEIGHT = 1300, 640
+WIDTH, HEIGHT = 1300, 550
 SVG_PATH = "docs/images/prompt-composition.svg"
 PNG_PATH = "docs/images/prompt-composition.png"
 
@@ -22,7 +22,7 @@ OUTPUT_X = 990
 OUTPUT_W = 270
 
 GROUPS = [
-    ("Universal instructions", "slate", ["AGENTS.md — always the base contract", "Assistant adapter (optional)", "Profile"]),
+    ("Universal instructions", "slate", ["AGENTS.md — always the base contract", "Assistant adapter (optional)"]),
     ("Project intelligence", "blue", ["Standards", "Recommended Skills"]),
     (
         "Change execution context",
@@ -122,7 +122,7 @@ def main():
         "AIEF prompt composition",
         "pc-desc",
         "Three groups feed the Prompt Composer: Universal instructions (AGENTS.md as the always-"
-        "present base contract, an optional assistant adapter, and a profile), Project "
+        "present base contract, and an optional assistant adapter), Project "
         "intelligence (Standards, recommended Skills), and Change execution context (Change "
         "spec/tasks, and the aief-change procedure). The composer "
         "produces one portable, ready-to-paste prompt; AIEF generates this text but never invokes "
