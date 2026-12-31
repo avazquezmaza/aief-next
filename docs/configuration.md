@@ -43,10 +43,11 @@ to add project-specific notes. This is the Skill *Catalog* (static, contextual, 
 to be confused with the Skills *Runtime* (`aief prompt --skill <id>`), which is a registered,
 invocable contract with no per-project configuration file.
 
-## `aief-change` skill — `.claude/`, `.kiro/`, `.agents/skills/aief-change/SKILL.md`
+## AIEF skills — `aief-change` and `aief-review` in `.claude/`, `.kiro/`, `.agents/skills/`
 
-The Change procedure as a native skill for Claude Code, Kiro and Codex (ADR-039). Installed by
-`aief bootstrap` and `aief skill install`, from one template. Edit it freely: AIEF rewrites only a
+Two native skills for Claude Code, Kiro, Codex and Gemini CLI: `aief-change` is the Change procedure
+(ADR-039), and `aief-review` is the independent review (ADR-047). Installed by
+`aief bootstrap` and `aief skill install`, from one template each. Edit them freely: AIEF rewrites only a
 missing file or an unmodified older AIEF version, never an edited one, and `aief doctor` tells you
 when an edited copy falls behind. An unmodified copy does not count as a sign that the project uses
 that assistant.
@@ -79,7 +80,7 @@ project hooks only in a trusted folder and warns once about a new hook; restart 
 
 ## Keeping AIEF-shipped files current — `aief update`
 
-`AGENTS.md` and the installed `aief-change` skills are files AIEF ships. After upgrading AIEF,
+`AGENTS.md` and the installed AIEF skills are files AIEF ships. After upgrading AIEF,
 `aief update` replaces each one that is still byte-identical to a version AIEF shipped before, and
 leaves any file you edited exactly as it is. `aief doctor` lists which ones are behind. Review the
 result with `git diff`; AIEF never commits.

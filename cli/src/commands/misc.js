@@ -114,18 +114,18 @@ const COMMAND_HELP = {
     next: "git diff .claude/ (or .gemini/), then restart the assistant."
   },
   update: {
-    purpose: "Refresh AGENTS.md and installed aief-change skills that are unmodified older AIEF versions. An edited file is never touched; a missing one is not created (aief bootstrap / aief skill install do that).",
+    purpose: "Refresh AGENTS.md and installed AIEF skills that are unmodified older AIEF versions. An edited file is never touched; a missing one is not created (aief bootstrap / aief skill install do that).",
     when: "After upgrading AIEF, or when aief doctor reports an older AIEF version.",
-    reads: "AGENTS.md and .claude/, .kiro/, .agents/skills/aief-change/SKILL.md.",
+    reads: "AGENTS.md and .claude/, .kiro/, .agents/skills/ (aief-change and aief-review).",
     writes: "Those files, only when each is byte-identical to a version AIEF shipped before.",
     example: "aief update",
     next: "git diff, then commit what you want to keep."
   },
   skill: {
-    purpose: "Install or refresh the aief-change skill (the Change procedure) for Claude Code, Kiro or Codex. Without an argument: the configured assistant, else all three.",
+    purpose: "Install or refresh the aief-change skill (the Change procedure) and the aief-review skill (independent review) for Claude Code, Kiro or Codex. Without an argument: the configured assistant, else all three.",
     when: "After adopting AIEF in a project bootstrapped before 4.1, or when aief doctor reports an older copy.",
     reads: "knowledge/assistant.json and the installed skill files.",
-    writes: ".claude/, .kiro/ or .agents/skills/aief-change/SKILL.md — only when missing or an unmodified older AIEF version. An edited copy is never overwritten.",
+    writes: "aief-change/SKILL.md and aief-review/SKILL.md in .claude/, .kiro/ or .agents/skills/ — only when missing or an unmodified older AIEF version. An edited copy is never overwritten.",
     example: "aief skill install   (or: aief skill install claude)",
     next: "aief doctor."
   },

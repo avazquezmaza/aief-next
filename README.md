@@ -147,7 +147,8 @@ CI and Git remain external systems AIEF never touches directly. Details:
 
 `AGENTS.md` is the one universal policy file, identical for every assistant. The step-by-step Change
 procedure ships as the `aief-change` skill for assistants that support skills, and inside `aief
-prompt`'s output for the rest (ADR-039).
+prompt`'s output for the rest (ADR-039). A second skill, `aief-review`, is for an [independent
+review](docs/assistant-workflow.md#independent-review) by another assistant or session.
 
 | Assistant | Mode | Command |
 |---|---|---|

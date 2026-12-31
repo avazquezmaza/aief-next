@@ -1,12 +1,12 @@
 // `aief update` (Change 0160): refreshes every file AIEF ships into a
-// project — AGENTS.md and any installed aief-change skill — when, and only
+// project — AGENTS.md and any installed AIEF skill — when, and only
 // when, it is an unmodified older AIEF version. Never creates a file that
 // is missing (bootstrap and `aief skill install` do that) and never touches
 // an edited one.
 import fs from "node:fs";
 import path from "node:path";
 import { inspectAgents, agentsTemplate } from "../domain/agents-file.js";
-import { distinctSkillAssistantIds, inspectSkill, skillTemplate } from "../domain/assistant-skill.js";
+import { distinctSkillAssistantIds, inspectSkill, skillTemplate, SKILL_NAMES } from "../domain/assistant-skill.js";
 
 const STATUS = { current: "up-to-date", "shipped-older": "updated", modified: "modified", missing: "missing" };
 
@@ -20,8 +20,10 @@ function refresh(projectDir, inspection, template) {
 export function updateProject(projectDir) {
   const results = [refresh(projectDir, inspectAgents(projectDir), agentsTemplate())];
   for (const id of distinctSkillAssistantIds()) {
-    const inspection = inspectSkill(projectDir, id);
-    if (inspection.state !== "missing") results.push(refresh(projectDir, inspection, skillTemplate()));
+    for (const name of SKILL_NAMES) {
+      const inspection = inspectSkill(projectDir, id, name);
+      if (inspection.state !== "missing") results.push(refresh(projectDir, inspection, skillTemplate(name)));
+    }
   }
   return results;
 }
