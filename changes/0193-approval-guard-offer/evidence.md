@@ -13,7 +13,7 @@ In a terminal, `aief bootstrap` ends by offering the approval guard, and install
   script with their event format; the assistants themselves were not run.
 - 7 deliberate mistakes, all caught by the tests.
 - 108 runs of `verify` and `status` in known projects give the same output as before.
-- PR: pending
+- PR: https://github.com/avazquezmaza/aief-next/pull/145
 
 ## Findings
 
