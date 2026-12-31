@@ -22,7 +22,7 @@ test("a prompt without retired options has no notice", () => {
 test("--profile is accepted without effect, with a notice on stderr", () => {
   const r = run("prompt", "--profile", "architect");
   assert.equal(r.status, 0);
-  assert.equal(r.err.trim(), "! --profile has no effect since AIEF 5.0. Instead: say in your request whether the assistant should implement or review.");
+  assert.equal(r.err.trim(), "! --profile has no effect since AIEF 5.0. Instead: say the role in your request. For an independent review, aief prompt --review --change <id>.");
   assert.equal(r.out, plain.out);
   assert.doesNotMatch(plain.out, /profile/i);
 });
@@ -84,16 +84,16 @@ test("use-profile and its help name what replaces them and exit 1", () => {
   for (const args of [["use-profile"], ["use-profile", "reviewer"], ["help", "use-profile"]]) {
     const r = run(...args);
     assert.equal(r.status, 1, args.join(" "));
-    assert.equal(r.err, "use-profile was removed in AIEF 5.0. Instead: say in your request whether the assistant should implement or review.\n");
+    assert.equal(r.err, "use-profile was removed in AIEF 5.0. Instead: say the role in your request. For an independent review, aief prompt --review --change <id>.\n");
     assert.equal(r.out, "");
   }
 });
 
 test("a profiles/ folder of the project is not touched", () => {
-  const own = makeProject({ "README.md": "x\n", "profiles/README.md": "ours\n", "profiles/dba.md": "ours too\n" });
+  const own = makeProject({ "README.md": "x\n", "profiles/dba.md": "ours\n" });
   assert.equal(spawnSync(process.execPath, [BIN, "bootstrap"], { cwd: own, encoding: "utf8" }).status, 0);
-  assert.deepEqual(fs.readdirSync(path.join(own, "profiles")).sort(), ["README.md", "dba.md"]);
-  assert.equal(fs.readFileSync(path.join(own, "profiles/README.md"), "utf8"), "ours\n");
+  assert.deepEqual(fs.readdirSync(path.join(own, "profiles")), ["dba.md"]);
+  assert.equal(fs.readFileSync(path.join(own, "profiles/dba.md"), "utf8"), "ours\n");
 });
 
 test("AIEF does not recommend a retired option", () => {

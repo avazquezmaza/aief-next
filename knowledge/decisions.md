@@ -4,12 +4,13 @@ Key decisions behind AIEF Next. Each entry follows a lightweight ADR format: dec
 
 ---
 
-## ADR-050: Profiles are retired; the request says whether to implement or review
+## ADR-050: Profiles are retired; the request says the role
 
 **Status: Proposed. Accepted when Change 0190 is closed, after an independent review (ADR-014) and the owner's approval.
 Implemented in [Change 0190](../changes/0190-retire-profiles/).**
 
-**Decision.** AIEF has no Profile concept. Supersedes ADR-036, and with it what remained of ADR-012.
+**Decision.** AIEF has no Profile concept. Supersedes ADR-036, and with it what remained of ADR-012. The instruction
+hierarchy of ADR-004 no longer has a profile.
 
 | Before | Now |
 |---|---|
