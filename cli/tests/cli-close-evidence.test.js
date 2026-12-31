@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { BIN, POSIX, makeProject, aief, aiefWithInput } from "./helpers/cli-runner.js";
 
 // --- Change 0071: `aief close --evidence-from <path>` (JUnit XML capture) ---
@@ -382,9 +382,41 @@ test("enrich requires a source id and a known, implemented provider", () => {
   const unknown = aief(dir, ["enrich", "trello", "X-1"]);
   assert.equal(unknown.status, 1);
   assert.match(unknown.out, /Unknown or missing provider "trello"/);
-  const notImplemented = aief(dir, ["enrich", "notion", "X-1"]);
-  assert.equal(notImplemented.status, 1);
-  assert.match(notImplemented.out, /not implemented yet/);
+  // Providers that were never built are not offered (Change 0192), and no name of Object.prototype is one.
+  for (const provider of ["notion", "github", "azure-devops", "markdown", "constructor"]) {
+    const r = aief(dir, ["enrich", provider, "X-1"]);
+    assert.equal(r.status, 1, provider);
+    assert.match(r.out, new RegExp(`Unknown or missing provider "${provider}"[\\s\\S]*- manual: [\\s\\S]*- jira: [\\s\\S]*use manual and paste its text`));
+    assert.doesNotMatch(r.out, /planned|not implemented/);
+  }
+  assert.ok(!fs.existsSync(path.join(dir, "changes")));
+});
+
+test("enrich: every Human Review task is a (human) item, and close and verify --strict name them", () => {
+  const dir = makeProject({ "README.md": "x", "AGENTS.md": "x" });
+  aief(dir, ["enrich", "manual", "TEST-001"]);
+  const tasks = path.join(dir, "changes/0001-manual-test-001/tasks.md");
+  const review = fs.readFileSync(tasks, "utf8").split("## Human Review")[1].split("\n## ")[0];
+  assert.equal(review.match(/^- \[ \] \(human\) /gm).length, 4);
+  assert.equal(review.match(/^- /gm).length, 4);
+  // Everything else is done, and an approval marked "not applicable" does not resolve it.
+  fs.writeFileSync(tasks, fs.readFileSync(tasks, "utf8").replace("- [ ] Update evidence.md", "- [x] Update evidence.md").replace("- [ ] (human) Review spec.md", "- [-] (human) Review spec.md"));
+  const close = aief(dir, ["close", "--yes"]);
+  assert.equal(close.status, 1);
+  assert.match(close.out, /\(human\) approval marked \[-\]: "Review spec\.md/);
+  assert.match(close.out, /3 unchecked task/);
+  assert.match(aief(dir, ["verify", "--strict"]).out, /\(human\)/);
+});
+
+test("enrich: four at the same time create four Changes, and four of the same source create one", async () => {
+  const runAll = (dir, ids) => Promise.all(ids.map((id) => new Promise((resolve) => spawn(process.execPath, [BIN, "enrich", "manual", id], { cwd: dir, stdio: "ignore" }).on("close", resolve))));
+  const many = makeProject();
+  assert.deepEqual(await runAll(many, ["A", "B", "C", "D"]), [0, 0, 0, 0]);
+  assert.deepEqual(fs.readdirSync(path.join(many, "changes")).map((name) => name.replace(/^\d+-/, "")).sort(), ["manual-a", "manual-b", "manual-c", "manual-d"]);
+  const same = makeProject();
+  await runAll(same, ["A", "A", "A", "A"]);
+  assert.equal(fs.readdirSync(path.join(same, "changes")).length, 1);
+  assert.deepEqual(fs.readdirSync(path.join(same, "changes/0001-manual-a")).sort(), ["change.md", "evidence.md", "spec.md", "tasks.md"]);
 });
 
 test("enrich never creates a duplicate Change for the same provider/source-id", () => {

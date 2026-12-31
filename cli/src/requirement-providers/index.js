@@ -1,15 +1,13 @@
-// The adapter registry: the single place that knows which Requirement Source
-// providers actually have an implementation. cli.js calls only
-// retrieveRequirement()/hasAdapter() and never branches on a provider name
-// itself — adding notion/github/azure-devops/markdown means adding one file
-// here and one entry in ADAPTERS, not touching the workflow commands.
+// The adapter registry. enrich.js calls only retrieveRequirement() and never
+// branches on a provider name: a new provider is one file here, one entry in
+// ADAPTERS and one line in ../requirement.js.
 import * as manual from "./manual.js";
 import * as jira from "./jira.js";
 
 const ADAPTERS = { manual, jira };
 
 export function hasAdapter(provider) {
-  return Boolean(ADAPTERS[provider]);
+  return Object.hasOwn(ADAPTERS, provider);
 }
 
 export function implementedProviders() {
@@ -17,7 +15,6 @@ export function implementedProviders() {
 }
 
 export function retrieveRequirement(provider, sourceId, options = {}) {
-  const adapter = ADAPTERS[provider];
-  if (!adapter) throw new Error(`No requirement provider adapter registered for "${provider}".`);
-  return adapter.retrieve(sourceId, options);
+  if (!hasAdapter(provider)) throw new Error(`No requirement provider adapter registered for "${provider}".`);
+  return ADAPTERS[provider].retrieve(sourceId, options);
 }
