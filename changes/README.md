@@ -261,9 +261,9 @@ Released by Change 0184.
 - [0183](0183-summarize-closed-changes-in-verify/) summarize closed changes in verify
 - [0184](0184-aief-4-4-0-release/) aief 4 4 0 release
 
-## Unreleased (after 4.4.0) — 0185+
+## 5.0.0 — 0185–0197
 
-Merged on `main`, not yet in a tagged release.
+Released by Change 0197.
 
 - [0185](0185-create-and-grow-light-changes/) create and grow light changes
 - [0186](0186-handoff-and-independent-review/) handoff and independent review
@@ -277,3 +277,8 @@ Merged on `main`, not yet in a tagged release.
 - [0194](0194-closing-rules-block/) closing rules block
 - [0195](0195-documentation-5-0/) documentation 5 0
 - [0196](0196-strict-closed-changes/) strict closed changes
+- [0197](0197-aief-5-0-0-release/) aief 5 0 0 release
+
+## Unreleased (after 5.0.0) — 0198+
+
+Merged on `main`, not yet in a tagged release. None yet.
