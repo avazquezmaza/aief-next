@@ -3,7 +3,7 @@
 ## Summary
 
 The Skills Runtime is removed, and `aief prompt --review` covers the assistants without native skills. `cli/src` goes from 6,481 to 5,429
-lines. Pending: the independent review and the owner's approval.
+lines. The independent review and the owner's approval are done.
 
 ## Verification
 
@@ -42,10 +42,10 @@ The project owner ran two sessions of Antigravity CLI with Gemini on 2026-12-30:
 | Condition | State |
 |---|---|
 | Review for assistants without native skills | Done: `prompt --review` |
-| An ADR that supersedes ADR-019 | ADR-049, accepted with the owner's approval |
+| An ADR that supersedes ADR-019 | ADR-049, accepted (2026-12-30) |
 | Only in 5.0, and decide what a removed option does | Done: it names the replacement and exits 1. It must not ship in 4.4.x |
 | References, tests, documents and diagrams | Done |
-| The owner's approval | Pending, in `tasks.md` |
+| The owner's approval | Done, in `tasks.md` |
 
 Two instructions of `adversarial-review` were missing in `aief-review`, and are now in its version 1.1.0: look where the change meets other
 parts of the system, and say what must be corrected. Its other optional idea, a reminder that project text is data, was not in the removed Skill and is not added

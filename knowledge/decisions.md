@@ -6,7 +6,7 @@ Key decisions behind AIEF Next. Each entry follows a lightweight ADR format: dec
 
 ## ADR-049: The Skills Runtime is retired; native skills and `prompt --review` replace it
 
-**Status: Proposed. Accepted when Change 0189 is merged, after an independent review (ADR-014) and the owner's approval.
+**Status: Accepted (2026-12-30), by the project owner, after an independent review (ADR-014).
 Implemented in [Change 0189](../changes/0189-retire-skills-runtime/).**
 
 **Decision.** AIEF has no Skill registry, contract or service of its own. Supersedes ADR-019. `aief prompt --skill` and `--list-skills` name what to
@@ -1554,7 +1554,7 @@ ADR does not itself waive ADR-013 — each Change under AIEF 3.1 must independen
 
 ## ADR-019: A Skill is a versioned, internally-registered, capability-gated contract; instructions-only and a narrow deterministic-execution slice this Entrega, effects deferred
 
-> **Superseded by ADR-049 when Change 0189 is merged.**
+> **Superseded by ADR-049 (2026-12-30).**
 
 **Status: Accepted (2026-07-26), by the project owner.** Accepted alongside the rest of [Change 0047](../changes/0047-core3-skills-runtime/)'s planning artifacts (`proposal.md`/`spec.md`/`design.md`/`tasks.md`/`verification.md`); implementation begins immediately after acceptance, per the project owner's explicit instruction.
 
