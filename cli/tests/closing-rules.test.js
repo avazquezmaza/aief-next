@@ -1,4 +1,4 @@
-// The closing rules of ADR-044 (Change 0180): notices in 4.4, blocking in 5.0.
+// The closing rules of ADR-044 (Change 0180): notices in 4.4, blocking since 5.0 (Change 0194).
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -7,7 +7,7 @@ import { makeProject, aief } from "./helpers/cli-runner.js";
 import { verificationOutcome } from "../src/core/domain/verification-outcome.js";
 import { genericChangeFiles } from "../src/commands/shared.js";
 
-const NOTICE = "! AIEF 5.0 will not close this: ";
+const NOTICE = "! this Change cannot close yet: ";
 const base = {
   "README.md": "x\n", "AGENTS.md": "x\n", "knowledge/decisions.md": "x\n",
   "changes/0001-t/change.md": "# Change\n\n## Type\n\nFix\n\n## Scope\n\n### In scope\n\n- a\n\n### Out of scope\n\n- b\n\n## Success Criteria\n\n- ok\n\n## Status\n\nIn Progress\n",
@@ -19,40 +19,52 @@ const project = (changes = {}) => makeProject({ ...base, ...Object.fromEntries(O
 const evidence = (verification) => `# Evidence\n\n## Summary\n\nWork.\n\n## Verification\n\n${verification}\n`;
 const criteria = (lines) => `# Specification\n\n## Requirements\n\n- R1\n\n## Acceptance Criteria\n\n${lines}\n`;
 const notices = (out) => out.split("\n").filter((line) => line.startsWith(NOTICE)).map((line) => line.slice(NOTICE.length));
+const blockers = (out) => out.split("\n").filter((line) => line.startsWith("○ ")).map((line) => line.slice(2));
+const changeMd = (dir) => fs.readFileSync(path.join(dir, "changes/0001-t/change.md"), "utf8");
 
-// `close` and `verify --change` must give one list; both must still pass.
+// `close` and `verify --change` must give one list. It stops `close`, never `verify`.
 function check(changes, expected) {
   const dir = project(changes);
   const verify = aief(dir, ["verify", "--change", "0001"]);
-  const close = aief(dir, ["close", "--change", "0001"]);
-  assert.deepEqual(notices(verify.out), notices(close.out));
   assert.equal(verify.status, 0, verify.out);
-  assert.match(close.out, /All readiness checks passed/);
-  const found = notices(close.out);
+  const before = changeMd(dir);
+  const close = aief(dir, ["close", "--yes", "--change", "0001"]);
+  const found = blockers(close.out);
+  assert.deepEqual(notices(verify.out), found);
   assert.equal(found.length, expected.length, found.join("\n"));
   expected.forEach((pattern, i) => assert.match(found[i], pattern));
+  assert.equal(close.status, expected.length ? 1 : 0, close.out);
+  if (expected.length) assert.equal(changeMd(dir), before, "a refused close writes nothing");
+  else assert.match(changeMd(dir), /Closed \(/);
   return dir;
 }
 
-test("a complete Change gives no notice", () => check({}, []));
+test("a complete Change closes", () => check({}, []));
 
-test("H1: an untouched spec.md is named, and 4.4 still closes it", () => {
-  const dir = check({ spec: genericChangeFiles("0001", "t")["spec.md"] }, [/spec\.md Requirements is empty/, /spec\.md Acceptance Criteria is empty/]);
-  assert.equal(aief(dir, ["close", "--yes"]).status, 0);
-  assert.match(fs.readFileSync(path.join(dir, "changes/0001-t/change.md"), "utf8"), /Closed \(/);
+test("H1: a Change with an untouched spec.md does not close", () => {
+  check({ spec: genericChangeFiles("0001", "t")["spec.md"] }, [/spec\.md Requirements is empty/, /spec\.md Acceptance Criteria is empty/]);
+});
+
+test("a missing or empty spec.md is reported once", () => {
+  const empty = project({ spec: "" });
+  assert.deepEqual(blockers(aief(empty, ["close"]).out), ["spec.md is empty"]);
+  fs.rmSync(path.join(empty, "changes/0001-t/spec.md"));
+  assert.deepEqual(blockers(aief(empty, ["close"]).out), ["spec.md is missing"]);
 });
 
 test("an untouched scope is named", () => {
   check({ change: genericChangeFiles("0001", "t")["change.md"] }, [/In scope/, /Out of scope/]);
 });
 
-test("H2: an imported report with failures is named, and 4.4 still closes it", () => {
+test("H2: an imported report with failures does not close; the report is still written", () => {
   const dir = project({ "r.xml": '<testsuite tests="3" failures="2" errors="1"/>' });
   const r = aief(dir, ["close", "--evidence-from", "r.xml", "--yes"]);
-  assert.equal(r.status, 0, r.out);
-  assert.deepEqual(notices(r.out).map((n) => n.match(/"(.*?)"/)[1]), ["- Failed: 2", "- Errors: 1"]);
+  assert.equal(r.status, 1, r.out);
+  assert.deepEqual(blockers(r.out).map((n) => n.match(/"(.*?)"/)[1]), ["- Failed: 2", "- Errors: 1"]);
+  assert.doesNotMatch(changeMd(dir), /Closed \(/);
+  assert.match(fs.readFileSync(path.join(dir, "changes/0001-t/evidence.md"), "utf8"), /Failed: 2/);
   const clean = project({ "r.xml": '<testsuite tests="3" failures="0"/>' });
-  assert.deepEqual(notices(aief(clean, ["close", "--evidence-from", "r.xml"]).out), []);
+  assert.equal(aief(clean, ["close", "--evidence-from", "r.xml", "--yes"]).status, 0);
 });
 
 test("unchecked criteria are counted; checked, [-], empty and approval lines are not", () => {
@@ -63,8 +75,8 @@ test("unchecked criteria are counted; checked, [-], empty and approval lines are
 test("an unchecked (human) criterion still blocks, and is not reported twice", () => {
   const r = aief(project({ spec: criteria("- [ ] (human) approve") }), ["close", "--yes"]);
   assert.equal(r.status, 1);
-  assert.match(r.out, /unchecked \(human\) approval/);
-  assert.deepEqual(notices(r.out), []);
+  assert.equal(blockers(r.out).length, 1);
+  assert.match(blockers(r.out)[0], /unchecked \(human\) approval/);
 });
 
 test("declared outcomes: failed and not run need a person; the word in prose does not count", () => {
@@ -85,7 +97,7 @@ test("a person's acceptance clears failed and not run, and nothing else", () => 
 
 test("an acceptance that is not checked does not count", () => {
   const r = aief(project({ evidence: evidence("Failed: x"), tasks: "# Tasks\n\n- [ ] (human) Accepted: x\n" }), ["close"]);
-  assert.equal(notices(r.out).length, 1);
+  assert.deepEqual(blockers(r.out).map((b) => /unchecked task|failed verification/.test(b)), [true, true]);
 });
 
 test("a closed Change is never judged, nor a whole-project verify", () => {
@@ -102,13 +114,12 @@ test("--strict does not repeat as a notice what it reports as an error; --json c
   assert.deepEqual(notices(strict.out), ["1 unchecked Acceptance Criteria in spec.md"]);
   const json = JSON.parse(aief(dir, ["verify", "--json", "--change", "0001"]).out);
   assert.equal(json.result, "PASS");
-  assert.equal(json.warnings.filter((w) => w.includes("AIEF 5.0 will not close this")).length, 2);
+  assert.equal(json.warnings.filter((w) => w.includes("this Change cannot close yet")).length, 2);
 });
 
 test("evidence that is not finished is reported once, by the readiness rule", () => {
   const r = aief(project({ evidence: genericChangeFiles("0001", "t")["evidence.md"] }), ["close"]);
-  assert.match(r.out, /evidence\.md has not been completed yet/);
-  assert.deepEqual(notices(r.out), []);
+  assert.deepEqual(blockers(r.out), ["evidence.md has not been completed yet"]);
 });
 
 test("verificationOutcome: fenced output shows a command but its lines are not markers; free-form evidence is read whole", () => {
@@ -116,4 +127,20 @@ test("verificationOutcome: fenced output shows a command but its lines are not m
   assert.deepEqual(verificationOutcome("# Evidence\n\n## 2. Checks\n\n- `npm test`\n- Failed: x\n"), { failed: ["- Failed: x"], notRun: [], passed: true });
   assert.deepEqual(verificationOutcome(evidence("Manual:\r\nErrors: none")), { failed: [], notRun: [], passed: false });
   assert.deepEqual(verificationOutcome(""), { failed: [], notRun: [], passed: false });
+});
+
+test("0194: status and verify send an unfinished Change back to work, never to close", () => {
+  const dir = project({ spec: criteria("- [ ] one") });
+  assert.match(aief(dir, ["status", "--change", "0001", "--next"]).out, /1 unchecked Acceptance Criteria/);
+  assert.doesNotMatch(aief(dir, ["verify"]).out, /aief close --yes/);
+  assert.match(aief(project(), ["verify"]).out, /aief close --yes/);
+});
+
+test("0194: the Change that bootstrap creates closes after its tasks, with nothing else to write", () => {
+  const dir = makeProject({ "README.md": "x\n" });
+  aief(dir, ["bootstrap"]);
+  assert.deepEqual(blockers(aief(dir, ["close"]).out), ["2 unchecked task(s) in tasks.md"]);
+  const tasks = path.join(dir, "changes/0001-adopt-aief/tasks.md");
+  fs.writeFileSync(tasks, fs.readFileSync(tasks, "utf8").replaceAll("- [ ]", "- [x]"));
+  assert.equal(aief(dir, ["close", "--yes"]).status, 0);
 });

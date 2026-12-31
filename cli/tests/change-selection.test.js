@@ -7,6 +7,7 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 import { matchChanges } from "../src/core/domain/change.js";
+import { DONE_EVIDENCE, fillTemplate } from "./helpers/cli-runner.js";
 
 const BIN = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "bin", "aief.js");
 
@@ -163,7 +164,8 @@ test("10. close with multiple open Changes requires --change and then closes onl
   const dir = twoOpenChanges();
   // Make 0001 closable.
   fs.writeFileSync(path.join(dir, "changes", "0001-add-login", "tasks.md"), "# Tasks\n\n- [x] Done.\n");
-  fs.writeFileSync(path.join(dir, "changes", "0001-add-login", "evidence.md"), "# Evidence\n\n## Summary\n\nReal.\n");
+  fillTemplate(path.join(dir, "changes", "0001-add-login"));
+  fs.writeFileSync(path.join(dir, "changes", "0001-add-login", "evidence.md"), DONE_EVIDENCE);
   const refused = aief(dir, ["close", "--yes"]);
   assert.equal(refused.status, 1);
   assert.match(refused.out, /Multiple open Changes/);
@@ -197,7 +199,8 @@ test("12. backward compatibility: single-open repos keep classic ergonomics end 
   assert.equal(p.status, 0);
   assert.match(p.out, /0001-thing/);
   fs.writeFileSync(path.join(dir, "changes", "0001-thing", "tasks.md"), "# Tasks\n\n- [x] Done.\n");
-  fs.writeFileSync(path.join(dir, "changes", "0001-thing", "evidence.md"), "# Evidence\n\n## Summary\n\nReal.\n");
+  fillTemplate(path.join(dir, "changes", "0001-thing"));
+  fs.writeFileSync(path.join(dir, "changes", "0001-thing", "evidence.md"), DONE_EVIDENCE);
   const c = aief(dir, ["close", "--yes"]);
   assert.equal(c.status, 0);
   assert.match(c.out, /✓ Closed changes\/0001-thing/);

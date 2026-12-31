@@ -45,3 +45,14 @@ export function aiefWithInput(cwd, args, input, env = {}) {
 export function declareDependsOn(changeDir, ids) {
   fs.appendFileSync(path.join(changeDir, "change.md"), `\n## Depends on\n\n${ids.map((id) => `- ${id}`).join("\n")}\n`);
 }
+
+// Evidence that `aief close` accepts (ADR-044).
+export const DONE_EVIDENCE = "# Evidence\n\n## Summary\n\nReal work happened.\n\n## Verification\n\n- `npm test`: passes.\n";
+
+// Writes something in the parts of change.md and spec.md that `aief new-change` leaves
+// empty, so that a test about another rule is not stopped by these (Change 0194).
+export function fillTemplate(changeDir) {
+  const edit = (file, change) => fs.writeFileSync(path.join(changeDir, file), change(fs.readFileSync(path.join(changeDir, file), "utf8")), "utf8");
+  edit("change.md", (md) => md.replace("### In scope\n\n-\n", "### In scope\n\n- This.\n").replace("### Out of scope\n\n-\n", "### Out of scope\n\n- That.\n"));
+  edit("spec.md", (md) => md.replace("## Requirements\n\n-\n", "## Requirements\n\n- It works.\n").replace(/- \[ \]/g, "- [x]").replace("- [x]\n", "- [x] It works.\n"));
+}

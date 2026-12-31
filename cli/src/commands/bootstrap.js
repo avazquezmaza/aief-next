@@ -206,8 +206,10 @@ function runAdoption(assistant = null) {
     const dir = cwd("changes", `${id}-adopt-aief`);
     const files = genericChangeFiles(id, "adopt-aief", "Adopt AIEF workflow without changing application behavior.");
     artifacts.push(`changes/${id}-adopt-aief/ (this Change)`);
-    writeFile(path.join(dir, "change.md"), files["change.md"]);
-    writeFile(path.join(dir, "spec.md"), files["spec.md"]);
+    // Everything here is already done by bootstrap, so this Change can close
+    // under the same rules as any other (ADR-044, Change 0194).
+    writeFile(path.join(dir, "change.md"), files["change.md"].replace("### In scope\n\n-", "### In scope\n\n- AGENTS.md, changes/, knowledge/ and the AIEF skills.").replace("### Out of scope\n\n-", "### Out of scope\n\n- Application code, and any file that already existed."));
+    writeFile(path.join(dir, "spec.md"), "# Specification\n\n## Requirements\n\n- The project can be worked on with AIEF.\n\n## Acceptance Criteria\n\n- [x] AGENTS.md, changes/ and knowledge/ exist.\n- [x] No application code changed and no existing file was overwritten.\n");
     writeFile(path.join(dir, "tasks.md"), `# Tasks\n\n- [x] Create or preserve AGENTS.md.\n- [x] Create changes/ and knowledge/.\n- [x] Create knowledge/standards/ starter standards.\n- [x] Generate this Change's evidence automatically.\n- [ ] Edit knowledge/standards/ so the "(adapt)" lines match this project.\n- [ ] Run aief verify, then close this Change: aief close --yes --change adopt-aief\n\nNote: this Change can be closed before or after the Analysis Change. With more than one Change open, name the target explicitly: aief prompt --change <id> / aief close --yes --change <id>.\n`);
     writeFile(path.join(dir, "evidence.md"), adoptionEvidence(project, skills, artifacts));
     console.log(`✓ Created changes/${id}-adopt-aief (evidence generated automatically)`);

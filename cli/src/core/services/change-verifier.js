@@ -271,13 +271,13 @@ export function checkChangeReadiness(change) {
     ...(definitionProblem ? [definitionProblem] : []),
     ...abandonedApprovals,
     ...specApprovals,
+    ...closingProblems(change),
     ...sectionsToMove(change),
     ...reviewProblems(change)
   ];
 }
 
-// A Light Change is new in 4.4, so no work in progress depends on softer rules:
-// closingProblems() blocks it from the start (ADR-045).
+// A Light Change (ADR-045) has its own list, because everything is in change.md.
 function lightReadiness(change) {
   if (change.empty.length) return ["change.md is empty"];
   const status = statusProblem(change);
@@ -290,10 +290,10 @@ function lightReadiness(change) {
   ];
 }
 
-// The closing rules that ADR-044 adds: what AIEF 5.0 will require before a Change
-// closes, beyond checkChangeReadiness(). For a Change with four files, in 4.4 they are notices, shown by
-// `aief close` and `aief verify --change` for an open Change. To make them
-// block, add them to checkChangeReadiness(). A closed Change is never judged.
+// The closing rules of ADR-044. They block since 5.0 (Change 0194), as part of
+// checkChangeReadiness(); `aief verify --change` shows them for an open Change.
+// To turn them back into notices, take them out of checkChangeReadiness().
+// A closed Change is never judged.
 export function closingProblems(change) {
   if (change.closed) return [];
   const specMd = change.files?.["spec.md"] || "";
@@ -304,7 +304,8 @@ export function closingProblems(change) {
   if (change.light) {
     // Criteria and optional tasks are in one file, and none carries an approval.
     if (change.openTasksCount) problems.push(`${change.openTasksCount} unchecked item(s) in change.md`);
-  } else {
+  } else if (specMd.trim()) {
+    // A missing or empty spec.md is reported as such, once.
     // Unlabeled criteria only: (human) and (review) ones already block.
     const section = findSection(specMd, "Acceptance Criteria", { splitTitle: true, anyLineBreak: true });
     if (!section) problems.push("spec.md has no Acceptance Criteria section");
@@ -449,8 +450,7 @@ export function verifyChange(change, cwd, strict = false) {
   addLine(report, "info", `Verified Change: ${path.relative(cwd, change.dir)}`);
   addChangeLines(report, change, cwd, strict);
   const reported = strict ? checkStrictCompleteness(change) : [];
-  const notice = change.light ? "this Change cannot close yet" : "AIEF 5.0 will not close this";
-  for (const p of closingProblems(change).filter((p) => !reported.includes(p))) addLine(report, "warn", `! ${notice}: ${p}`);
+  for (const p of closingProblems(change).filter((p) => !reported.includes(p))) addLine(report, "warn", `! this Change cannot close yet: ${p}`);
   for (const p of lightSignals(change)) addLine(report, "warn", `! Light may not fit: ${p}`);
   if (!report.passed) setNext(report, "fix the issues above, then run aief verify again");
   else if (change.closed) setNext(report, "aief status");

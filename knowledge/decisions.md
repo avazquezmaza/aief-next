@@ -217,7 +217,8 @@ a Light Change, everyone who verifies it needs 4.4 or later.
 
 ## ADR-044: One closing contract; what evidence declares is not proof; new rules warn in 4.4 and block in 5.0
 
-**Status: Accepted (2026-12-28), by the project owner. First part implemented in [Change 0180](../changes/0180-closing-rules-as-warnings/).**
+**Status: Accepted (2026-12-28), by the project owner. Notices implemented in
+[Change 0180](../changes/0180-closing-rules-as-warnings/); blocking in [Change 0194](../changes/0194-closing-rules-block/).**
 
 **Decision.** `aief close` and `aief verify --change` apply one list of rules. To close, a Change needs:
 sections that are not template text, every Acceptance Criterion checked or marked `[-]`, and a recorded
@@ -243,7 +244,7 @@ acceptance covers every failure in the Change; the person who checks it is respo
 AIEF does not check that a `[-]` criterion gives a reason.
 
 **Consequences.** A closed Change is never judged by these rules. `verify` without `--change` does not show
-them. `--strict` keeps its own checks until 5.0.
+them. `--strict` keeps its own checks, also in 5.0 (Change 0194).
 
 ---
 

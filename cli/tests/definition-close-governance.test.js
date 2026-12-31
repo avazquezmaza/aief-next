@@ -16,7 +16,7 @@ function definitionChange({ decisionSection, humanTaskChecked, otherProblems = {
   const tasksMd = `# Tasks\n\n- [${humanTaskChecked ? "x" : " "}] (human) Approve the recommendation.\n`;
   return {
     type: "definition",
-    files: { "change.md": changeMd, "tasks.md": tasksMd },
+    files: { "change.md": changeMd, "tasks.md": tasksMd, "evidence.md": "- `npm test`: passes.\n" },
     missing: [],
     empty: [],
     statusState: "open",
@@ -67,7 +67,7 @@ test("definitionDecisionOutcomeProblem is a no-op when Decisions Required itself
 test("checkChangeReadiness is unaffected for non-Definition Changes with the same shape (regression guard)", () => {
   const change = {
     type: "general",
-    files: { "change.md": `# Change\n\n${DECISIONS_REQUIRED_FILLED}\n${DECISION_PENDING}`, "tasks.md": "# Tasks\n\n- [x] (human) Approve.\n" },
+    files: { "change.md": `# Change\n\n${DECISIONS_REQUIRED_FILLED}\n${DECISION_PENDING}`, "tasks.md": "# Tasks\n\n- [x] (human) Approve.\n", "evidence.md": "- `npm test`: passes.\n" },
     missing: [], empty: [], statusState: "open", statusRaw: "", evidenceState: "complete", openTasksCount: 0
   };
   assert.deepEqual(checkChangeReadiness(change), []);

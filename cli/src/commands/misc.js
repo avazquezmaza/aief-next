@@ -98,7 +98,7 @@ const COMMAND_HELP = {
     next: "Fix reported gaps, then aief close."
   },
   close: {
-    purpose: "Check that a Change is ready (files, tasks, (human)/(review) approvals in tasks.md and spec.md, evidence) and mark it Closed. Warns, without blocking, when a ## Depends on Change is still open.",
+    purpose: "Check that a Change is ready (files, tasks, (human)/(review) approvals in tasks.md and spec.md, evidence, and the closing rules: written sections, checked criteria, a recorded result) and mark it Closed. Warns, without blocking, when a ## Depends on Change is still open.",
     when: "After evidence is complete, before commit. With several open Changes, --change <id> is required — close never picks one implicitly.",
     reads: "The selected Change (implicit only when exactly one is open): change.md, spec.md, tasks.md, evidence.md (only change.md when it is a Light Change), and the status of the Changes it depends on. With --evidence-from <path>, also a JUnit XML report at that path (already produced by your own test runner/CI — never executed by AIEF).",
     writes: "A Status section in change.md — only with --yes and only when all checks pass. With --evidence-from <path> (Change 0071), the Change's evidence.md ## Verification section, filled in with the report's counts — existing content there is never overwritten, only appended to or, on a repeat capture, replaced in place. Without --yes or --evidence-from, writes nothing.",

@@ -15,7 +15,7 @@ const project = (spec) => makeProject({
   [`${CHANGE}/change.md`]: change,
   [`${CHANGE}/spec.md`]: spec,
   [`${CHANGE}/tasks.md`]: "# Tasks\n\n- [x] Done\n",
-  [`${CHANGE}/evidence.md`]: "# Evidence\n\n## Summary\n\nReal work.\n\n## Verification\n\nTests pass.\n"
+  [`${CHANGE}/evidence.md`]: "# Evidence\n\n## Summary\n\nReal work.\n\n## Verification\n\n- `npm test`: passes.\n"
 });
 const spec = (heading, criteria) => `# Specification\n\n## Requirements\n\n- R1\n\n${heading}\n\n${criteria}\n`;
 

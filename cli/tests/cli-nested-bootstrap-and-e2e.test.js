@@ -129,13 +129,13 @@ test("end-to-end: a PRD-only repository flows through bootstrap -> analyze (Defi
   fs.writeFileSync(decisionsPath, `${decisionsBefore}\n\n## ADR-001: Multi-tenancy — shared schema with row-level security\n\nApproved 2026-08-14. See changes/0002-analyze-current-architecture.\n`, "utf8");
 
   let specMd = fs.readFileSync(path.join(changeDir, "spec.md"), "utf8");
-  specMd = specMd.replace("## Requirements\n\n-", "## Requirements\n\n- Multi-tenant shared-schema data model with row-level tenant isolation.");
+  specMd = specMd.replace("## Requirements\n\n-", "## Requirements\n\n- Multi-tenant shared-schema data model with row-level tenant isolation.").replace(/- \[ \] /g, "- [x] ");
   fs.writeFileSync(path.join(changeDir, "spec.md"), specMd, "utf8");
 
   let tasksMd = fs.readFileSync(path.join(changeDir, "tasks.md"), "utf8");
   tasksMd = tasksMd.replace(/- \[ \] /g, "- [x] ");
   fs.writeFileSync(path.join(changeDir, "tasks.md"), tasksMd, "utf8");
-  fs.writeFileSync(path.join(changeDir, "evidence.md"), "# Evidence\n\n## Summary\n\nMulti-tenancy isolation decided and recorded. Real work performed and verified end-to-end.\n", "utf8");
+  fs.writeFileSync(path.join(changeDir, "evidence.md"), "# Evidence\n\n## Summary\n\nMulti-tenancy isolation decided and recorded. Real work performed and verified end-to-end.\n\n## Verification\n\n- Manual: the owner read the decision and the requirements.\n", "utf8");
 
   const finalStrict = aief(dir, ["verify", "--strict", "--change", "0002-analyze-current-architecture"]);
   assert.equal(finalStrict.status, 0, "once approved, recorded, and completed, strict verification must pass");

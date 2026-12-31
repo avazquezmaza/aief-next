@@ -4,11 +4,11 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { parseSpecApprovalLines } from "../src/core/domain/change.js";
-import { makeProject, aief } from "./helpers/cli-runner.js";
+import { makeProject, aief, DONE_EVIDENCE } from "./helpers/cli-runner.js";
 
 // Change 0155 (B4 from Analysis 0154): `(human)` and `(review)` lines under
 // spec.md's Acceptance Criteria hold a close like tasks.md approval lines.
-// Unlabeled criteria stay informational.
+// Unlabeled criteria block too, since 5.0 (Change 0194).
 
 function spec(criteria) {
   return `# Specification\n\n## Goal\n\nThe thing works.\n\n## Requirements\n\n- It works.\n\n## Acceptance Criteria\n\n${criteria}\n`;
@@ -19,7 +19,7 @@ function closeableProject(specMd) {
   aief(dir, ["new-change", "thing"]);
   const changeDir = path.join(dir, "changes", "0001-thing");
   fs.writeFileSync(path.join(changeDir, "change.md"), "# Change\n\n## Type\n\nFix\n\n## Objective\n\nFix the thing.\n\n## Scope\n\n### In scope\n\n- The thing.\n\n### Out of scope\n\n- Other things.\n\n## Success Criteria\n\n- The thing works.\n", "utf8");
-  fs.writeFileSync(path.join(changeDir, "evidence.md"), "# Evidence\n\n## Summary\n\nReal work happened.\n", "utf8");
+  fs.writeFileSync(path.join(changeDir, "evidence.md"), DONE_EVIDENCE, "utf8");
   fs.writeFileSync(path.join(changeDir, "tasks.md"), "# Tasks\n\n- [x] Work\n", "utf8");
   fs.writeFileSync(path.join(changeDir, "spec.md"), specMd, "utf8");
   return { dir, changeDir };
@@ -66,10 +66,12 @@ test("close lists a checked spec.md approval and closes", () => {
   assert.equal(isClosed(changeDir), true);
 });
 
-test("unchecked unlabeled Acceptance Criteria still do not block close", () => {
+test("unchecked unlabeled Acceptance Criteria block close since 5.0 (ADR-044, Change 0194)", () => {
   const { dir, changeDir } = closeableProject(spec("- [ ] Works on every browser"));
-  assert.equal(aief(dir, ["close", "--yes"]).status, 0);
-  assert.equal(isClosed(changeDir), true);
+  const { status, out } = aief(dir, ["close", "--yes"]);
+  assert.equal(status, 1);
+  assert.match(out, /1 unchecked Acceptance Criteria in spec\.md/);
+  assert.equal(isClosed(changeDir), false);
 });
 
 test("verify --strict: an unchecked spec.md approval fails an open Change", () => {
