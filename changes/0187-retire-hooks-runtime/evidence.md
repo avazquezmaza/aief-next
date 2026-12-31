@@ -13,6 +13,7 @@ Pending: the independent review and the owner's approval.
 - **No recommendation lost:** in 116 of the 117, `Next:` now starts with what the Hook said, or the Hook said nothing. In the other one
   `verify` fails, and `Next:` says to fix the problems first, as before.
 - 108 runs of `verify`, `verify --strict`, `verify --json` and `status`: 99 identical. The other 9 are `verify` for the whole project.
+- PR: https://github.com/avazquezmaza/aief-next/pull/138
 - 5 deliberate mistakes in the new code, all caught.
 
 ## Findings
