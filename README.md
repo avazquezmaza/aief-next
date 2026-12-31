@@ -186,8 +186,8 @@ Recommended reading order: this README → [Getting Started](docs/getting-starte
 ## Contributing
 
 Every unit of work in this repository is itself an AIEF Change — see
-[docs/maintainer.md](docs/maintainer.md) for the contribution workflow, how to add a Skill
-or Requirement provider, and the documentation rules that keep this set small. Please open
+[docs/maintainer.md](docs/maintainer.md) for the contribution workflow, how to add a
+Requirement provider, and the documentation rules that keep this set small. Please open
 an issue before major changes ([CONTRIBUTING.md](CONTRIBUTING.md)).
 
 ## Status

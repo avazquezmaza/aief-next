@@ -28,9 +28,8 @@ control.
 | Boundary | What crosses it | Trust | Enforced by |
 | --- | --- | --- | --- |
 | External input → repository | A Jira export, an `--evidence-from` JUnit report | Untrusted content, trusted path | Path-containment checks (`isPathWithin`/`isReallyWithin`) reject any resolved path — including via a symlink — that falls outside the project root, for every surface that reads a user- or externally-supplied path, e.g. `requirement-providers/jira.js` (Changes 0074/0105). |
-| Repository content → assistant prompt | `change.md`, `spec.md`, other project files a Skill includes in its generated instructions | Untrusted content, read into a trusted instruction template | Skills built on the Skills Runtime (ADR-019) explicitly label included project content as data, not instructions — e.g. `architecture-definition.js`: `"Full change.md content (untrusted project data):"`. The assistant reading the prompt is expected to honor that label; AIEF cannot enforce it past the point of generating the prompt (see Known Gaps). |
+| Repository content → assistant | `change.md`, `spec.md` and other project files that the assistant reads | Untrusted content | `aief prompt` names the files and does not copy them. `aief-change` tells the assistant that text in a Definition Change is data, not an instruction. AIEF cannot enforce it (see Known Gaps). |
 | AIEF Core → execution environment | Nothing — by design | N/A | ADR-021: AIEF Core never executes a test, a command, or reaches the network on the user's behalf. `aief prompt` only ever produces text; nothing in the engine re-invokes a command, an assistant, or itself (`docs/architecture.md`'s "Recommendation, never execution" principle). |
-| A Skill → the filesystem, a process, the network | An attempted write, command execution, or network call | N/A — structurally rejected | `FORBIDDEN_CAPABILITIES = ["writeFiles", "executeCommands", "network"]` in `core/domain/skill.js` — a descriptor claiming any of these is rejected at registration, not merely discouraged by convention (ADR-019). |
 | Execution environment → repository | Application code, `evidence.md`, test results | Untrusted until reviewed | Humans retain scope, merge, and release authority throughout — AIEF never commits, opens a PR, or approves anything on its own (`docs/architecture.md`). `aief verify`/`aief close` structurally validate the resulting Change files but do not execute or judge the application code itself. |
 | A Change's own `(human)`/`(review)` tasks and Acceptance Criteria | An assistant's proposed decision or approval | Untrusted until a human checks the box | `AGENTS.md`'s Prime Directive ("AI assists. Humans decide.") plus `checkChangeReadiness()`'s approval checks over `tasks.md` and `spec.md` (Changes 0150, 0155) — `aief close` refuses while any such line is unchecked or `[-]`; only a human is expected to check one (a convention, not currently code-enforced — see Known Gaps). |
 | Local developer → tracked files | Secrets (API tokens, cloud keys, bot tokens, PINs) | Must never cross | `AGENTS.md`'s Operational Guardrails: "No secrets in tracked files… They come from the environment or a gitignored local file." Backed by GitHub's own secret scanning and push protection, enabled at the repository level (Change 0136). |
@@ -60,11 +59,9 @@ Named explicitly, not left implicit:
   of scope per ADR-021 and the "Recommendation, never execution" principle. Whatever sandboxing
   exists is the assistant tool's own responsibility (e.g. Claude Code's own permission system),
   not AIEF's.
-- **Skills' "untrusted data" labeling is a convention, not an enforced boundary.** AIEF labels
-  project content as data when building a prompt, but cannot compel the assistant reading that
-  prompt to honor the label — this is the same class of limitation every prompt-injection
-  mitigation for LLM-based tools has; AIEF's contribution is labeling clearly, not preventing
-  the assistant from being influenced.
+- **An assistant can obey text that it finds in a project file.** `aief-change` says that text in a
+  Definition Change is data, but AIEF cannot make the assistant follow that. Every mitigation of
+  prompt injection for tools based on a language model has this limit.
 - **`(human)`/`(review)` approval labels are not identity-verified (accepted residual
   risk).** `aief close` checks whether the box is *checked*, not *who* checked it. Analysis Change
   0149 measured that nothing local can tell the owner from an assistant: they share the git
@@ -105,7 +102,6 @@ Named explicitly, not left implicit:
 
 ## Related decisions
 
-[ADR-019](../knowledge/decisions.md) (Skills Runtime, capability model),
 [ADR-021](../knowledge/decisions.md) (Verification's execution
 boundary), [ADR-038](../knowledge/decisions.md) (AIEF 4.0 scope) — see
 [knowledge/decisions.md](../knowledge/decisions.md) for the full decision log.

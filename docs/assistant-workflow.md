@@ -51,8 +51,7 @@ The reviewer changes no code. It writes findings under `## Review`:
 Only this table is read, so findings written as a list do not block. AIEF cannot know who really wrote
 a name: a review does not replace yours, nor the tests.
 
-An assistant without skills can follow the
-[same text](../cli/templates/skills/aief-review/SKILL.md) if you paste it.
+For an assistant without skills, `aief prompt --review --change <id>` gives the same text, ready to paste.
 
 ## Validating an assistant
 

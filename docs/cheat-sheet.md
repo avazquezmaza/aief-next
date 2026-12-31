@@ -13,7 +13,7 @@ One page, one line per term. For the full definition, follow the link into
 | Definition Change | Pre-implementation Change type answering *what should be built* — Context, Open Questions, Decisions Required, human-approved `Decision (human)`; never generates application code. | [Concepts — Change](concepts.md#change) |
 | Approvals | `(human)` and `(review)` lines in `tasks.md` or `spec.md`'s Acceptance Criteria; `aief close` refuses while one is unchecked. | [Concepts — Approvals](concepts.md#approvals) |
 | Requirement Source | A read-only view of a requirement from Jira/manual (Notion/GitHub Issues planned), normalized into one shape. | [Concepts — Requirement Source](concepts.md#requirement-source--normalized-requirement) |
-| Skill | A versioned, registered capability `aief prompt --skill <id>` can attach to a prompt; instructions-only, never executes anything on its own. | [Concepts — Skill](concepts.md#skill) |
+| Skill | A procedure that your assistant loads by itself (`aief-change`, `aief-review`), or project knowledge that AIEF recommends (Skill Catalog). | [Concepts — Skill](concepts.md#skill) |
 | Graph | The Change dependency model — `## Depends on` in `change.md`, derived fresh on every read, never persisted. | [Concepts — Graph](concepts.md#graph) |
 | Smart next-Change selection | `aief status --next`'s deterministic pick when 2+ Changes are open. | [Concepts — Smart next-Change selection](concepts.md#smart-next-change-selection) |
 | Evidence | `evidence.md` — a Change's proof of what happened; `aief close` refuses a placeholder. | [Concepts — Evidence](concepts.md#evidence) |

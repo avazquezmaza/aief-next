@@ -7,7 +7,7 @@ it adds the flag-level detail the built-in help keeps compact.
 
 Except `aief grow` (5.0), no command below is a new top-level command — every Core 3.0, AIEF 3.1 and pre-implementation
 Definition addition landed as additive, opt-in flags/values on an existing command
-(`status --change`/`--next`/`--graph`, `prompt --skill`/`--list-skills`,
+(`status --change`/`--next`/`--graph`, `prompt --review`,
 `doctor --verbose`, `new-change --depends-on`, `new-change --type definition`, `analyze --maturity`, `verify --strict`). Every command's
 default (no-flag) output and exit code are unchanged; each row below cites the Change/ADR that
 introduced its flag.
@@ -52,8 +52,8 @@ both now print a one-line redirect and exit 1.
 | `aief propose "<idea>"` | `changes/` | A local Change + `proposal.md` | Turn an idea into a proposal. Never runs an external tool (ADR-038 removed OpenSpec delegation). |
 | `aief propose --change <id>` | The existing Change | Only `proposal.md` inside it | Continue an existing Change (e.g. after `enrich` + Human Review) without forking a new one. |
 | `aief prompt [assistant] [--profile role] [--change id]` | `AGENTS.md`, assistant file, `AIEF_ASSISTANT`, `knowledge/assistant.json`, profile, `knowledge/standards/`, the selected Change | Nothing | Generate a ready-to-paste, context-complete prompt. `--profile` is **retired in 5.0** (Change 0181) and prints a notice on stderr: say the role in your request. With no explicit assistant argument, resolves one automatically — see [Assistants](#assistants) below (Change 0061/ADR-031). Points to the installed `aief-change` skill, or includes the Change procedure when the assistant has none (Gemini, Cursor, generic — ADR-039). |
-| `aief prompt --skill <id> [...]` | The Skill's declared context | Nothing | Attach one registered Skill's output to the prompt. Unknown id, or a `invalid`/`failed` Skill result, exits 1 before any prompt is printed. **Retired in 5.0** (Change 0181): prints a notice on stderr. |
-| `aief prompt --list-skills` | The Skill registry | Nothing | List every registered Skill (id, version, title, description). **Retired in 5.0** (Change 0181): prints a notice on stderr. |
+| `aief prompt [assistant] --review [--change id]` | The selected Change's name, the installed `aief-review` skill | Nothing | The prompt for an independent review (Change 0189). Paste it into another assistant or a new session. Points to the installed `aief-review` skill, or includes its text for an assistant without it. |
+| `aief prompt --skill <id>`, `--list-skills` | Nothing | Nothing | **Removed in 5.0** (ADR-049): names the replacement and exits 1. |
 | `aief prompt --set-assistant <name>` | The assistant registry | `knowledge/assistant.json` (creates or overwrites) | Persist the project's default assistant. Unknown `<name>` exits 1 and writes nothing (Change 0061/ADR-031). |
 | `aief prompt --show-assistant` | `AIEF_ASSISTANT`, `knowledge/assistant.json`, assistant files | Nothing | Report the configured preference, the resolved assistant, and its source. |
 | `aief prompt --clear-assistant` | `knowledge/assistant.json` | Deletes `knowledge/assistant.json` if present | Remove the saved preference. Exit 0, no error, if nothing was saved. |

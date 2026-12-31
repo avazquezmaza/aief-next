@@ -1,6 +1,6 @@
 # Maintainer Guide
 
-For anyone extending AIEF itself — adding a Skill or Requirement provider — or
+For anyone extending AIEF itself — adding a Requirement provider — or
 contributing a change to the CLI.
 
 ## AIEF is built using AIEF
@@ -13,18 +13,13 @@ in this repository as in any adopted one.
 
 ## Extending a registry
 
-Every extensible subsystem (Skills, Requirement providers) follows the same shape: a plain module export, a static registry object, no plugin
+Requirement providers are the only extensible subsystem: a plain module export and a static registry object, with no plugin
 loader or dynamic discovery. Adding a new one never requires touching a caller — only the registry
 file itself.
 
 | Subsystem | Contract module | Registry | Add a new one by |
 |---|---|---|---|
-| Skill | `cli/src/core/domain/skill.js` | `cli/src/skills/index.js` | Adding a file under `cli/src/skills/` exporting the descriptor, plus one entry in the registry. |
 | Requirement Source provider | `cli/src/requirement.js` | `cli/src/requirement-providers/index.js` | A file under `cli/src/requirement-providers/` producing the Normalized Requirement shape. |
-
-A capability a new entry declares that isn't in the module's `KNOWN_CAPABILITIES`, or that is in
-its `FORBIDDEN_CAPABILITIES` (currently `writeFiles`/`executeCommands`/`network`), fails registration outright — this is enforced, not a
-convention to remember.
 
 ## Contributing a Change
 

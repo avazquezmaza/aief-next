@@ -20,8 +20,7 @@ export function deriveNextAction({ change }) {
 }
 
 // explain(changeDir) -> { change, action }: the loaded Change and its next
-// action, computed once and shared by status, prompt and the
-// Skill context.
+// action, computed once and shared by status and prompt.
 export function explain(changeDir) {
   const change = loadChange(changeDir);
   return { change, action: deriveNextAction({ change }) };

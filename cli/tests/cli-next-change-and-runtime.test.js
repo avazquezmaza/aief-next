@@ -111,90 +111,6 @@ test("prompt never writes any file (evidence.md, tasks.md unchanged)", () => {
   for (const f of fs.readdirSync(changeDir)) assert.equal(fs.readFileSync(path.join(changeDir, f), "utf8"), before[f], `${f} was modified`);
 });
 
-// --- Entrega 5 (Change 0047, ADR-019) — Skills Runtime, `prompt` integration ---
-
-test("prompt --list-skills lists every registered Skill, deterministic order, with zero open Changes", () => {
-  const dir = makeProject({ "README.md": "# x", "AGENTS.md": "# x" });
-  const { out, status } = aief(dir, ["prompt", "--list-skills"]);
-  assert.equal(status, 0);
-  assert.match(out, /change-context \(v1\.0\.0\): Change Context/);
-  assert.match(out, /architecture-definition \(v1\.0\.0\): Architecture Definition/);
-  assert.match(out, /data-definition \(v1\.0\.0\): Data Definition/);
-  assert.ok(out.indexOf("change-context") < out.indexOf("architecture-definition"));
-  assert.ok(out.indexOf("architecture-definition") < out.indexOf("data-definition"));
-});
-
-test("prompt --list-skills performs zero writes and resolves no Change", () => {
-  const dir = makeProject({ "README.md": "# x", "AGENTS.md": "# x" });
-  aief(dir, ["new-change", "list-skills-thing"]);
-  const changeDir = path.join(dir, "changes", "0001-list-skills-thing");
-  const before = {};
-  for (const f of fs.readdirSync(changeDir)) before[f] = fs.readFileSync(path.join(changeDir, f), "utf8");
-  const { status } = aief(dir, ["prompt", "--list-skills"]);
-  assert.equal(status, 0);
-  for (const f of fs.readdirSync(changeDir)) assert.equal(fs.readFileSync(path.join(changeDir, f), "utf8"), before[f], `${f} was modified`);
-});
-
-test("prompt --skill <id> appends exactly one clearly-labeled section for an applicable Skill", () => {
-  const dir = makeProject({ "README.md": "# x", "AGENTS.md": "# x" });
-  aief(dir, ["new-change", "skill-applicable-thing"]);
-  const changeDir = path.join(dir, "changes", "0001-skill-applicable-thing");
-  const without = aief(dir, ["prompt", "--change", "0001-skill-applicable-thing"]).out;
-  const { out: both, status } = aief(dir, ["prompt", "--skill", "change-context", "--change", "0001-skill-applicable-thing"]);
-  assert.equal(status, 0);
-  // aief() joins stdout and stderr; the retirement notice (Change 0181) is on stderr.
-  const notice = "! --skill change-context is retired in AIEF 5.0. Instead: aief status --change <id>.\n\n";
-  assert.ok(both.endsWith(notice));
-  const out = both.slice(0, -notice.length);
-  assert.match(out, /─── Skill: change-context \(ready\) ───/);
-  assert.match(out, /was not executed, and following it is not evidence/);
-  // Strictly additive: removing the one new section (by index, not regex —
-  // the Skill's own instructions may contain arbitrary text) recovers the
-  // byte-identical legacy prompt.
-  const skillStart = out.indexOf("\n─── Skill: change-context");
-  const afterMarker = "\nChange procedure (aief-change):";
-  const skillEnd = out.indexOf(afterMarker, skillStart);
-  assert.ok(skillStart > -1 && skillEnd > -1);
-  const withoutSkillSection = out.slice(0, skillStart) + out.slice(skillEnd);
-  assert.equal(withoutSkillSection, without);
-});
-
-test("prompt --skill <id> for a non-applicable Skill still prints the full prompt, honestly, exit 0", () => {
-  const dir = makeProject({ "README.md": "# x", "AGENTS.md": "# x" });
-  aief(dir, ["new-change", "skill-not-applicable-thing"]);
-  const { out, status } = aief(dir, ["prompt", "--skill", "architecture-definition", "--change", "0001-skill-not-applicable-thing"]);
-  assert.equal(status, 0);
-  assert.match(out, /─── Skill: architecture-definition \(not_applicable\) ───/);
-  assert.match(out, /Copy this prompt into your AI assistant/); // full prompt still printed
-});
-
-test("prompt --skill does-not-exist is an actionable error, exit 1, before any prompt text is printed", () => {
-  const dir = makeProject({ "README.md": "# x", "AGENTS.md": "# x" });
-  aief(dir, ["new-change", "skill-unknown-thing"]);
-  const { out, status } = aief(dir, ["prompt", "--skill", "does-not-exist", "--change", "0001-skill-unknown-thing"]);
-  assert.equal(status, 1);
-  assert.match(out, /Unknown Skill "does-not-exist"/);
-  assert.doesNotMatch(out, /Copy this prompt into your AI assistant/);
-});
-
-test("prompt --skill never writes any file", () => {
-  const dir = makeProject({ "README.md": "# x", "AGENTS.md": "# x" });
-  aief(dir, ["new-change", "skill-readonly-thing"]);
-  const changeDir = path.join(dir, "changes", "0001-skill-readonly-thing");
-  const before = {};
-  for (const f of fs.readdirSync(changeDir)) before[f] = fs.readFileSync(path.join(changeDir, f), "utf8");
-  aief(dir, ["prompt", "--skill", "requirements-analysis-instructions", "--change", "0001-skill-readonly-thing"]);
-  for (const f of fs.readdirSync(changeDir)) assert.equal(fs.readFileSync(path.join(changeDir, f), "utf8"), before[f], `${f} was modified`);
-});
-
-test("prompt without --skill/--list-skills remains byte-identical to Entrega 4's output", () => {
-  const dir = makeProject({ "README.md": "# x", "AGENTS.md": "# x" });
-  aief(dir, ["new-change", "skill-neutral-thing"]);
-  const { out } = aief(dir, ["prompt", "--change", "0001-skill-neutral-thing"]);
-  assert.doesNotMatch(out, /Skill:/);
-  assert.doesNotMatch(out, /Registered Skills/);
-});
-
 // --- verify --change and its Next line (Change 0187, ADR-048) ---
 
 test("verify --change never writes any file", () => {
@@ -233,17 +149,11 @@ test("verify's Next agrees with close and status: work left means prompt, not cl
   }
 });
 
-// Change 0188: `status --change` must cover the change-context Skill before it is retired.
-test("status --change shows every fact of the change-context Skill", () => {
+// Change 0189: `status --change` replaces the change-context Skill.
+test("status --change shows the Change, its state, dependencies, blockers and next command", () => {
   const dir = makeProject({ "README.md": "# x", "AGENTS.md": "# x" });
   aief(dir, ["new-change", "first-thing"]);
   aief(dir, ["new-change", "second-thing", "--depends-on", "0001-first-thing"]);
-  const { out } = aief(dir, ["prompt", "--skill", "change-context", "--change", "0002"]);
-  const skill = out.split("following it is not evidence that the work it describes was done.\n\n")[1].split("\n\n")[0].split("\n");
-  assert.deepEqual(skill.map((line) => line.split(":")[0].trim()).filter((label) => !label.startsWith("-")), ["Change", "Status", "Next", "Blockers", "Depends on"]);
-  const status = aief(dir, ["status", "--change", "0002"]).out;
-  for (const line of skill) {
-    const fact = line.replace(/^\s*-\s*|^(Next|Change):\s*|^Blockers:$/g, "").trim();
-    assert.ok(status.includes(fact), `status --change does not show "${fact}"`);
-  }
+  const { out } = aief(dir, ["status", "--change", "0002"]);
+  for (const fact of [/Change: changes\/0002-second-thing/, /Status: open/, /Depends on: 0001-first-thing/, /Blockers:\n- \S/, /Next:\n {2}aief prompt --change 0002-second-thing/]) assert.match(out, fact);
 });

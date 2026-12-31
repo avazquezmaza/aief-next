@@ -39,9 +39,8 @@ are a property of your project, not of AIEF.
 
 Generated once by `aief bootstrap` as a readable view of the Skill Catalog's recommendations for this
 project (detector, reason, prompt context, common risks). Never overwritten on re-adoption; edit it
-to add project-specific notes. This is the Skill *Catalog* (static, contextual, unexecuted) — not
-to be confused with the Skills *Runtime* (`aief prompt --skill <id>`), which is a registered,
-invocable contract with no per-project configuration file.
+to add project-specific notes. This is the Skill *Catalog*, which is text for context — not to be
+confused with the `aief-change` and `aief-review` skills below.
 
 ## AIEF skills — `aief-change` and `aief-review` in `.claude/`, `.kiro/`, `.agents/skills/`
 

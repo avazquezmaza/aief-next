@@ -170,6 +170,7 @@ export const KNOWN_FLAGS = {
     assistant: { type: "string" },
     profile: { type: "string" },
     change: { type: "string" },
+    review: { type: "boolean" },
     skill: { type: "string" },
     "list-skills": { type: "boolean" },
     "set-assistant": { type: "string" },
@@ -389,11 +390,16 @@ const RETIRED = {
   "use-profile": "say in your request whether the assistant should implement or review",
   "--profile": "say in your request whether the assistant should implement or review",
   "--list-skills": "your assistant lists its own skills, aief-change included",
-  "--skill adversarial-review": "the aief-review skill (aief skill install adds it)",
+  "--skill adversarial-review": "aief prompt --review --change <id>, or the aief-review skill",
   "--skill change-context": "aief status --change <id>",
   "--skill architecture-definition": "the aief-change skill, under Definition Changes",
   "--skill data-definition": "the aief-change skill, under Definition Changes"
 };
 export function warnRetired(option) {
   console.warn(`! ${option} is retired in AIEF 5.0. Instead: ${RETIRED[option]}.\n`);
+}
+// What 5.0 already removed (ADR-049): names the replacement and exits 1, as init and adopt do.
+export function failRetired(option) {
+  console.error(`${option} was removed in AIEF 5.0. Instead: ${RETIRED[option] || "the skills of your assistant (aief-change, aief-review)"}.`);
+  process.exitCode = 1;
 }
