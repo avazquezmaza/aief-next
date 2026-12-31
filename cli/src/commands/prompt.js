@@ -68,12 +68,17 @@ function showAssistantPreference() {
   console.log(`Resolved assistant: ${resolution.assistantId} (source: ${sourceLabel})`);
 }
 export function prompt(args) {
+  // Before parsing, so that `--skill` without an id also gets the removal message.
+  const skillAt = args.findIndex((arg) => arg === "--skill" || arg.startsWith("--skill="));
+  if (skillAt !== -1) {
+    const id = args[skillAt] === "--skill" ? args[skillAt + 1] || "" : args[skillAt].slice("--skill=".length);
+    return failRetired(`--skill ${id.startsWith("-") ? "" : id}`.trim());
+  }
   const parsed = parseArgs("prompt", args);
   if (!parsed) return;
   const profile = typeof parsed.profile === "string" ? parsed.profile : "developer";
   if (parsed.profile !== undefined) warnRetired("--profile");
   if (parsed["list-skills"] === true) return failRetired("--list-skills");
-  if (parsed.skill !== undefined) return failRetired(`--skill ${parsed.skill}`);
   if (parsed["set-assistant"] !== undefined) return setAssistantPreference(typeof parsed["set-assistant"] === "string" ? parsed["set-assistant"] : "");
   if (parsed["clear-assistant"] === true) return clearAssistantPreference();
   if (parsed["show-assistant"] === true) return showAssistantPreference();
@@ -92,7 +97,7 @@ export function prompt(args) {
   // AGENTS.md-only prompt — never another assistant's file (previously this
   // silently substituted CLAUDE.md when it existed, which docs/cli.md never
   // actually documented and which would have been flatly wrong for Kiro).
-  if (assistant && !exists(ASSISTANT_FILES[assistant])) console.warn(`Note: ${ASSISTANT_FILES[assistant]} not found in this project; using the generic, AGENTS.md-only prompt instead.`);
+  if (assistant && parsed.review !== true && !exists(ASSISTANT_FILES[assistant])) console.warn(`Note: ${ASSISTANT_FILES[assistant]} not found in this project; using the generic, AGENTS.md-only prompt instead.`);
   // Change 0061: with no explicit override, resolve symmetrically through
   // AIEF_ASSISTANT -> knowledge/assistant.json -> passive detection (every
   // registered assistant's native file checked the same way — no assistant
@@ -145,7 +150,7 @@ export function prompt(args) {
   // be explicit — never the chronologically latest one by accident.
   const changeDir = typeof parsed.change === "string"
     ? resolveExplicitChange(parsed.change)
-    : resolveImplicitChange(`aief prompt${assistant ? ` ${assistant}` : ""}`);
+    : resolveImplicitChange(`aief prompt${assistant ? ` ${assistant}` : ""}${parsed.review === true ? " --review" : ""}`);
   if (!changeDir) { printNext("aief status (list open Changes)", "aief new-change <name>", "aief analyze"); return; }
   const changeName = path.relative(process.cwd(), changeDir);
   if (parsed.review === true) return reviewPrompt(changeName, assistant);

@@ -132,7 +132,7 @@ test("a review left in change.md of a four-file Change must move, or nothing wou
 test("aief-review template: name, version, copies in this repository, and the format the CLI reads", () => {
   const template = skillTemplate(REVIEW_SKILL);
   assert.match(template, /^---\nname: aief-review\ndescription: .{100,1024}\n/);
-  assert.equal(skillVersion(template), "1.0.0");
+  assert.equal(skillVersion(template), "1.1.0");
   for (const dir of [".kiro", ".agents"]) assert.equal(fs.readFileSync(path.join(REPO, dir, "skills/aief-review/SKILL.md"), "utf8"), template, dir);
   const example = template.match(/```markdown\n([\s\S]*?)```/)[1];
   assert.equal(problems(example).length, 1);

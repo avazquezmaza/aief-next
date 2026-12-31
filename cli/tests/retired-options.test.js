@@ -29,7 +29,8 @@ test("--profile gives the notice on stderr and still sets the role in the prompt
 test("prompt --skill and --list-skills name what replaces them, print no prompt and exit 1", () => {
   for (const [args, instead] of [
     [["--skill", "adversarial-review"], /aief prompt --review --change <id>/], [["--skill", "change-context"], /aief status --change <id>/],
-    [["--skill", "architecture-definition"], /aief-change skill, under Definition Changes/], [["--skill", "data-definition"], /aief-change skill, under Definition Changes/],
+    [["--skill", "architecture-definition"], /aief prompt --change <id>, or the aief-change skill, under Definition Changes/],
+    [["--skill", "data-definition"], /aief prompt --change <id>, or the aief-change skill, under Definition Changes/],
     [["--skill", "nope"], /the skills of your assistant/], [["--skill", "toString"], /the skills of your assistant/], [["--list-skills"], /your assistant lists its own skills/]
   ]) {
     const r = run("prompt", ...args);
@@ -39,6 +40,25 @@ test("prompt --skill and --list-skills name what replaces them, print no prompt 
     assert.doesNotMatch(r.err, /undefined/);
     assert.equal(r.out, "");
   }
+});
+
+test("prompt --skill without an id, or with an empty one, also gets the removal message", () => {
+  for (const args of [["--skill"], ["--skill", ""], ["--skill="], ["--skill", "--change", "0001"]]) {
+    const r = run("prompt", ...args);
+    assert.equal(r.status, 1, args.join(" "));
+    assert.equal(r.err, "--skill was removed in AIEF 5.0. Instead: the skills of your assistant (aief-change, aief-review).\n");
+    assert.equal(r.out, "");
+  }
+  assert.match(run("prompt", "--skill=change-context").err, /^--skill change-context was removed .* aief status --change <id>\.$/m);
+});
+
+test("prompt --review: no note about a file it does not use, and a hint that keeps --review", () => {
+  assert.equal(run("prompt", "gemini", "--review", "--change", "0001").err, "");
+  assert.match(run("prompt", "gemini", "--change", "0001").err, /GEMINI\.md not found/);
+  const two = makeProject({ "AGENTS.md": "x\n", "changes/0001-a/change.md": "# Change\n", "changes/0002-b/change.md": "# Change\n" });
+  const hint = (...args) => { const r = spawnSync(process.execPath, [BIN, ...args], { cwd: two, encoding: "utf8", env: { ...process.env, AIEF_ASSISTANT: "" } }); return r.stdout + r.stderr; };
+  assert.match(hint("prompt", "cursor", "--review"), /aief prompt cursor --review --change /);
+  assert.match(hint("prompt", "cursor"), /aief prompt cursor --change /);
 });
 
 test("prompt --review: the review text for any assistant, or the installed skill; it writes nothing", () => {

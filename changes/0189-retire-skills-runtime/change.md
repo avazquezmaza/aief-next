@@ -31,3 +31,7 @@ Remove the Skills Runtime without losing what its four Skills give, for any assi
 
 - 0187-retire-hooks-runtime
 - 0188-definition-guidance-in-skill
+
+## Status
+
+Closed (2026-12-31)
