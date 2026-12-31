@@ -35,4 +35,4 @@ the start of this stage on 2026-12-30.
 
 ## Status
 
-In Progress
+Closed (2026-12-31)

@@ -14,7 +14,7 @@ Normal Change starts with 18 headings instead of 27; a Light one, with 8.
 - 31 deliberate mistakes in the new code. 29 were caught at first. One more is caught by a test added for it
   (`aief grow <wrong id>`). The last one gives the same result: without git, both paths return no files.
 - Six existing tests were updated for the new templates, the skill version and the message that names `aief grow`.
-- PR: PENDING_URL
+- PR: https://github.com/avazquezmaza/aief-next/pull/136
 
 ## Findings
 
