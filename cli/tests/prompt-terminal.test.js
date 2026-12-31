@@ -44,7 +44,7 @@ function terminal(files, typed, { args = ["prompt"], env = {} } = {}) {
 function targets(r, id) {
   assert.equal(r.status, 0, r.out);
   const files = { claude: "CLAUDE.md", gemini: "GEMINI.md" };
-  for (const [assistant, file] of Object.entries(files)) assert.equal(new RegExp(`^- ${file}$`, "m").test(r.out), assistant === id, `${file}\n${r.out}`);
+  for (const [assistant, file] of Object.entries(files)) assert.equal(new RegExp(`^- ${file}: `, "m").test(r.out), assistant === id, `${file}\n${r.out}`);
 }
 
 for (const [typed, id] of [["claude\n", "claude"], ["gemini\n", "gemini"], ["  Gemini \n", "gemini"]]) {

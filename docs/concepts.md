@@ -145,8 +145,7 @@ The word has two uses:
 
 A Skill Catalog recommendation carries a `confidence`: `strong` when a real dependency in
 `package.json` triggered it, `weak` when only a keyword in a doc file (`README.md`, `AGENTS.md`, ...)
-did (Change 0072). `aief prompt` tags a weak-confidence Skill (`(weak signal — confirm before
-relying on this)`) so the assistant reading it can tell a speculative match from a solid one;
+did (Change 0072). `aief prompt` points at `knowledge/skills.md` only for `strong` ones (Change 0191);
 `aief doctor`'s report lists strong-confidence recommendations first for the same reason.
 
 ## Graph
@@ -188,7 +187,7 @@ never be contradicted. Everything else layers on top of it, composed by `aief pr
 order:
 
 ```text
-AGENTS.md -> assistant file (CLAUDE.md, GEMINI.md, ...) -> standards -> skills -> active Change
+AGENTS.md -> assistant file (CLAUDE.md, GEMINI.md, ...) -> standards -> technology guidance -> active Change
 ```
 
 See [Architecture — Prompt composition](architecture.md#prompt-composition) for how that

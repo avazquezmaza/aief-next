@@ -2,7 +2,7 @@
 name: aief-change
 description: Work an AIEF Change in this project — select one, read its change.md/spec.md/tasks.md, implement within scope, verify, record evidence.md, and close when approved. Use whenever asked to work on, implement, continue, verify or close a Change; when a Change id (e.g. "0012", "changes/0012-...") is mentioned; or when aief, change.md, spec.md, tasks.md or evidence.md come up in a request about this project's work. Not for general questions about how AIEF itself is built.
 metadata:
-  version: 2.5.0
+  version: 2.6.0
   source: AIEF (installed by aief bootstrap / aief skill install — edit freely; AIEF never overwrites a modified copy)
 ---
 
@@ -37,8 +37,9 @@ any other branch or worktree it stays put. Choose the intended checkout first.
 
 ## 2. Understand
 
-If others worked on it before, run `aief status --change <id>`: it shows the latest handoff note and the open review
-findings. Check the note against git, because it may be out of date, and do not repeat what it says failed.
+If you did not start from an `aief prompt` text, run `aief status --change <id>`: it lists what to read and why, what it left
+out, the latest handoff note and the open review findings. Read only the lines or the section that it names. Check the note
+against git, because it may be out of date, and do not repeat what it says failed.
 
 Read in `changes/<id>-<slug>/`:
 
@@ -53,7 +54,8 @@ verification are all there, and `## Why light` says why that is enough. Record t
 `aief grow --change <id>`: it adds the other three files. Then move the criteria and the verification to
 them, and remove `## Why light`.
 
-Then the project documentation they point to.
+Then the project documentation they point to. Before a design choice, search the headings of `knowledge/decisions.md`, and
+write in the Change the id of each decision that applies: the next agent will be told to read it.
 
 ## 3. Plan
 
@@ -64,6 +66,9 @@ will verify it.
 
 - Implement only what the Change requires, in small, reviewable increments. No unrelated refactoring.
 - **Analysis** Changes produce findings and evidence, not code changes.
+- **Enrichment** Changes prepare a requirement for human review. Never write application code or change the external source. Check
+  that each statement is classified correctly as a fact from the source `[H]`, an inference `[I]` or an assumption `[S]`, and refine the open
+  questions. Never check a Human Review task.
 - **Definition** Changes resolve open questions and propose decisions. Never write application
   code, and never fill `Decision (human)` yourself. See below.
 - Check ordinary tasks as you finish them.
@@ -75,7 +80,7 @@ will verify it.
 
 Work in the sections that `change.md` already has. `aief status --change <id>` lists the empty ones and the marked items.
 
-- **Read `knowledge/decisions.md` first.** Do not reopen, repeat or contradict an approved decision. If the Change conflicts with one,
+- **Read `knowledge/decisions.md` first:** its headings, and each entry on this subject. Do not reopen, repeat or contradict an approved decision. If the Change conflicts with one,
   write the conflict as an open question.
 - **Add only what this project's content raises.** Do not go through a list for its own sake. Topics that are often missed:
   - Architecture: system limits, deployment, storage technology, separation between customers, sign-in and permissions, integrations,

@@ -49,7 +49,6 @@ test("prompt on a Definition Change explains the marker convention", () => {
   assert.match(out, /\(decision required\)/);
   assert.match(out, /\(ambiguous\)/);
   assert.match(out, /\(deferred\)/);
-  assert.match(out, /never invents a category from prose/);
 });
 
 test("status's bottom-line suggestion for a single open Change is aief prompt", () => {

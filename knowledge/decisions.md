@@ -4,6 +4,33 @@ Key decisions behind AIEF Next. Each entry follows a lightweight ADR format: dec
 
 ---
 
+## ADR-051: One selector decides what an assistant reads for a Change
+
+**Status: Accepted (2026-12-30), by the project owner.
+Implemented in [Change 0191](../changes/0191-context-selector/).**
+
+**Decision.** `context-selector.js` chooses what to read for one Change and says why. `aief prompt` and `aief status --change` show the
+same selection. It names files, sections or lines, and lists what it leaves out. The rules are in
+[docs/cli.md](../docs/cli.md#what-the-assistant-is-asked-to-read).
+
+**Amends ADR-010.** `aief prompt` no longer copies the Skill content or asks for every standard. It asks for the ones that apply, and points
+at `knowledge/skills.md` when the technology is a real dependency. Files under `knowledge/` do not change.
+
+**Context.** The prompt asked for the README, the assistant's own file and every standard in each Change, and did not name `design.md`,
+the dependencies or the decisions that the Change cites.
+
+**What it replaces (ADR-013).** The selection inside `prompt`, and its long instructions for each type of Change. The `aief-change` skill
+2.6.0 has them; the prompt keeps the limits that must not be missed.
+
+**Alternatives.** Search by keyword or by vectors: rejected, because it guesses, and Changes already name their files, dependencies and
+decisions. Copying the text into the prompt: rejected, because the assistant can read the lines. Keeping the old prompt behind an option: rejected,
+because it would be a second way to maintain; AIEF 4.4 still has it.
+
+**Limits.** A decision that applies but is not named in the Change is not requested. The skill asks the assistant to search the headings and
+to write the id. Whether something is missing can only be confirmed with real work, in the pilots before 5.0.
+
+---
+
 ## ADR-050: Profiles are retired; the request says the role
 
 **Status: Accepted (2026-12-30), by the project owner, after an independent review (ADR-014).
@@ -2043,6 +2070,8 @@ below.
 ---
 
 ## ADR-010: Project standards and Skills are contextual knowledge; OpenSpec remains the spec workflow engine
+
+> **Amended by ADR-051 (2026-12-30).**
 
 **Reaffirmed unamended by [ADR-035](#adr-035-adr-010-standards-are-contextual-knowledge-aief-creates-survives-unamended--change-0096s-second-real-adoption-case-closes-the-tension-change-0037s-audit-raised)
 (2026-09-01)** — Change 0037's audit raised a tension (standards created, never edited, on the
