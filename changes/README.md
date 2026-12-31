@@ -263,4 +263,16 @@ Released by Change 0184.
 
 ## Unreleased (after 4.4.0) — 0185+
 
-Merged on `main`, not yet in a tagged release. None yet.
+Merged on `main`, not yet in a tagged release.
+
+- [0185](0185-create-and-grow-light-changes/) create and grow light changes
+- [0186](0186-handoff-and-independent-review/) handoff and independent review
+- [0187](0187-retire-hooks-runtime/) retire hooks runtime
+- [0188](0188-definition-guidance-in-skill/) definition guidance in skill
+- [0189](0189-retire-skills-runtime/) retire skills runtime
+- [0190](0190-retire-profiles/) retire profiles
+- [0191](0191-context-selector/) context selector
+- [0192](0192-enrich-human-review/) enrich human review
+- [0193](0193-approval-guard-offer/) approval guard offer
+- [0194](0194-closing-rules-block/) closing rules block
+- [0195](0195-documentation-5-0/) documentation 5 0

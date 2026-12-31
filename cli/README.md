@@ -1,79 +1,18 @@
 # AIEF CLI
 
-The AIEF CLI is a guided workflow tool.
+The code of the `aief` command. Node.js 22 or later, no runtime dependencies.
 
-It explains what each command does, what it reads, what it writes, and what to do next: `aief help <command>`.
+- **Install and first steps:** [Getting Started](../docs/getting-started.md)
+- **Every command and option:** [CLI Reference](../docs/cli.md), or `aief help <command>`
+- **How the code is organized:** [Architecture](../docs/architecture.md)
+- **Contribute:** [Maintainer Guide](../docs/maintainer.md)
 
-Commands cover levels 1 (context: doctor/bootstrap/analyze/prompt) and 3 (governance: verify/close) of the [three-level AIEF workflow](../docs/workflow.md); level 2 (the feature work) happens in your assistant, optionally with OpenSpec.
+Run it without installing: `node cli/bin/aief.js <command>`. Run the tests: `npm test`.
 
-## Install
-
-Requires Node >= 22. No dependencies.
-
-From the repository root (the root `package.json` exposes the same binary):
-
-```bash
-npm install
-npm link   # installs a global `aief` command
-```
-
-Linking from `cli/` also works. Or run directly: `node cli/bin/aief.js <command>`. See [docs/getting-started.md](../docs/getting-started.md).
-
-## Existing project flow
-
-```bash
-aief doctor
-aief bootstrap
-aief verify
-aief analyze
-aief prompt claude
-```
-
-## Command groups
-
-### Discovery
-
-```bash
-aief doctor
-aief status
-aief help doctor
-```
-
-### Bootstrap
-
-```bash
-aief bootstrap
-aief analyze
-```
-
-### Work
-
-```bash
-aief new-change add-login
-aief propose "Add login"
-aief prompt claude
-aief verify
-aief close --yes
-```
-
-## Skills and standards
-
-`aief doctor` and `aief bootstrap` inspect project signals and recommend possible Skills, always explaining why each Skill was recommended.
-
-Detectors, Skill recommendations and Skill content are data, not engine logic: they live in `src/skills-catalog.json` and are evaluated by `src/detect.js` with word-boundary keyword matching to avoid false positives. `aief bootstrap` writes the Skill content to `knowledge/skills.md`, and `aief prompt` points at it when a real dependency was detected. Skills are never executed.
-
-`aief bootstrap` also creates editable project standards under `knowledge/standards/` (from `templates/standards/`), matched to detected frontend/backend signals and never overwriting existing files. `aief analyze` seeds the Analysis Change with detected signals, Skills, standards and inferred risks; `aief prompt` asks for the standards that apply.
-
-Skills define specialized knowledge. Standards define project rules. None of them replaces `AGENTS.md`.
-
-## OpenSpec delegation
-
-`aief propose` validates the OpenSpec contract at runtime (installed? version? `propose` command exposed?). On any failure it prints an explicit message and falls back to a local Change — never silently. See `adapters/openspec/README.md`.
-
-## Tests
-
-```bash
-npm test
-```
-
-Runs the CLI suite with `node --test` (Node >= 22, no dependencies). Covers Change ID safety, bootstrap idempotence, detection, skill reasons, Analysis Changes, CRLF handling, verify, help coverage and the OpenSpec fallback paths.
+| Folder | Contents |
+|---|---|
+| `bin/`, `src/commands/` | The command and one file for each subcommand |
+| `src/core/` | Domain rules and services |
+| `src/detect.js`, `src/skills-catalog.json` | Technology detection and the Skill Catalog, as data |
+| `templates/` | What AIEF writes into a project: `AGENTS.md`, skills, standards and guardrails |
+| `tests/` | The test suite |

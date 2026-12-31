@@ -1,6 +1,6 @@
 # Security Standards
 
-> Security rules for this project. Created by `aief adopt`. Edit to match reality.
+> Security rules for this project. Created by `aief bootstrap`. Edit to match reality.
 
 ## Applies now
 

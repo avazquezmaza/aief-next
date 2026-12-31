@@ -142,7 +142,7 @@ const COMMAND_HELP = {
     when: "Anytime.",
     reads: "Nothing.",
     writes: "Nothing.",
-    example: "aief help adopt",
+    example: "aief help close",
     next: "Run the command you just read about."
   },
   explain: {
@@ -163,9 +163,9 @@ function printCommandHelp(command) {
 export function help(topic) {
   if (topic === "use-profile") return failRetired(topic);
   if (topic) return printCommandHelp(topic);
-  console.log(`AIEF CLI\n\nUsage:\n  aief help [command]\n  aief explain <command>\n  aief --help | --version\n\nDiscovery:\n  aief doctor [--verbose]\n  aief status [--change change-id] [--next] [--graph]\n\nBootstrap:\n  aief bootstrap [--assistant id]  (bootstrap the current directory)\n  aief skill install [assistant]  (install or refresh the aief-change skill)\n  aief update                     (refresh unmodified AGENTS.md and skills)\n  aief guardrails install [--local] [--approval-hook] [--assistant ${GUARDRAIL_ASSISTANTS.join("|")}]  (secret rules, approval hook)\n  aief analyze [name]\n\nWork:\n  aief new-change <name>\n  aief grow [--change change-id]  (Light Change to four files)\n  aief enrich manual|jira <source-id> [--file path]\n  aief propose <idea> [--change change-id]\n  aief prompt [${assistantIds().join("|")}] [--review] [--change change-id]
+  console.log(`AIEF CLI\n\nUsage:\n  aief help [command]\n  aief explain <command>\n  aief --help | --version\n\nDiscovery:\n  aief doctor [--verbose]\n  aief status [--change change-id] [--next] [--graph]\n\nBootstrap:\n  aief bootstrap [--assistant id]  (bootstrap the current directory)\n  aief skill install [assistant]  (install or refresh the AIEF skills)\n  aief update                     (refresh what AIEF installed and nobody edited)\n  aief guardrails install [--local] [--approval-hook] [--assistant ${GUARDRAIL_ASSISTANTS.join("|")}]  (secret rules, approval hook)\n  aief analyze [name]\n\nWork:\n  aief new-change <name> [--depth light|normal|full]\n  aief grow [--change change-id]  (Light Change to four files)\n  aief enrich manual|jira <source-id> [--file path]\n  aief propose <idea> [--change change-id]\n  aief prompt [${assistantIds().join("|")}] [--review] [--change change-id]
               (long form: --assistant gemini; no name given: resolves automatically)
-              (aief prompt --set-assistant <name> | --show-assistant | --clear-assistant)\n  aief verify [--change change-id]\n  aief close [--yes] [--change change-id]\n\nProject:\n  aief bootstrap <project-name>  (create a new project skeleton)\n  aief release <version>\n`);
+              (aief prompt --set-assistant <name> | --show-assistant | --clear-assistant)\n  aief verify [--change change-id]\n  aief close [--yes] [--change change-id] [--evidence-from report.xml]\n\nProject:\n  aief bootstrap <project-name>  (create a new project skeleton)\n  aief release <version>\n`);
 }
 
 // `init`/`adopt` were replaced by `aief bootstrap` in Change 0052 (ADR-013:

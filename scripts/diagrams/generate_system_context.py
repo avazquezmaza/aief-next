@@ -53,7 +53,7 @@ def build():
         x1,
         "External inputs",
         "Outside AIEF's control",
-        ["Humans", "Requirement sources", "Optional specification providers"],
+        ["Humans", "Requirement sources"],
         "gray",
     )
     body.extend(ext_body)
@@ -164,8 +164,8 @@ def main():
         "sc-title",
         "AIEF system context",
         "sc-desc",
-        "Four zones: external inputs (humans, requirement sources, optional specification "
-        "providers) feed AIEF Core (bootstrap, Change management, prompt composition, "
+        "Four zones: external inputs (humans, "
+        "requirement sources) feed AIEF Core (bootstrap, Change management, prompt composition, "
         "verification, Graph and next recommendation), which reads and writes only the visible "
         "repository state (AGENTS.md, changes/, knowledge/, evidence) and generates a "
         "prompt for the execution environment (AI assistants, project tools, tests, CI, Git and "

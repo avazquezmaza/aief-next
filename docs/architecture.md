@@ -23,7 +23,7 @@ disk each time it runs.
 Four zones, and one rule connecting them: AIEF reads and writes only the *visible* repository
 state in the fourth zone — it never reaches into the execution environment directly.
 
-![AIEF system context: external inputs (humans, requirement sources, optional specification providers) feed AIEF Core, which reads and writes only the visible repository state and generates a prompt for the execution environment without ever executing it; assistants and project tools write evidence back into the repository, and humans retain scope, merge, release, and publication authority throughout](images/system-context.svg)
+![AIEF system context: external inputs (humans, requirement sources) feed AIEF Core, which reads and writes only the visible repository state and generates a prompt for the execution environment without ever executing it; assistants and project tools write evidence back into the repository, and humans retain scope, merge, release, and publication authority throughout](images/system-context.svg)
 
 AIEF reads and writes the files in **Visible repository state** — it never executes an assistant,
 a test runner, or CI itself. `aief prompt` produces text a human pastes into an assistant; the
@@ -70,7 +70,7 @@ one readiness rule `close` applies, and `next-action.js` turns it into the singl
 
 ### Reading sections
 
-`markdown-sections.js` is the one reader of `##` sections in Change files (Change 0174). It returns
+`markdown-sections.js` is the one reader of `##` sections in Change files. It returns
 where each heading and section starts and ends; what a section means is decided by its caller. A
 `##` line inside a code block counts as a heading, and a section ends at the next `##`, so its `###`
 sub-headings belong to it. Only `\n` and `\r\n` end a line,
@@ -81,7 +81,7 @@ approval. `## Status` and `## Type` are single values with their own rules.
 ## Assistant descriptors
 
 `assistants.js` describes each assistant once: its instruction file, how a project shows it is used,
-its skill path and its hook settings (Change 0175). The prompt, skill, guardrail and `doctor` code
+its skill path and its hook settings. The prompt, skill, guardrail and `doctor` code
 derive their lists from it. `policy-loading.js` holds one rule per assistant that says, from files
 alone, whether `AGENTS.md` would be loaded.
 
@@ -94,7 +94,7 @@ producing an empty section.
 ![AIEF prompt composition: Universal instructions, Project intelligence, and Change execution context feed the Prompt Composer, which produces one portable ready-to-paste prompt](images/prompt-composition.svg)
 
 `AGENTS.md` is always the base contract — every generated prompt opens with "Use AGENTS.md." first,
-regardless of assistant, and asks to read it when the assistant may not load it. An assistant adapter (`CLAUDE.md`, `GEMINI.md`, ...) only ever adapts
+regardless of assistant, and asks to read it when the assistant may not load it. An assistant file (`CLAUDE.md`, `GEMINI.md`, ...) only ever adapts
 tone and phrasing, never contradicts it, and is entirely optional: a project with none still gets a
 complete prompt.
 
@@ -155,7 +155,6 @@ registry entry, never touching a caller.
 
 - No hidden `.aief/` directory, state file, or database.
 - No spec generation inside AIEF's own core — a human or the assistant owns that.
-- No vendored SpecBoot files — inspiration only, never copied.
 - No assistant-specific logic in the engine — differences end at the instruction-file name.
 - No technology-specific knowledge in engine code — it lives in the Skill Catalog (`detect.js`,
   `skills-catalog.json`).

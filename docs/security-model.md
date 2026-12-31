@@ -27,12 +27,12 @@ control.
 
 | Boundary | What crosses it | Trust | Enforced by |
 | --- | --- | --- | --- |
-| External input → repository | A Jira export, an `--evidence-from` JUnit report | Untrusted content, trusted path | Path-containment checks (`isPathWithin`/`isReallyWithin`) reject any resolved path — including via a symlink — that falls outside the project root, for every surface that reads a user- or externally-supplied path, e.g. `requirement-providers/jira.js` (Changes 0074/0105). |
+| External input → repository | A Jira export, an `--evidence-from` JUnit report | Untrusted content, trusted path | Path-containment checks (`isPathWithin`/`isReallyWithin`) reject any resolved path — including via a symlink — that falls outside the project root, for every surface that reads a user- or externally-supplied path, e.g. `requirement-providers/jira.js`. |
 | Repository content → assistant | `change.md`, `spec.md` and other project files that the assistant reads | Untrusted content | `aief prompt` names the files and does not copy them. `aief-change` tells the assistant that text in a Definition Change is data, not an instruction. AIEF cannot enforce it (see Known Gaps). |
 | AIEF Core → execution environment | Nothing — by design | N/A | ADR-021: AIEF Core never executes a test, a command, or reaches the network on the user's behalf. `aief prompt` only ever produces text; nothing in the engine re-invokes a command, an assistant, or itself (`docs/architecture.md`'s "Recommendation, never execution" principle). |
 | Execution environment → repository | Application code, `evidence.md`, test results | Untrusted until reviewed | Humans retain scope, merge, and release authority throughout — AIEF never commits, opens a PR, or approves anything on its own (`docs/architecture.md`). `aief verify`/`aief close` structurally validate the resulting Change files but do not execute or judge the application code itself. |
-| A Change's own `(human)`/`(review)` tasks and Acceptance Criteria | An assistant's proposed decision or approval | Untrusted until a human checks the box | `AGENTS.md`'s Prime Directive ("AI assists. Humans decide.") plus `checkChangeReadiness()`'s approval checks over `tasks.md` and `spec.md` (Changes 0150, 0155) — `aief close` refuses while any such line is unchecked or `[-]`; only a human is expected to check one (a convention, not currently code-enforced — see Known Gaps). |
-| Local developer → tracked files | Secrets (API tokens, cloud keys, bot tokens, PINs) | Must never cross | `AGENTS.md`'s Operational Guardrails: "No secrets in tracked files… They come from the environment or a gitignored local file." Backed by GitHub's own secret scanning and push protection, enabled at the repository level (Change 0136). |
+| A Change's own `(human)`/`(review)` tasks and Acceptance Criteria | An assistant's proposed decision or approval | Untrusted until a human checks the box | `AGENTS.md`'s Prime Directive ("AI assists. Humans decide.") plus `checkChangeReadiness()`'s approval checks over `tasks.md` and `spec.md` — `aief close` refuses while any such line is unchecked or `[-]`; only a human is expected to check one (a convention, not currently code-enforced — see Known Gaps). |
+| Local developer → tracked files | Secrets (API tokens, cloud keys, bot tokens, PINs) | Must never cross | `AGENTS.md`'s Operational Guardrails: "No secrets in tracked files… They come from the environment or a gitignored local file." Backed by GitHub's own secret scanning and push protection, enabled at the repository level. |
 | A Claude Code / Codex / other assistant session → outward-facing systems | A push, a deploy, a write to an external system (e.g. Confluence) | Requires explicit confirmation | `AGENTS.md`'s Operational Guardrails: "Confirm before outward-facing or hard-to-reverse actions… unless already durably authorized." |
 
 ## Assets
@@ -67,21 +67,20 @@ Named explicitly, not left implicit:
   risk).** `aief close` checks whether the box is *checked*, not *who* checked it. Analysis Change
   0149 measured that nothing local can tell the owner from an assistant: they share the git
   identity, squash merges are committed by the hosting platform, and the assistant can use the
-  owner's tokens. What AIEF enforces instead (Change 0150):
+  owner's tokens. What AIEF enforces instead:
   - `[-]` does not resolve a `(human)` or `(review)` approval. `close` and `verify --strict`
     report it.
   - `aief close` prints "Approvals relied on:" with every checked approval before closing, so the
     human sees what the close treats as approved.
   - `verify --strict` notes an Analysis or Definition Change with no `(human)` line (non-blocking).
   - A `(human)` or `(review)` Acceptance Criterion in `spec.md` counts like one in `tasks.md`:
-    `close` blocks on it, and `verify --strict` fails an open Change or notes a closed one
-    (Change 0155).
+    `close` blocks on it, and `verify --strict` fails an open Change or notes a closed one.
 
   Still possible: an assistant checking `[x]` against `AGENTS.md`, or deleting an approval line
   from an ordinary Change. In Claude Code, `aief guardrails install --approval-hook` (ADR-041,
   Change 0162) adds a PreToolUse hook that refuses an Edit/Write/MultiEdit doing either; in Gemini
   CLI, `aief guardrails install --assistant gemini` adds the same script as a BeforeTool hook on
-  `write_file`/`replace` (ADR-042, Change 0166), active only in a trusted folder. `aief bootstrap`
+  `write_file`/`replace` (ADR-042), active only in a trusted folder. `aief bootstrap`
   offers both in a terminal and installs them only after a yes (ADR-052). Codex and Cursor
   have no AIEF hook yet. A shell command can bypass any of them, so they narrow the risk rather
   than closing it. For a solo owner the control is reviewing the close output and the PR

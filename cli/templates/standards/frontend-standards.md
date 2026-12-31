@@ -1,7 +1,7 @@
 # Frontend Standards
 
 > Client-side rules for this project.
-> Created by `aief adopt` because frontend signals were detected. Edit to match reality.
+> Created by `aief bootstrap` because frontend signals were detected. Edit to match reality.
 
 ## Components
 

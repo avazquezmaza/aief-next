@@ -53,8 +53,8 @@ aief enrich jira ISSUE-123 --file requirements/jira/ISSUE-123.json   # local exp
 ```
 
 `aief close --yes` refuses this Change until every Human Review task is checked off by a human —
-an assistant must never check one itself. They are `(human)` items (Change 0192), so the approval guard protects them
-too. A Change created before that has no label: you can add `(human)` to its tasks. Once reviewed, `aief propose --change <id>` continues the
+an assistant must never check one itself. They are `(human)` items, so the approval guard protects them
+too. A Change created before AIEF 5.0 has no label: you can add `(human)` to its tasks. Once reviewed, `aief propose --change <id>` continues the
 **same** Change (adds `proposal.md`, never forks a new one), or go straight to `aief prompt`. For a source
 other than a Jira export, use `manual` and paste the text into `spec.md`.
 
@@ -96,10 +96,8 @@ Issues detected, always as informational diagnostics, never as blockers:
 
 ## Smart next-Change selection — `aief status --next`
 
-`aief status --next` (no `--change`) already had two paths (Change 0046): zero open Changes
-(error), exactly one (shows that Change's compact Normalized Action — unchanged). **With two or
-more open Changes, it now recommends one deterministically** instead of erroring (Change 0059,
-ADR-029) — replacing the prior "select one explicitly" message for that case specifically.
+`aief status --next` (no `--change`) has two simple cases: zero open Changes
+(error), and exactly one (shows its next action). **With two or more open Changes, it recommends one**, always by the same rules (ADR-029).
 
 A Change is **eligible** when all of:
 
@@ -146,7 +144,6 @@ written sections, checked criteria and a recorded result: see [Closing rules](cl
 | Actor | Responsibility | Never does |
 |---|---|---|
 | **AIEF** | Context, standards, Skills, prompts, evidence, governance, verification | Generate specs, implement code, commit |
-| **SpecBoot**, **OpenSpec** *(conceptual sources)* | Inspiration for standards, instruction hierarchy and spec structure | Nothing at runtime — not integrated in 4.0 (ADR-038) |
 | **AI assistant** *(any)* | Implementation, refactoring, tests, review | Approve scope or releases |
 | **Humans** | Scope, trade-offs, `(human)`/`(review)` approvals, release decisions | — |
 

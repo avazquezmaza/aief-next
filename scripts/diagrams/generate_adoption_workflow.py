@@ -95,7 +95,7 @@ def build():
             box_h,
             "Preserved (never modified by bootstrap)",
             "green",
-            ["application code", "tests", "CI configuration", "Git history", "existing tools (OpenSpec, SpecBoot, ...)"],
+            ["application code", "tests", "CI configuration", "Git history", "existing tools"],
         )
     )
     body.extend(
@@ -143,7 +143,7 @@ def main():
         "application code, never overwriting existing files), verify (validates the resulting "
         "structure), and analyze (records an Analysis Change capturing the existing project's "
         "architecture, stack and risks), before the first delivery Change begins. Application code, "
-        "tests, CI configuration, Git history and existing tools like OpenSpec or SpecBoot are "
+        "tests, CI configuration, Git history and existing tools are "
         "preserved throughout; AGENTS.md, changes/, knowledge/, and the Adoption and Analysis "
         "Changes are added or reused. Two Changes are typically open after adoption: the Adoption "
         "Change and the Analysis Change.",

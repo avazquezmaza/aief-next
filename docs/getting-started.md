@@ -56,7 +56,7 @@ expected. With more than one Change open, commands that act on one require an ex
 
 `aief bootstrap <name>` is a different command from plain `aief bootstrap` — it never touches the
 current directory. It creates `<name>/` from scratch with only engineering governance structure:
-`README.md`, a minimal `AGENTS.md`, and empty `changes/`, `knowledge/`, `src/`, `tests/`
+`README.md`, `AGENTS.md`, the AIEF skills, and empty `changes/`, `knowledge/`, `src/`, `tests/`
 directories. **AIEF is not an application framework** — no `package.json`, no dependencies, no
 starter code. Fails with an error if `<name>/` already exists, so you only run it once per project.
 
@@ -64,7 +64,7 @@ starter code. Fails with an error if `<name>/` already exists, so you only run i
 aief bootstrap sample-app          # 1. create the skeleton — run from the parent directory
 cd sample-app                      # 2. enter the new project
 ls -la                             # 3. inspect what was generated: README.md, AGENTS.md,
-                                    #    changes/, knowledge/, src/, tests/ (all empty)
+                                    #    the skills, and empty changes/, knowledge/, src/, tests/
 aief doctor                        # 4. confirm the local toolchain is ready
 aief verify                        # 5. confirm the skeleton is structurally valid
 ```
@@ -80,7 +80,7 @@ aief new-change initial-setup            # 7. create the first Delivery Change
 # edit change.md and spec.md             #    define what "initial setup" means for your stack
 aief prompt claude   # 8. generate a context-complete prompt
 # paste into your assistant              #    the assistant implements inside the Change
-# add evidence to evidence.md            #    record what actually happened
+# complete evidence.md                   #    record what actually happened
 aief verify                              # 9. check structure and evidence
 aief close --yes                         # 10. readiness checks pass -> Change marked Closed
 ```
@@ -137,7 +137,7 @@ things, so they stay separate Changes rather than merging into one. Full definit
 Delivery Change that follows them: [Concepts — Change](concepts.md#change).
 
 **Which Change should I work on first?** Either order works — closing the Adoption Change only
-requires `aief verify` to pass and its own checklist done; the Analysis Change is typically worked
+requires its own checklist done, which includes `aief verify`; the Analysis Change is typically worked
 on afterward, since it produces the roadmap for what to build next. With both open, name the target
 explicitly: `aief close --yes --change adopt-aief` or `aief prompt --change <analysis-id>`.
 
@@ -150,9 +150,6 @@ as-is (created only if missing); files inside them are individually checked — 
 `knowledge/standards/*.md` is reused untouched, a missing one is created from the matching
 template, and an existing `changes/*-adopt-aief/` means bootstrap is idempotent and reports nothing
 new to create.
-
-**What happens when OpenSpec or SpecBoot is already present?** Nothing: AIEF 4.0 does not
-integrate with either (ADR-038), and never writes or changes their files.
 
 **Does AIEF modify application code?** No. No command under `bootstrap`, `analyze`, `doctor`, or
 `verify` writes to source, test, or build files — read only there, in every case.
@@ -185,26 +182,81 @@ other local change.
 | `ai-specs/` | not read |
 | `CLAUDE.md` / `CODEX.md` / `CURSOR.md` | not created by bootstrap |
 | `GEMINI.md` | created only when missing and Gemini CLI is the chosen assistant; never changed |
-| OpenSpec (`openspec/`, CLI) | not read |
-| SpecBoot | not read |
+| Other tools (OpenSpec, SpecBoot, ...) | not read, not changed |
 
 ## Your first Change
 
+Start with something small, such as a typo. It needs one file:
+
 ```bash
-aief new-change add-login                # 1. create the Change skeleton
-# edit change.md and spec.md             # 2. define the work
-aief prompt claude   # 3. generate a context-complete prompt
-                                          #    (or: gemini, codex, cursor)
-# paste into your assistant              # 4. the assistant implements inside the Change
-aief verify                              # 5. check structure and evidence
-aief close --yes                         # 6. readiness checks pass -> Change marked Closed
+aief new-change fix-readme-typo --depth light
 ```
 
-For a small and reversible change, such as a typo, add `--depth light` in step 1: you write only `change.md`. See
-[How much to document](concepts.md#change).
+Open the `change.md` that it creates and fill it in. Do the work yourself, or run
+`aief prompt claude --change fix-readme-typo` and paste the result into your assistant. When it is done, the file looks like this:
 
-The generated prompt carries `AGENTS.md`, the assistant file, your project standards,
-and any recommended Skills — the assistant starts with full context, not a blank chat.
+```markdown
+# Change
+
+## ID
+
+`0001-fix-readme-typo`
+
+## Type
+
+Documentation
+
+## Objective
+
+Correct a typo in the README.
+
+## Scope
+
+- The word "instal" in the README.
+
+## Why light
+
+One word, no behavior change, easy to undo.
+
+## Acceptance Criteria
+
+- [x] The README says "install".
+
+## Verification
+
+- Manual: read the README again, and the word is correct.
+```
+
+Then close it:
+
+```bash
+aief close --change fix-readme-typo          # says what is missing, and writes nothing
+aief close --yes --change fix-readme-typo    # closes it
+```
+
+`--change` is needed only while more than one Change is open. After `bootstrap` there is at least one more, the Adoption Change.
+
+**For a usual feature,** leave out `--depth light`. You get four files:
+
+| File | You write |
+|---|---|
+| `change.md` | Objective, and what is in and out of scope |
+| `spec.md` | Requirements and acceptance criteria. Check each criterion when it is met |
+| `tasks.md` | The steps. `(human)` marks what only a person may check |
+| `evidence.md` | What was done, and under `Verification` how it was checked |
+
+```bash
+aief new-change add-login       # 1. create the Change
+#                               # 2. write change.md and spec.md
+aief prompt claude              # 3. print a prompt (or gemini, codex, cursor, kiro) and paste it
+#                               # 4. the assistant implements, and completes tasks.md and evidence.md
+aief verify                     # 5. check the structure
+aief close --yes                # 6. close it, when you agree with the result
+```
+
+The prompt says which files to read and why, so the assistant starts with the rules, the Change and nothing else. If
+`aief close` refuses, it names each thing that is missing: see [Closing rules](cli.md#closing-rules). If the work does not fit one file, see
+[How much to document](concepts.md#change).
 
 Not sure what to do next for a given Change? Ask AIEF:
 
@@ -224,7 +276,7 @@ Creates a Change requiring human review before implementation — see
 ## Starting from a PRD (no code yet)
 
 A repository can legitimately have real requirements — a README, a PRD, business/stakeholder
-constraints — before any application code exists. `aief analyze` recognizes this (Change 0080) and
+constraints — before any application code exists. `aief analyze` recognizes this and
 creates a **Definition Change** instead of an Analysis Change, so you get "resolve these open
 questions and decisions" instead of "review package configuration" for code that doesn't exist yet.
 

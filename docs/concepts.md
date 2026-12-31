@@ -62,7 +62,7 @@ state, no hidden flag. Selection is always derived by reading `changes/` fresh.
 `aief status`, and `aief verify` to decide what guidance/checks apply, never by a second
 classification field.
 
-`## Type` is a closed list (Change 0161): `General`, `Analysis`, `Definition`, `Enrichment`, `Fix`,
+`## Type` is a closed list: `General`, `Analysis`, `Definition`, `Enrichment`, `Fix`,
 `Feature`, `Documentation`. The first word decides, ignoring case and accents, so `General
 (consolidation)` is General. Spanish aliases are accepted: `Definición`, `Análisis`,
 `Enriquecimiento`, `Corrección`/`Arreglo`, `Funcionalidad`, `Documentación`; `Implementation` counts
@@ -81,7 +81,7 @@ The shapes below carry distinct purposes and are worth naming:
   produces a roadmap, not code — it's the input for planning the first real Changes.
 - **Definition Change** — created by `aief new-change --type definition`, or by `aief analyze` when
   the repository looks pre-implementation: real requirements/context (a README/PRD/business
-  requirements document with real content) but no application source yet (Change 0079/0080). It
+  requirements document with real content) but no application source yet. It
   answers *what should be built*, not *what already exists*: Context, Known Requirements, Open
   Questions, Decisions Required, a `Decision (human)` recorded only after explicit human approval,
   and Implementation Prerequisites/Follow-up Changes — never application code as a side effect. See
@@ -109,13 +109,14 @@ The shapes below carry distinct purposes and are worth naming:
 Real source always wins over documentation richness: a well-documented, already-implemented
 project is still classified Implemented, never Definition.
 
-Project Standards (Change 0082) carry the same distinction where it matters: `base-standards.md`,
+Project Standards carry the same distinction where it matters: `base-standards.md`,
 `testing-standards.md` and `security-standards.md` each split into an **Applies now** section (what
 holds during Definition, before code exists — e.g. deciding testability and data ownership up
 front) and an **Applies once implementation starts** section (conventional code-level guidance). A
 Definition-stage project is never held to implementation-only guidance it hasn't reached yet; other
 standards (frontend, backend, documentation) are not maturity-split because they only apply once
 implementation exists.
+
 ## Approvals
 
 Two task labels mark checkboxes an assistant must not check on its own: `(human)` (only a human)
@@ -144,12 +145,12 @@ The word has two uses:
 
 A Skill Catalog recommendation carries a `confidence`: `strong` when a real dependency in
 `package.json` triggered it, `weak` when only a keyword in a doc file (`README.md`, `AGENTS.md`, ...)
-did (Change 0072). `aief prompt` points at `knowledge/skills.md` only for `strong` ones (Change 0191);
+did. `aief prompt` points at `knowledge/skills.md` only for `strong` ones;
 `aief doctor`'s report lists strong-confidence recommendations first for the same reason.
 
 ## Graph
 
-The Change dependency model (Change 0058; ADR-038 moved it into `change.md`): a Change lists the
+The Change dependency model (ADR-038 moved it into `change.md`): a Change lists the
 Changes it depends on under `## Depends on`. `change-graph.js`'s `buildGraph()` derives, on
 every invocation, a deterministic node/edge structure, a topological order (dependencies first),
 and any issues (`missing_dependency`, `self_dependency`, `duplicate_dependency`, `cycle`) — never
@@ -161,7 +162,7 @@ See [Workflow — Graph](workflow.md#graph--the-change-dependency-model).
 
 ## Smart next-Change selection
 
-`aief status --next`, when 2+ Changes are open (Change 0059), deterministically recommends one:
+`aief status --next`, when 2+ Changes are open, deterministically recommends one:
 open, every dependency exists and is closed, not a Graph cycle member. Ties break on the lowest
 Change id. With 0 or 1 open Changes, it shows that Change's next action. See
 [Workflow — Smart next-Change selection](workflow.md#smart-next-change-selection--aief-status---next).
@@ -173,7 +174,7 @@ AIEF treats it as load-bearing — `aief close` refuses to close a Change whose 
 placeholder, and `aief prompt` guards real evidence against being blindly overwritten on a re-run.
 Evidence counts as complete when real lines outnumber `Pending.` markers at least two to one and,
 when the sections exist, `## Summary` and `## Verification` hold real content; a residual
-`Pending.` elsewhere is fine (Change 0172).
+`Pending.` elsewhere is fine.
 
 Two optional sections hold what passes between assistants (ADR-047): `## Handoff`, a note from one that stopped to
 the next, and `## Review`, the findings of an independent review. See
@@ -183,10 +184,10 @@ the next, and `## Review`, the findings of an independent review. See
 
 `AGENTS.md` is the constitution every AI assistant follows in every Change — the one file that must
 never be contradicted. Everything else layers on top of it, composed by `aief prompt` in a fixed
-order:
+order. Only what the Change needs is named ([rules](cli.md#what-the-assistant-is-asked-to-read)):
 
 ```text
-AGENTS.md -> assistant file (CLAUDE.md, GEMINI.md, ...) -> standards -> technology guidance -> active Change
+AGENTS.md -> assistant file, if it is not loaded already -> the standards that apply -> active Change
 ```
 
 See [Architecture — Prompt composition](architecture.md#prompt-composition) for how that
