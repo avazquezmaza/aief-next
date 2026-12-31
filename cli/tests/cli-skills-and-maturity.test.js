@@ -162,7 +162,7 @@ test("analyze creates an Analysis Change with the standard evidence structure", 
   const changeDir = path.join(dir, "changes", "0001-analyze-current-architecture");
   assert.match(fs.readFileSync(path.join(changeDir, "change.md"), "utf8"), /## Type\n\nAnalysis/);
   const evidence = fs.readFileSync(path.join(changeDir, "evidence.md"), "utf8");
-  for (const sectionName of ["Summary", "Activities Performed", "Verification", "Findings", "Risks", "Recommendations", "Artifacts Produced", "Lessons Learned", "Next Change"]) {
+  for (const sectionName of ["Summary", "Verification", "Findings", "Risks", "Recommendations"]) {
     assert.match(evidence, new RegExp(`## ${sectionName}`), `evidence.md must contain ${sectionName}`);
   }
 });

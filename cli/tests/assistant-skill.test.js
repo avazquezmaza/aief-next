@@ -23,7 +23,7 @@ const TARGETS = [...new Set(Object.values(SKILL_TARGETS))];
 test("template: frontmatter names the skill, describes when to use it, and carries a version", () => {
   const template = skillTemplate();
   assert.match(template, /^---\nname: aief-change\ndescription: .{100,}\n/);
-  assert.equal(skillVersion(template), "2.2.0");
+  assert.equal(skillVersion(template), "2.3.0");
 });
 
 test("template: self-contained — no link to a file that only exists in AIEF's repository", () => {
@@ -167,9 +167,9 @@ test("doctor reports an edited copy older than AIEF's, and an unmodified older o
   const dir = makeProject({ [SKILL_TARGETS.kiro]: editedOld, [SKILL_TARGETS.codex]: OLD_SHIPPED, [SKILL_TARGETS.claude]: skillTemplate() });
   const { out } = aief(dir, ["doctor"]);
   assert.match(out, /AIEF-shipped files:/);
-  assert.match(out, /! \.kiro\/skills\/aief-change\/SKILL\.md was edited and is older than AIEF's \(v1\.1\.0 < v2\.2\.0\)/);
+  assert.match(out, /! \.kiro\/skills\/aief-change\/SKILL\.md was edited and is older than AIEF's \(v1\.1\.0 < v2\.3\.0\)/);
   assert.match(out, /! \.agents\/skills\/aief-change\/SKILL\.md is an older AIEF version — run: aief update/);
-  assert.match(out, /✓ \.claude\/skills\/aief-change\/SKILL\.md \(v2\.2\.0\)/);
+  assert.match(out, /✓ \.claude\/skills\/aief-change\/SKILL\.md \(v2\.3\.0\)/);
   assert.equal(out.split(".agents/skills/aief-change/SKILL.md").length - 1, 1, "the shared path is reported once");
 });
 

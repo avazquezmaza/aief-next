@@ -5,7 +5,7 @@
 what it writes, an example, and the recommended next step — this reference does not repeat that,
 it adds the flag-level detail the built-in help keeps compact.
 
-No command below is a new top-level command — every Core 3.0, AIEF 3.1 and pre-implementation
+Except `aief grow` (5.0), no command below is a new top-level command — every Core 3.0, AIEF 3.1 and pre-implementation
 Definition addition landed as additive, opt-in flags/values on an existing command
 (`status --change`/`--next`/`--graph`, `prompt --skill`/`--list-skills`,
 `doctor --verbose`, `new-change --depends-on`, `new-change --type definition`, `analyze --maturity`, `verify --strict`). Every command's
@@ -46,6 +46,8 @@ both now print a one-line redirect and exit 1.
 |---|---|---|---|
 | `aief new-change <name> [--type type] [--no-branch] [--depends-on id[,id...]]` | `changes/` (for the next ID), the current git branch | `changes/<id>-<name>/`; on `main`/`dev`, a new branch `<type>/<id>-<slug>` first | Create a plain Change skeleton. On `main`/`dev` it switches to a dedicated branch before writing any file (Changes 0114/0117); on any other branch, including a worktree, it stays put. `analyze`, `propose` and `enrich` behave the same. `--no-branch` skips the switch. It never commits, pushes or deletes a branch. The next ID skips numbers already used in another worktree's `changes/` or by an AIEF branch (`<type>/<NNNN>-<slug>`, local or already fetched), read-only, without fetching (Change 0169). `--depends-on` writes a `## Depends on` section with the full basename of each named Change, and fails before writing anything if one does not exist (ADR-038). `--type` (`general` by default, or `fix`, `feature`, `documentation`, `analysis`, `definition`; case, accents and aliases such as `bugfix` ignored) sets `## Type` and the branch prefix; an unknown type, or `enrichment` (use `aief enrich`), fails before any branch or file is created (Change 0164). |
 | `aief new-change <name> --type definition` | `changes/` (for the next ID) | `changes/<id>-<name>/` — a Definition Change scaffold | Create a pre-implementation Definition Change instead: Context, Business/Product Constraints, Known Requirements, Assumptions, Open Questions, Decisions Required, Options Considered, Recommendation, `Decision (human)`, Rationale, Consequences, NFRs, Security & Compliance, Data & Domain, Integrations, Deployment & Operations, Implementation Prerequisites, Follow-up Changes (Change 0079). `aief prompt` on it forbids implementing application code and self-approving `(human)` decisions, and explains the `(deferred)`/`(ambiguous)`/`(decision required)`/`(human)` line-marker convention (Change 0081) — see [Concepts — Change](concepts.md#change). |
+| `aief new-change <name> --depth <light\|normal\|full>` | Same as above | `light`: only `change.md`. `normal`, the default: the four files. `full`: also `design.md`, with a `(human)` approval of the design and a `(review)` in `tasks.md` | Choose how much to document (ADR-046, see [Concepts — Change](concepts.md#change)). `light` and `full` do not apply to Analysis or Definition Changes. An unknown value exits 1 and creates nothing. |
+| `aief grow [--change id]` | The selected Change | Only the missing files among `spec.md`, `tasks.md` and `evidence.md` | Turn a Light Change into one with four files, keeping its id, branch and history. Never changes an existing file, and can be repeated after an interruption. Names the sections to move; `aief close` blocks until the criteria are out of `change.md` and `## Why light` is removed. |
 | `aief enrich <provider> <source-id> [--file path]` | The Requirement Source, read-only | A new Change (`Requires Human Review`) | Seed a Change from Jira/manual instead of an idea. See [Workflow — Requirement Sources](workflow.md#starting-from-a-requirement-source). |
 | `aief propose "<idea>"` | `changes/` | A local Change + `proposal.md` | Turn an idea into a proposal. Never runs an external tool (ADR-038 removed OpenSpec delegation). |
 | `aief propose --change <id>` | The existing Change | Only `proposal.md` inside it | Continue an existing Change (e.g. after `enrich` + Human Review) without forking a new one. |
@@ -82,7 +84,11 @@ stop it from closing; in 5.0 they will (ADR-044).
 
 A Light Change (only `change.md`, see [Concepts — Change](concepts.md#change)) is blocked by these rules from
 4.4, because no earlier work has that form (ADR-045). Its result is read from `## Verification` in
-`change.md`, and `--evidence-from` writes there. It cannot accept a failure: fix it, or add the other files.
+`change.md`, and `--evidence-from` writes there. It cannot accept a failure: fix it, or run `aief grow`.
+
+For an open Light Change in a git repository, `! Light may not fit: …` says that the branch changes
+dependencies, database migrations, CI configuration or more than ten files. It never blocks: one branch can
+hold several Changes.
 
 AIEF reads what `evidence.md` declares. It runs nothing and cannot confirm that a result is true.
 

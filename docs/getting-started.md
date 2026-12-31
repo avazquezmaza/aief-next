@@ -196,6 +196,9 @@ aief verify                              # 5. check structure and evidence
 aief close --yes                         # 6. readiness checks pass -> Change marked Closed
 ```
 
+For a small and reversible change, such as a typo, add `--depth light` in step 1: you write only `change.md`. See
+[How much to document](concepts.md#change).
+
 The generated prompt carries `AGENTS.md`, the assistant file, your project standards,
 and any recommended Skills — the assistant starts with full context, not a blank chat.
 

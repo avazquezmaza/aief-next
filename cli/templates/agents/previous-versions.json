@@ -1,6 +1,7 @@
 {
   "description": "sha256 of every AGENTS.md template version AIEF shipped before the current one (Change 0160). A project AGENTS.md matching one of these is unmodified and safe to replace with `aief update`.",
   "sha256": [
+    "041a9a80ae8da40bf816496366a89dbb6f0db08d3373f769e715af5b4195b9d8",
     "1d8f1446504a7d37471db0c0612750499f0a2b7e6c3cf0fa0d613b6941883bda",
     "2bf90fdf67f68f855012208d113839d386d3fc5eb90dd3b9329def1e2359ef83",
     "35a72830f52a3bc1aed824010bcbf290c708e34c16e4ba7d23720615cd2c8296",

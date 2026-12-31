@@ -11,14 +11,14 @@ The unit of work. Every meaningful task — a feature, a fix, an analysis, an ad
 
 ```text
 changes/0001-add-login/
-├── change.md      # why and what — objective, scope, success criteria
+├── change.md      # why and what — objective and scope
 ├── spec.md        # requirements and acceptance criteria
 ├── tasks.md       # implementation checklist
 └── evidence.md    # what actually happened, verified
 ```
 
 A small, clear and reversible Change can be **Light** (ADR-045): `change.md` is its only file, with
-these sections. AIEF 4.4 reads, verifies and closes it; AIEF 5.0 will also create it.
+these sections. `aief new-change <name> --depth light` creates it.
 
 ```markdown
 # Change
@@ -37,8 +37,21 @@ Open
 ```
 
 A Light Change cannot hold a `(human)` or `(review)` item or a decision, and cannot be an Analysis,
-Definition or Enrichment. For any of those, add `spec.md`, `tasks.md` and `evidence.md`. Everyone who
+Definition or Enrichment. For any of those, or if the work grows, run `aief grow`: it adds `spec.md`, `tasks.md` and
+`evidence.md`, and tells you what to move. It never changes `change.md`. Everyone who
 runs `aief verify` in the project needs AIEF 4.4 or later: 4.3 reports the three files as missing.
+
+How much to document:
+
+| | Light | Normal | Full |
+|---|---|---|---|
+| **For** | Small, clear, reversible work | Usual features and changes | Architecture, high risk, hard to undo |
+| **Files** | `change.md` | The four files | The four files and `design.md` |
+| **Approvals** | None | When there is a real decision | `(human)` for the design, `(review)` for the result |
+| **Create with** | `--depth light` | `aief new-change <name>` | `--depth full` |
+
+Normal is the default, and the better choice when in doubt. A Change is Full because of the two approval items
+in its `tasks.md`; adding a `design.md` to another Change does not require anything new.
 
 A Change is **open** until its `change.md` carries a `## Status / Closed` section (written only by
 `aief close --yes`). **The files are the only source of truth**: there is no database, no session

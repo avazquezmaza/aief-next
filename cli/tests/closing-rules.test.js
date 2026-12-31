@@ -42,8 +42,8 @@ test("H1: an untouched spec.md is named, and 4.4 still closes it", () => {
   assert.match(fs.readFileSync(path.join(dir, "changes/0001-t/change.md"), "utf8"), /Closed \(/);
 });
 
-test("an untouched scope and success criteria are named", () => {
-  check({ change: genericChangeFiles("0001", "t")["change.md"] }, [/Success Criteria/, /In scope/, /Out of scope/]);
+test("an untouched scope is named", () => {
+  check({ change: genericChangeFiles("0001", "t")["change.md"] }, [/In scope/, /Out of scope/]);
 });
 
 test("H2: an imported report with failures is named, and 4.4 still closes it", () => {
