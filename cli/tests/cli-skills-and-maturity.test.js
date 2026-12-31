@@ -65,12 +65,12 @@ test("doctor: with no ai-specs/skills/, default output is unchanged from before 
   assert.doesNotMatch(out, /source: /, "source: lines are additive detail, only shown with --verbose");
 });
 
-test("doctor --verbose: lists built-in Skill recommendations and the Hook registry, with no ai-specs sections (ADR-038)", () => {
+test("doctor --verbose: still accepted, says that it adds nothing, with no ai-specs sections (ADR-038)", () => {
   const dir = makeProject({ "README.md": "We value maintainability and plain code." });
   const { status, out } = aief(dir, ["doctor", "--verbose"]);
   assert.equal(status, 0);
   assert.match(out, /Recommended Skills:/);
-  assert.match(out, /Hooks:\n1 Hook\(s\) registered/);
+  assert.match(out, /--verbose adds nothing since AIEF 5\.0/);
   assert.doesNotMatch(out, /ai-specs/);
 });
 

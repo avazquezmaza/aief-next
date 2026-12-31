@@ -1,12 +1,12 @@
 # Workflow
 
 The canonical description of how AIEF and your AI assistant work together, and how a Change moves
-from idea to closed. Vocabulary used here (Change, Skill, Hook) is defined in
+from idea to closed. Vocabulary used here (Change, Skill) is defined in
 [Concepts](concepts.md).
 
 ## The three levels
 
-![AIEF Change lifecycle: Level 1 Context and Change preparation (doctor, bootstrap, analyze/new-change/enrich, prompt) feeds Level 2 Assistant implementation (any AI assistant writes evidence.md), which feeds Level 3 Verification and closing (verify, close --yes, status --graph/--next); a failed verify is fixed and re-prompted manually, and Hooks and dependency notices only observe and report, never execute or gate](images/workflow-lifecycle.svg)
+![AIEF Change lifecycle: Level 1 Context and Change preparation (doctor, bootstrap, analyze/new-change/enrich, prompt) feeds Level 2 Assistant implementation (any AI assistant writes evidence.md), which feeds Level 3 Verification and closing (verify, close --yes, status --graph/--next); a failed verify is fixed and re-prompted manually, and dependency notices only report, never execute or gate](images/workflow-lifecycle.svg)
 
 - **Level 1 — Context.** AIEF prepares the ground: `doctor` checks environment and project
   readiness (not a Change's own `verify`), `bootstrap` adopts an existing project without touching
@@ -99,17 +99,6 @@ leads to is recorded the same way any other Definition decision already is: in
 `knowledge/decisions.md`, gated by the same `(human)` markers and `verify --strict` completeness
 check every other Definition Change already uses. No new graph, state store, approval mechanism, or
 Skill orchestration layer was introduced for either — see [Concepts — Skill](concepts.md#skill).
-
-## Hooks
-
-Two lifecycle events exist: `prompt.prepared` (fires at the end of `aief prompt`, after every other
-context block) and `verify.completed` (fires after `aief verify` has already printed its PASS/FAIL
-and set its exit code). A Hook observing either event can only append an additional, clearly
-labeled section — it cannot influence the exit code, block the command, or write a file. Hooks are
-internally registered, not user-authored. One ships today: `post-verify-next-action`, which
-suggests the next command after `aief verify --change <id>`.
-
-`aief doctor --verbose` lists every registered Hook and the event it fires on.
 
 ## Graph — the Change dependency model
 
@@ -207,7 +196,7 @@ AIEF 5.0 will require: see [Closing rules](cli.md#closing-rules).
 
 - Generate proposals, specs or task content — a human or the assistant does.
 - Implement, refactor, test or review code — the AI assistant does.
-- Execute a Skill's instructions, run a command, or reach the network from a Skill or Hook.
+- Execute a Skill's instructions, run a command, or reach the network from a Skill.
 - Keep hidden state — the Change files are the only source of truth.
 - Mark an approval, or decide a Change is ready to close — those stay human decisions the CLI
   only reports on.

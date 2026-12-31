@@ -27,11 +27,11 @@ LAYERS = [
         "blue",
         ["discovery", "Change lifecycle", "prompt composition", "verification", "next action", "graph and next"],
     ),
-    ("Domain Models", "violet", ["Change", "Requirement", "Skill", "Hook", "Graph"]),
+    ("Domain Models", "violet", ["Change", "Requirement", "Skill", "Graph"]),
     (
         "Registries and Providers",
         "amber",
-        ["skills", "standards", "hooks", "requirement providers"],
+        ["skills", "standards", "requirement providers"],
     ),
     ("Repository Files", "green", ["AGENTS.md", "changes/", "knowledge/", "evidence"]),
 ]
@@ -110,7 +110,7 @@ def main():
         "Five layers, top to bottom: CLI Commands (doctor, bootstrap, prompt, verify, status, "
         "close) call Application Services (discovery, Change lifecycle, prompt composition, "
         "verification, next action, graph and next), which use Domain Models (Change, "
-        "Requirement, Skill, Hook, Graph) and Registries and Providers (skills, standards, hooks, "
+        "Requirement, Skill, Graph) and Registries and Providers (skills, standards, "
         "requirement providers), all of which ultimately read and write Repository Files "
         "(AGENTS.md, changes/, knowledge/, evidence).",
         body,

@@ -30,7 +30,7 @@ specification, a task checklist, and evidence of what actually happened.
 ![AIEF product workflow: a requirement becomes an AIEF Change, AIEF composes a context-complete prompt, an AI assistant implements it, evidence and verification follow, the Change is closed, and status --next recommends the following Change without executing it](docs/images/product-workflow.svg)
 
 AIEF composes the prompt, your assistant implements, and humans decide what's next. Skills,
-Standards, Hooks and the Change dependency Graph layer onto this same loop without changing its
+Standards and the Change dependency Graph layer onto this same loop without changing its
 shape; none of them blocks `verify` or `close`, and `status --next` only ever prints a
 recommendation. Full detail: [docs/workflow.md](docs/workflow.md) and
 [docs/architecture.md](docs/architecture.md).
@@ -168,7 +168,7 @@ Adapter files, fallback behavior, and how compatibility was verified: [docs/cli.
 |---|---|
 | Get from zero to a verified Change | [Getting Started](docs/getting-started.md) |
 | Start a project from a PRD, no code yet | [Getting Started — Starting from a PRD](docs/getting-started.md#starting-from-a-prd-no-code-yet) |
-| Learn the vocabulary (Change, approvals, Skill, Hook, Graph, Project Maturity) | [Concepts](docs/concepts.md) ([Cheat Sheet](docs/cheat-sheet.md) for a one-page lookup) |
+| Learn the vocabulary (Change, approvals, Skill, Graph, Project Maturity) | [Concepts](docs/concepts.md) ([Cheat Sheet](docs/cheat-sheet.md) for a one-page lookup) |
 | Understand the full lifecycle, dependencies, and verification model | [Workflow](docs/workflow.md) |
 | Understand the implemented architecture | [Architecture](docs/architecture.md) |
 | Look up a CLI command or flag | [CLI Reference](docs/cli.md) |
@@ -186,7 +186,7 @@ Recommended reading order: this README → [Getting Started](docs/getting-starte
 ## Contributing
 
 Every unit of work in this repository is itself an AIEF Change — see
-[docs/maintainer.md](docs/maintainer.md) for the contribution workflow, how to add a Skill, Hook,
+[docs/maintainer.md](docs/maintainer.md) for the contribution workflow, how to add a Skill
 or Requirement provider, and the documentation rules that keep this set small. Please open
 an issue before major changes ([CONTRIBUTING.md](CONTRIBUTING.md)).
 

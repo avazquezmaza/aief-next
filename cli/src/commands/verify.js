@@ -1,16 +1,10 @@
 // Command handler: verify (modularization, fifth slice). Self-contained
-// relative to every other command group — confirmed by grep: close() does
-// NOT call renderReport()/runVerifyCompletedHooks() (an assumption from
-// earlier in this modularization effort, corrected after re-reading the
-// real code) — only verify() itself uses them.
+// relative to every other command group: only verify() uses renderReport().
 import path from "node:path";
 import { loadChange } from "../core/domain/change.js";
 import { detectDuplicateChangeIds } from "../core/domain/change-id-collisions.js";
 import { buildResultEnvelope } from "../core/domain/result-envelope.js";
 import { verifyProject, verifyChange } from "../core/services/change-verifier.js";
-import { detectProject } from "../detect.js";
-import { buildEvent, buildHookContext } from "../core/services/hook-context.js";
-import { evaluateEvent, describeFailingHooks } from "../core/services/hook-service.js";
 import {
   exists, getChangeDirs, buildProjectGraph,
   resolveExplicitChange, printNext, parseArgs, section
@@ -25,29 +19,6 @@ export function renderReport(report) {
   console.log(report.passed ? "\nResult: PASS" : "\nResult: FAIL");
   if (!report.passed) process.exitCode = 1;
   printNext(...report.next);
-}
-// Entrega 6 (Change 0048, ADR-020) — emits `verify.completed` after
-// renderReport() has already printed PASS/FAIL and set the exit code, so a
-// Hook result can never influence either. `change` is null for the
-// whole-project verify; the Post-Verify Next Action Hook then reports
-// `not_applicable`. Silent when no Hook matches with real content.
-export function runVerifyCompletedHooks(changeDir, report, change) {
-  const event = buildEvent("verify.completed", "verify");
-  const context = buildHookContext(event, {
-    project: detectProject(), change,
-    operation: { input: { changeId: changeDir ? path.basename(changeDir) : null }, result: report }
-  });
-  const { results } = evaluateEvent(event, context);
-  const lines = results.filter((r) => r.status === "matched" && r.instructions.length).flatMap((r) => r.instructions);
-  if (lines.length) {
-    console.log("\nHook recommendation:");
-    for (const l of lines) console.log(`- ${l}`);
-  }
-  const failing = describeFailingHooks(results);
-  if (failing.length) {
-    console.log("\nHook issues (non-blocking — verify's own PASS/FAIL is unaffected):");
-    for (const line of failing) console.log(`- ${line}`);
-  }
 }
 // Change 0058/ADR-028 — a small, non-blocking dependency-issue note for the
 // Change `aief verify --change <id>` targeted: printed only when the Graph
@@ -75,7 +46,7 @@ export function verify(args = []) {
   // Change 0138: `--json` replaces every other line of output with exactly
   // one JSON object on stdout (a versioned envelope, result-envelope.js) —
   // for a script/CI consumer, not a human. Everything below this check
-  // (section header, Hooks) is human-facing narration, deliberately not
+  // (section header, Next) is human-facing narration, deliberately not
   // folded into the envelope — no observed consumer need for it (ADR-008/013).
   const wantsJson = Boolean(parsed.json);
   if (!wantsJson) {
@@ -110,7 +81,6 @@ export function verify(args = []) {
     }
     renderReport(report);
     printLegacyManifests([change]);
-    runVerifyCompletedHooks(changeDir, report, change);
     runGraphCheck(changeDir);
     return;
   }
@@ -150,5 +120,4 @@ export function verify(args = []) {
       console.log(`- ${id}: ${basenames.join(", ")} — a bare "--change ${id}" reference is ambiguous; use the full basename.`);
     }
   }
-  runVerifyCompletedHooks(null, report, null);
 }

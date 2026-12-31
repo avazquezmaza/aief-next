@@ -20,7 +20,7 @@ const CLI_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."
 // or any environment that ran `npm ci` first) — skipped, not failed,
 // everywhere else. The rules themselves are still fully enforced on every
 // push/PR regardless, by the separate `lint` CI job, which does run
-// `npm ci` and lints the entire `src` tree including these three rules.
+// `npm ci` and lints the entire `src` tree including these two rules.
 let ESLint = null;
 try {
   ({ ESLint } = await import("eslint"));
@@ -80,27 +80,9 @@ test("architecture fitness: an Application Service importing a Domain Model (the
   assert.deepEqual(messages, []);
 });
 
-test("architecture fitness: a Hook writing to the filesystem is a lint error (Hooks are observation-only)", { skip }, async () => {
-  const messages = await lint(
-    "src/hooks/__probe.js",
-    'import fs from "node:fs";\nexport function run() { fs.writeFileSync("x", "y"); }\n'
-  );
-  assert.equal(messages.length, 1);
-  assert.equal(messages[0].ruleId, "no-restricted-properties");
-  assert.match(messages[0].message, /Hooks are observation-only/);
-});
-
-test("architecture fitness: a Hook reading the filesystem (the legitimate case) is clean", { skip }, async () => {
-  const messages = await lint(
-    "src/hooks/__probe.js",
-    'import fs from "node:fs";\nexport function run() { return fs.existsSync("x") ? fs.readFileSync("x", "utf8") : null; }\n'
-  );
-  assert.deepEqual(messages, []);
-});
-
 test("architecture fitness: the real cli/src tree has zero violations of any of the above", { skip }, async () => {
   const eslint = new ESLint({ overrideConfigFile: path.join(CLI_ROOT, "eslint.config.js"), cwd: CLI_ROOT });
   const results = await eslint.lintFiles(["src/**/*.js"]);
-  const fitnessMessages = results.flatMap((r) => r.messages).filter((m) => m.ruleId === "no-restricted-imports" || m.ruleId === "no-restricted-properties");
+  const fitnessMessages = results.flatMap((r) => r.messages).filter((m) => m.ruleId === "no-restricted-imports");
   assert.deepEqual(fitnessMessages, []);
 });

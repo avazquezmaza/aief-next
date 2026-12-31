@@ -4,7 +4,7 @@
 // change — because nearly every command handler (enrich/analyze/prompt/
 // close/verify/status/doctor/bootstrap/propose/new-change) depends on some
 // subset of these: fs/string primitives, `changes/` directory queries,
-// Change selection, CLI flag parsing, evidence handling, hook logging, and
+// Change selection, CLI flag parsing, evidence handling, and
 // Change scaffolding. Splitting the 14 command handlers themselves into
 // cli/src/commands/<command>.js is a later, separate slice — this file only
 // extracts what they'd otherwise each have to import from one another

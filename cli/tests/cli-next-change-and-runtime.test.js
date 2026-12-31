@@ -195,53 +195,40 @@ test("prompt without --skill/--list-skills remains byte-identical to Entrega 4's
   assert.doesNotMatch(out, /Registered Skills/);
 });
 
-// --- Entrega 6 (Change 0048, ADR-020) — Hooks Runtime, `prompt`/`verify` integration ---
+// --- verify --change and its Next line (Change 0187, ADR-048) ---
 
-test("prompt has no Hook section when no Hook applies", () => {
+test("verify --change never writes any file", () => {
   const dir = makeProject({ "README.md": "# x", "AGENTS.md": "# x" });
-  aief(dir, ["new-change", "hook-neutral-thing"]);
-  const { out } = aief(dir, ["prompt", "--change", "0001-hook-neutral-thing"]);
-  assert.doesNotMatch(out, /─── Hook:/);
-});
-
-test("prompt --list-skills is unaffected by Hooks Runtime", () => {
-  const dir = makeProject({ "README.md": "# x", "AGENTS.md": "# x" });
-  const { out, status } = aief(dir, ["prompt", "--list-skills"]);
-  assert.equal(status, 0);
-  assert.doesNotMatch(out, /─── Hook:/);
-});
-
-test("verify --change is byte-identical (plus an additive Hook line) and never changes PASS/FAIL", () => {
-  const dir = makeProject({ "README.md": "# x", "AGENTS.md": "# x" });
-  aief(dir, ["new-change", "hook-verify-thing"]);
-  const { out, status } = aief(dir, ["verify", "--change", "0001-hook-verify-thing"]);
-  assert.match(out, /Result: PASS/);
-  assert.equal(status, 0);
-  assert.match(out, /Hook recommendation:/);
-  assert.match(out, /aief prompt --change 0001-hook-verify-thing/);
-});
-
-test("verify (whole project) is unaffected by Hooks Runtime (Post-Verify Hook is not_applicable, no single Change)", () => {
-  const dir = makeProject({ "README.md": "# x", "AGENTS.md": "# x" });
-  aief(dir, ["new-change", "hook-project-verify-thing"]);
-  const { out } = aief(dir, ["verify"]);
-  assert.doesNotMatch(out, /Hook recommendation:/);
-});
-
-test("verify never writes any file when a Hook matches", () => {
-  const dir = makeProject({ "README.md": "# x", "AGENTS.md": "# x" });
-  aief(dir, ["new-change", "hook-verify-readonly-thing"]);
-  const changeDir = path.join(dir, "changes", "0001-hook-verify-readonly-thing");
+  aief(dir, ["new-change", "verify-readonly-thing"]);
+  const changeDir = path.join(dir, "changes", "0001-verify-readonly-thing");
   const before = {};
   for (const f of fs.readdirSync(changeDir)) before[f] = fs.readFileSync(path.join(changeDir, f), "utf8");
-  aief(dir, ["verify", "--change", "0001-hook-verify-readonly-thing"]);
+  aief(dir, ["verify", "--change", "0001-verify-readonly-thing"]);
   for (const f of fs.readdirSync(changeDir)) assert.equal(fs.readFileSync(path.join(changeDir, f), "utf8"), before[f], `${f} was modified`);
 });
 
-test("no new public command verb is introduced for Hooks", () => {
+test("there is no `hooks` command", () => {
   const dir = makeProject({ "README.md": "# x", "AGENTS.md": "# x" });
   const { out, status } = aief(dir, ["hooks"]);
   assert.equal(status, 1);
   assert.match(out, /Unknown command/);
 });
 
+test("verify's Next agrees with close and status: work left means prompt, not close", () => {
+  const change = (tasks) => ({
+    "README.md": "# x", "AGENTS.md": "# x", "knowledge/x.md": "x",
+    "changes/0001-t/change.md": "# Change\n\n## Type\n\nFix\n\n## Objective\n\nx\n\n## Scope\n\ny\n",
+    "changes/0001-t/spec.md": "# Specification\n\n## Acceptance Criteria\n\n- [x] It works.\n",
+    "changes/0001-t/tasks.md": tasks,
+    "changes/0001-t/evidence.md": "# Evidence\n\n## Summary\n\nDone.\n\n## Verification\n\n- `npm test`: 3 pass.\n"
+  });
+  const next = (dir, ...args) => aief(dir, args).out.split("\nNext:\n")[1].split("\n")[0].trim();
+  for (const [tasks, expected, closes] of [["- [x] Do it.\n- [ ] Test it.\n", /^aief prompt/, 1], ["- [x] Do it.\n", /^aief close --yes/, 0]]) {
+    const dir = makeProject(change(tasks));
+    assert.match(next(dir, "verify", "--change", "0001"), expected);
+    assert.match(next(dir, "status", "--change", "0001"), expected);
+    assert.match(next(dir, "verify"), expected);
+    assert.doesNotMatch(aief(dir, ["verify", "--change", "0001"]).out, /Hook/);
+    assert.equal(aief(dir, ["close", "--yes"]).status, closes);
+  }
+});

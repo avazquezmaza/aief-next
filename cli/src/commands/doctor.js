@@ -4,7 +4,6 @@
 import path from "node:path";
 import { run, commandExists } from "../process-utils.js";
 import { detectProject, recommendSkills } from "../detect.js";
-import { listDescriptors } from "../hooks/index.js";
 import { assistantIds, detectAssistants, readProjectAssistantConfig } from "../core/domain/assistant-resolver.js";
 import { hasPolicy, inspectPolicyLoading } from "../core/domain/policy-loading.js";
 import { distinctSkillAssistantIds, inspectSkill, isOlderVersion, SKILL_NAMES } from "../core/domain/assistant-skill.js";
@@ -24,17 +23,6 @@ function printSkills(project) {
   for (const skill of recommendSkills(project)) {
     console.log(`- ${skill.id}: ${skill.description}`);
     for (const reason of skill.because || []) console.log(`    because: ${reason}`);
-  }
-}
-// Called from doctor() only under --verbose (Change 0056): the static,
-// built-in Hook Registry, so it stays discoverable without changing
-// doctor's default output.
-function printHookRegistry() {
-  const descriptors = listDescriptors();
-  console.log("\nHooks:");
-  console.log(`${descriptors.length} Hook(s) registered (built-in, not user-authored — see docs/workflow.md#hooks):`);
-  for (const d of descriptors) {
-    console.log(`- ${d.id}: fires on ${d.events.join(", ")} — ${d.description}`);
   }
 }
 // ADR-039, ADR-047: AIEF's skills per assistant. Silent when none is
@@ -174,4 +162,4 @@ function doctorEnvironment() {
   else console.log("Environment is ready.");
   return missingRequired;
 }
-export function doctor(args = []) { const parsed = parseArgs("doctor", args); if (!parsed) return; const verbose = Boolean(parsed.verbose); section("AIEF Doctor"); console.log("Purpose: inspect your environment and project readiness for AIEF.\nDoctor never modifies your project.\n"); doctorEnvironment(); printGraphEngineStatus(); const project = detectProject(); statusOverview(project, false); printSignals(project); console.log(""); printSkills(project); printSkillInstalls(); printPolicyLoading(); printGuardrails(); printGeminiGuardrails(); if (verbose) printHookRegistry(); printNext(!exists("AGENTS.md") || !exists("changes") ? "aief bootstrap" : "aief analyze"); }
+export function doctor(args = []) { const parsed = parseArgs("doctor", args); if (!parsed) return; const verbose = Boolean(parsed.verbose); section("AIEF Doctor"); console.log("Purpose: inspect your environment and project readiness for AIEF.\nDoctor never modifies your project.\n"); doctorEnvironment(); printGraphEngineStatus(); const project = detectProject(); statusOverview(project, false); printSignals(project); console.log(""); printSkills(project); printSkillInstalls(); printPolicyLoading(); printGuardrails(); printGeminiGuardrails(); if (verbose) console.log("\n○ --verbose adds nothing since AIEF 5.0: the built-in Hooks it listed were retired (ADR-048)"); printNext(!exists("AGENTS.md") || !exists("changes") ? "aief bootstrap" : "aief analyze"); }

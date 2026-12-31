@@ -162,14 +162,6 @@ required)`/`(human)`-marked items, reusing `analyzeDefinitionSections()` (the sa
 `aief status --change <id>`'s "Definition readiness:" block already reports). `null` for every
 non-Definition Change — a Skill never gets a fabricated result for a Change that isn't one.
 
-## Hook
-
-A **Hook** is a versioned observer that reacts to one of a small, closed set of lifecycle events
-(`prompt.prepared`, `verify.completed`). A Hook can only add an observation to the output — it
-never blocks a command, never changes an exit code, and never mutates a file itself. Hooks are
-internally registered, not user-authored. `aief doctor --verbose` shows every registered Hook. See
-[Workflow — Hooks](workflow.md#hooks).
-
 ## Graph
 
 The Change dependency model (Change 0058; ADR-038 moved it into `change.md`): a Change lists the
