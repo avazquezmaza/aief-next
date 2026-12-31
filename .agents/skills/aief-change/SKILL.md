@@ -2,7 +2,7 @@
 name: aief-change
 description: Work an AIEF Change in this project — select one, read its change.md/spec.md/tasks.md, implement within scope, verify, record evidence.md, and close when approved. Use whenever asked to work on, implement, continue, verify or close a Change; when a Change id (e.g. "0012", "changes/0012-...") is mentioned; or when aief, change.md, spec.md, tasks.md or evidence.md come up in a request about this project's work. Not for general questions about how AIEF itself is built.
 metadata:
-  version: 2.3.0
+  version: 2.4.0
   source: AIEF (installed by aief bootstrap / aief skill install — edit freely; AIEF never overwrites a modified copy)
 ---
 
@@ -36,6 +36,9 @@ Change describes. Read the Change's own files every time; never rely on memory o
 any other branch or worktree it stays put. Choose the intended checkout first.
 
 ## 2. Understand
+
+If others worked on it before, run `aief status --change <id>`: it shows the latest handoff note and the open review
+findings. Check the note against git, because it may be out of date, and do not repeat what it says failed.
 
 Read in `changes/<id>-<slug>/`:
 
@@ -86,12 +89,29 @@ Amend `evidence.md` (in a Light Change, `## Verification` in `change.md`), keepi
 `Summary` and `Verification` are required. Add sections such as `## Findings` or `## Risks` only when there is
 something to say.
 
+**If you stop before the Change is finished,** or another agent will continue, leave a note at the top of `## Handoff`,
+in the same file. It is not needed for work done in one session.
+
+```markdown
+## Handoff
+
+### 2026-01-15 — Gemini CLI → any
+- State: branch `fix/0180-example`; two files not committed.
+- Decided: keep the old format readable; converting it was too risky.
+- Problem: the cache approach failed, because the ids are not stable.
+- Next: add the missing test for empty input, then run the suite.
+```
+
 An Analysis Change keeps a `## Findings Status` table up to date. Update the README or docs if
 behavior changed.
 
 Before calling the work complete, confirm: goal understood, requirements implemented, tasks done or
 remaining work documented, verification performed, evidence updated, docs updated if needed, no
 unrelated changes.
+
+**If there is a `## Review`,** correct each finding and set its `Status` to `Fixed: <how>`, `Rejected: <reason>` or
+`Deferred: <Change>`. Leave `Checked by` empty: whoever confirms it must be someone else. Do not delete findings.
+To ask for a review, tell the user to open another tool or a new session and use the `aief-review` skill.
 
 ## 7. Close
 

@@ -11,6 +11,7 @@ import { verificationOutcome } from "../domain/verification-outcome.js";
 import { findSection, readHeadings } from "../domain/markdown-sections.js";
 import { approvalsNeverUnchecked } from "./approval-history.js";
 import { lightSignals } from "./light-signals.js";
+import { reviewProblems } from "../domain/collaboration.js";
 
 // Enrichment Changes are Discovery-phase: they precede a real implemented
 // product, so a missing README.md must not fail verify by itself (limitation:
@@ -50,8 +51,8 @@ function lightChangeProblems(change) {
 }
 
 // What a Change that grew from Light still has to move (ADR-046). With four
-// files, nothing reads the criteria in change.md, so an unchecked one there
-// would not stop the close. `Verification` alone is ordinary text in some
+// files, nothing reads the criteria or the review in change.md, so an open item
+// there would not stop the close. `Verification` alone is ordinary text in some
 // Changes and says nothing.
 export function sectionsToMove(change) {
   if (change.light || change.closed || change.missing.length) return [];
@@ -61,6 +62,8 @@ export function sectionsToMove(change) {
   return [
     ...(criteria ? ["change.md still has Acceptance Criteria: move them to spec.md"] : []),
     ...((criteria || why) && has("Verification") ? ["change.md still has Verification: move it to evidence.md"] : []),
+    ...(has("Review") ? ["change.md still has Review: move it to evidence.md"] : []),
+    ...(has("Handoff") ? ["change.md still has Handoff: move it to evidence.md"] : []),
     ...(why ? ["change.md still has Why light: remove it"] : [])
   ];
 }
@@ -268,7 +271,8 @@ export function checkChangeReadiness(change) {
     ...(definitionProblem ? [definitionProblem] : []),
     ...abandonedApprovals,
     ...specApprovals,
-    ...sectionsToMove(change)
+    ...sectionsToMove(change),
+    ...reviewProblems(change)
   ];
 }
 
@@ -281,7 +285,8 @@ function lightReadiness(change) {
     ...(status ? [status] : []),
     ...lightChangeProblems(change),
     ...(change.evidenceState === "complete" ? [] : ["change.md Verification has not been completed yet"]),
-    ...closingProblems(change)
+    ...closingProblems(change),
+    ...reviewProblems(change)
   ];
 }
 
@@ -400,7 +405,7 @@ function addChangeLines(report, change, cwd, strict = false, closed = null) {
     } else {
       addLine(report, "info", `○ ${name} — in progress (evidence not completed yet; expected until the Change is closed)`);
     }
-    for (const p of sectionsToMove(change)) addLine(report, "warn", `! ${name}: ${p}`);
+    for (const p of [...sectionsToMove(change), ...reviewProblems(change)]) addLine(report, "warn", `! ${name}: ${p}`);
     // Change 0083: strict completeness runs in addition to the judgment
     // above, never instead of it — the informational/ok/warn line above
     // still says what it always said; --strict only adds objective-gap

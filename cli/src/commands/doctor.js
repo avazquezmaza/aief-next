@@ -7,7 +7,7 @@ import { detectProject, recommendSkills } from "../detect.js";
 import { listDescriptors } from "../hooks/index.js";
 import { assistantIds, detectAssistants, readProjectAssistantConfig } from "../core/domain/assistant-resolver.js";
 import { hasPolicy, inspectPolicyLoading } from "../core/domain/policy-loading.js";
-import { distinctSkillAssistantIds, inspectSkill, isOlderVersion } from "../core/domain/assistant-skill.js";
+import { distinctSkillAssistantIds, inspectSkill, isOlderVersion, SKILL_NAMES } from "../core/domain/assistant-skill.js";
 import { inspectAgents } from "../core/domain/agents-file.js";
 import { denyRules, readSettings, isHookRegistered, inspectHook, settingsPath, GEMINI_SETTINGS_PATH, GEMINI_HOOK_PATH } from "../core/domain/guardrails.js";
 import { statusOverview } from "./status.js";
@@ -37,7 +37,7 @@ function printHookRegistry() {
     console.log(`- ${d.id}: fires on ${d.events.join(", ")} — ${d.description}`);
   }
 }
-// ADR-039: the aief-change skill per assistant. Silent when none is
+// ADR-039, ADR-047: AIEF's skills per assistant. Silent when none is
 // installed. An unmodified older AIEF copy is refreshed by `aief skill
 // install`; an edited one is never touched, so doctor says when it is behind.
 function printSkillInstalls() {
@@ -47,11 +47,14 @@ function printSkillInstalls() {
   if (agents.state === "shipped-older") lines.push("! AGENTS.md is an older AIEF version — run: aief update");
   else if (agents.state === "current") lines.push("✓ AGENTS.md (current)");
   for (const id of distinctSkillAssistantIds()) {
-    const s = inspectSkill(process.cwd(), id);
-    if (s.state === "current") lines.push(`✓ ${s.path} (v${s.currentVersion})`);
-    else if (s.state === "shipped-older") lines.push(`! ${s.path} is an older AIEF version — run: aief update`);
-    else if (s.state === "modified" && isOlderVersion(s.installedVersion, s.currentVersion)) lines.push(`! ${s.path} was edited and is older than AIEF's (v${s.installedVersion || "?"} < v${s.currentVersion}) — to update, move it aside, run aief skill install ${id}, and re-apply your edits`);
-    else if (s.state === "modified") lines.push(`✓ ${s.path} (edited, v${s.installedVersion})`);
+    for (const name of SKILL_NAMES) {
+      const s = inspectSkill(process.cwd(), id, name);
+      if (s.state === "current") lines.push(`✓ ${s.path} (v${s.currentVersion})`);
+      else if (s.state === "shipped-older") lines.push(`! ${s.path} is an older AIEF version — run: aief update`);
+      else if (s.state === "modified" && isOlderVersion(s.installedVersion, s.currentVersion)) lines.push(`! ${s.path} was edited and is older than AIEF's (v${s.installedVersion || "?"} < v${s.currentVersion}) — to update, move it aside, run aief skill install ${id}, and re-apply your edits`);
+      else if (s.state === "modified") lines.push(`✓ ${s.path} (edited, v${s.installedVersion})`);
+      else if (inspectSkill(process.cwd(), id).state !== "missing") lines.push(`! ${s.path} is not installed — run: aief skill install ${id}`);
+    }
   }
   if (!lines.length) return;
   console.log("\nAIEF-shipped files:");

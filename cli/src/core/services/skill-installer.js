@@ -1,4 +1,4 @@
-// Installs the `aief-change` skill (ADR-039, Change 0159). Never writes a
+// Installs the skills AIEF ships (ADR-039, ADR-047). Never writes a
 // file someone edited: only a missing file, or one byte-identical to a
 // version AIEF shipped, is (re)written.
 import fs from "node:fs";
@@ -13,16 +13,16 @@ export function skillTargetsFor(configuredAssistant) {
   return SKILL_TARGETS[configuredAssistant] ? [configuredAssistant] : [];
 }
 
-// installSkill(projectDir, assistant) -> { assistant, path, status }
+// installSkill(projectDir, assistant, name) -> { assistant, path, status }
 // status: "created" | "updated" | "up-to-date" | "modified"
-export function installSkill(projectDir, assistant) {
-  const inspection = inspectSkill(projectDir, assistant);
+export function installSkill(projectDir, assistant, name) {
+  const inspection = inspectSkill(projectDir, assistant, name);
   const base = { assistant, path: inspection.path };
   if (inspection.state === "current") return { ...base, status: "up-to-date" };
   if (inspection.state === "modified") return { ...base, status: "modified" };
   const file = path.join(projectDir, inspection.path);
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, skillTemplate(), "utf8");
+  fs.writeFileSync(file, skillTemplate(name), "utf8");
   return { ...base, status: inspection.state === "missing" ? "created" : "updated" };
 }
 

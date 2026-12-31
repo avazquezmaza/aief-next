@@ -6,6 +6,7 @@ import path from "node:path";
 import { loadChange } from "../core/domain/change.js";
 import { detectDuplicateChangeIds } from "../core/domain/change-id-collisions.js";
 import { detectProject } from "../detect.js";
+import { collaborationText, latestHandoff, reviewFindings, isUnresolved } from "../core/domain/collaboration.js";
 import { nextAction, explain } from "../core/services/next-action.js";
 import { selectNextChange } from "../core/services/next-change-service.js";
 import { analyzeDefinitionSections, DEFINITION_SECTIONS } from "../core/domain/definition-enrichment.js";
@@ -148,8 +149,20 @@ function statusSingleChange(parsed) {
     for (const e of action.evidence) console.log(`- ${e}`);
   }
   printDefinitionReadiness(change);
+  printCollaboration(change);
   console.log(`\nNext:`);
   console.log(`  ${action.command || "(no further action — " + action.status + ")"}`);
+}
+// What the previous agent left (Change 0186): the latest handoff note and the
+// review findings that are still open, of any severity.
+function printCollaboration(change) {
+  if (change.closed) return;
+  const text = collaborationText(change);
+  const note = latestHandoff(text);
+  if (note) console.log(`\nLatest handoff (check it against git, it may be out of date)${note.title ? `: ${note.title}` : ""}\n${note.body.replace(/^/gm, "  ")}`);
+  const open = reviewFindings(text).findings.filter(isUnresolved);
+  if (open.length) console.log("\nOpen review findings:");
+  for (const { id, severity, status, finding } of open) console.log(`- ${id} (${severity}, ${status || "no status"}): ${finding}`);
 }
 // aief status --change <id> on a Definition Change (Change 0081): a
 // deterministic, transparent breakdown of its own change.md — never a fake

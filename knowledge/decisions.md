@@ -4,6 +4,34 @@ Key decisions behind AIEF Next. Each entry follows a lightweight ADR format: dec
 
 ---
 
+## ADR-047: Handoff and review live in the Change as text, and an open serious finding blocks the close
+
+**Status: Accepted when Change 0186 is merged. The owner approved the plan that contains this design on 2026-12-28.
+Implemented in [Change 0186](../changes/0186-handoff-and-independent-review/).**
+
+**Decision.**
+
+- `## Handoff` and `## Review` are optional sections of `evidence.md`, or of `change.md` in a Light Change. AIEF has no
+  other channel between assistants: no session, message or lock.
+- A handoff note is information. It never blocks, and `status --change` shows only the latest one.
+- A review is a table of findings. A `Blocker` or `Major` blocks `close` until it is `Fixed`, `Rejected: <reason>` or
+  `Deferred: <Change>`, and `Checked by` names who confirmed it. `Minor` and `Question` never block.
+- What AIEF cannot read in that table blocks too. An unknown severity must not look like a resolved finding.
+- `aief-review` is a second native skill, installed next to `aief-change`. It modifies no code, and reads the diff before the
+  author's evidence.
+
+**Why it blocks now and not in 5.0.** ADR-044 protects work in progress. None of the 614 known Changes has either
+section, so no existing Change is affected.
+
+**Alternatives.** A separate `review.md`: rejected, because it is one more file for every Change. A command that writes the
+findings: rejected, because any assistant can edit a table. Blocking on the reviewer's verdict: rejected, because the verdict
+gets old when a finding is corrected, and each finding already says it.
+
+**Limits.** AIEF reads a name in `Checked by`. It cannot know who wrote it, or whether the reviewer was independent.
+Findings written as a list, and not as a table, are not read. A deleted finding is visible only in git.
+
+---
+
 ## ADR-046: Three depths chosen when a Change is created, and growth that never changes what is written
 
 **Status: Accepted when Change 0185 is merged. The owner approved the three depths, the shorter templates and the

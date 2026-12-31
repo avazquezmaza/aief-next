@@ -113,7 +113,7 @@ project or any other.
 **What does `bootstrap` create?** `AGENTS.md` (only if missing), `changes/`, `knowledge/`,
 `profiles/`, `knowledge/standards/` starter standards matched to your detected stack,
 `knowledge/skills.md`, one Adoption Change (`changes/<id>-adopt-aief/`), and the `aief-change`
-skill for your assistant (`--assistant <id>`), or for Claude Code, Kiro and Codex when none is
+and `aief-review` skills for your assistant (`--assistant <id>`), or for Claude Code, Kiro and Codex when none is
 configured. It generates no CI configuration — to run `aief verify` in
 your CI, see [Configuration — CI gate](configuration.md#ci-gate).
 

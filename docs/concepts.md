@@ -198,6 +198,10 @@ Evidence counts as complete when real lines outnumber `Pending.` markers at leas
 when the sections exist, `## Summary` and `## Verification` hold real content; a residual
 `Pending.` elsewhere is fine (Change 0172).
 
+Two optional sections hold what passes between assistants (ADR-047): `## Handoff`, a note from one that stopped to
+the next, and `## Review`, the findings of an independent review. See
+[Passing work to another assistant](assistant-workflow.md#passing-work-to-another-assistant).
+
 ## AGENTS.md and the instruction hierarchy
 
 `AGENTS.md` is the constitution every AI assistant follows in every Change — the one file that must

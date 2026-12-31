@@ -25,6 +25,35 @@ is not already in context. `aief doctor` reports which assistants are configured
 `aief doctor` reports it when it falls behind AIEF's version. After upgrading AIEF, `aief update`
 refreshes `AGENTS.md` and installed skills that nobody edited.
 
+## Passing work to another assistant
+
+The Change is the only channel between assistants. One that stops before finishing leaves a note under
+`## Handoff` in `evidence.md` (`change.md` in a Light Change): state, decisions, what failed, and the next
+step. The next one starts from the Change id and runs `aief status --change <id>`, which shows the latest
+note. The note can be out of date, so it checks it against git. Work done in one session needs no note.
+
+## Independent review
+
+`aief-review` is a second skill, installed in the same folders. Open another assistant, or a new session, and
+ask it to review the Change by its id. The session that wrote the code is not independent.
+
+The reviewer changes no code. It writes findings under `## Review`:
+
+| ID | Severity | Finding | Status | Checked by |
+|---|---|---|---|---|
+| R1 | Major | Empty input is accepted (`parser.js:40`) | Fixed: check and test added | Gemini CLI, 2026-01-15 |
+
+- `Severity` is Blocker, Major, Minor or Question. `Status` is Open, Fixed, `Rejected: <reason>` or `Deferred: <Change>`.
+- The author sets the status. Someone else fills in `Checked by`.
+- An open or unconfirmed Blocker or Major blocks `aief close`. The others do not.
+- If they do not agree, you decide.
+
+Only this table is read, so findings written as a list do not block. AIEF cannot know who really wrote
+a name: a review does not replace yours, nor the tests.
+
+An assistant without skills can follow the
+[same text](../cli/templates/skills/aief-review/SKILL.md) if you paste it.
+
 ## Validating an assistant
 
 Discovery varies between tools; a successful prompt-generation test does not prove an assistant

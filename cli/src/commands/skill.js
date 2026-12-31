@@ -1,8 +1,8 @@
 // Command handler: skill (ADR-039, Change 0159). `aief skill install
-// [assistant]` installs or refreshes the aief-change skill, the same way
+// [assistant]` installs or refreshes the aief-change and aief-review skills, the same way
 // `aief bootstrap` does. Never overwrites a file someone edited.
 import { hasAssistant, readProjectAssistantConfig } from "../core/domain/assistant-resolver.js";
-import { skillAssistantIds } from "../core/domain/assistant-skill.js";
+import { skillAssistantIds, SKILL_NAMES } from "../core/domain/assistant-skill.js";
 import { skillTargetsFor, installSkill, describeInstall } from "../core/services/skill-installer.js";
 import { section, parseArgs, printNext } from "./shared.js";
 
@@ -26,11 +26,11 @@ export function installSkills(assistant, projectDir = process.cwd()) {
     console.log(`○ ${assistant} has no skill mechanism — aief prompt carries the Change procedure instead`);
     return [];
   }
-  return targets.map((id) => {
-    const result = installSkill(projectDir, id);
+  return targets.flatMap((id) => SKILL_NAMES.map((name) => {
+    const result = installSkill(projectDir, id, name);
     console.log(describeInstall(result));
     return result;
-  });
+  }));
 }
 
 export function skill(args) {
@@ -43,7 +43,7 @@ export function skill(args) {
   const parsed = parseArgs("skill", rest);
   if (!parsed) return;
   section("AIEF Skill");
-  console.log("Purpose: install or refresh the aief-change skill. Never overwrites an edited copy.\n");
+  console.log("Purpose: install or refresh the aief-change and aief-review skills. Never overwrites an edited copy.\n");
   const resolved = configuredAssistant(parsed._[0]);
   if (resolved.error) { console.error(resolved.error); process.exitCode = 1; return; }
   installSkills(resolved.assistant);

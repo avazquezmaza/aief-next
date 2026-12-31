@@ -1,5 +1,6 @@
-// The `aief-change` skill AIEF ships to assistants that support skills
-// (ADR-039, Change 0159). Read-only: where each assistant expects it, what
+// The skills AIEF ships to assistants that support them: `aief-change`, the
+// procedure (ADR-039, Change 0159), and `aief-review`, the independent review
+// (ADR-047, Change 0186). Read-only: where each assistant expects it, what
 // the current template says, and whether an installed copy is current, an
 // unmodified older AIEF version, or edited by someone. Writing lives in
 // core/services/skill-installer.js.
@@ -9,10 +10,17 @@ import { fileURLToPath } from "node:url";
 import { ASSISTANTS, SKILL_ORDER } from "./assistants.js";
 import { sha256, readPreviousHashes, classifyShipped } from "./shipped-file.js";
 
-const TEMPLATE_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "templates", "skills", "aief-change");
+const TEMPLATE_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "templates", "skills");
 
-// Two assistants may share one path on disk (Codex and Gemini do).
+export const CHANGE_SKILL = "aief-change";
+export const REVIEW_SKILL = "aief-review";
+export const SKILL_NAMES = Object.freeze([CHANGE_SKILL, REVIEW_SKILL]);
+
+// Where each assistant looks for aief-change; aief-review is next to it. Two
+// assistants may share one path on disk (Codex and Gemini do).
 export const SKILL_TARGETS = Object.freeze(Object.fromEntries(SKILL_ORDER.map((id) => [id, ASSISTANTS[id].skill])));
+
+const skillPath = (assistant, name) => SKILL_TARGETS[assistant].replace(CHANGE_SKILL, name);
 
 export function skillAssistantIds() {
   return Object.keys(SKILL_TARGETS);
@@ -25,12 +33,12 @@ export function distinctSkillAssistantIds() {
   return skillAssistantIds().filter((id) => !seen.has(SKILL_TARGETS[id]) && seen.add(SKILL_TARGETS[id]));
 }
 
-export function skillTemplate() {
-  return fs.readFileSync(path.join(TEMPLATE_DIR, "SKILL.md"), "utf8");
+export function skillTemplate(name = CHANGE_SKILL) {
+  return fs.readFileSync(path.join(TEMPLATE_DIR, name, "SKILL.md"), "utf8");
 }
 
-function previousHashes() {
-  return readPreviousHashes(path.join(TEMPLATE_DIR, "previous-versions.json"));
+function previousHashes(name = CHANGE_SKILL) {
+  return readPreviousHashes(path.join(TEMPLATE_DIR, name, "previous-versions.json"));
 }
 
 // `metadata.version` from a SKILL.md frontmatter, or null.
@@ -54,14 +62,14 @@ export function isShippedSkill(content) {
   return hash === sha256(skillTemplate()) || previousHashes().has(hash);
 }
 
-// inspectSkill(projectDir, assistant) -> { path, state, installedVersion, currentVersion }
+// inspectSkill(projectDir, assistant, name) -> { path, state, installedVersion, currentVersion }
 // state: "missing" | "current" | "shipped-older" | "modified"
-export function inspectSkill(projectDir, assistant) {
-  const relative = SKILL_TARGETS[assistant];
+export function inspectSkill(projectDir, assistant, name = CHANGE_SKILL) {
+  const relative = skillPath(assistant, name);
   const file = path.join(projectDir, relative);
-  const currentVersion = skillVersion(skillTemplate());
+  const currentVersion = skillVersion(skillTemplate(name));
   const content = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : null;
-  const state = classifyShipped(content, skillTemplate(), previousHashes());
+  const state = classifyShipped(content, skillTemplate(name), previousHashes(name));
   return { path: relative, state, installedVersion: content === null ? null : skillVersion(content), currentVersion };
 }
 
