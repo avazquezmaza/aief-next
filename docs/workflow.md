@@ -58,48 +58,6 @@ an assistant must never check one itself. Once reviewed, `aief propose --change 
 `manual` and `jira` (local-export) are implemented today; Notion, GitHub Issues and Azure DevOps
 are defined in the same contract but not yet built — requesting one fails loudly, never silently.
 
-## Skills Runtime
-
-> Retired in AIEF 5.0. `--skill` prints what to use instead (Change 0181).
-
-`aief prompt --skill <id>` attaches one registered Skill's output to the generated prompt, after
-every other context block. A Skill reports one of seven statuses; only `ready` carries real
-instructions — every other status (`not_applicable`, `blocked`, `unsupported`, `completed`) is
-rendered as one honest line, and `invalid`/`failed` stop the command before any prompt is printed.
-List what's registered:
-
-```bash
-aief prompt --list-skills
-```
-
-Every shipped Skill is instructions-only: it hands the assistant guidance to follow, it never
-writes a file, runs a command, or calls the network on its own — following the instructions is not
-by itself evidence the described work happened.
-
-Four Skills ship this release: `change-context` (Change composition context for any assistant),
-`adversarial-review` (instructions for an independent,
-failure-hunting review before a Change is closed), and two expert Definition Skills,
-`architecture-definition` (Change 0091) and `data-definition` (Change 0094) — the last two
-validated together as a domain-coexistence pilot, not a framework. Each of the two Definition
-Skills applies only to a Definition Change (`## Type: Definition`) whose own content carries its
-own domain-relevant signal — `architecture-definition`: authentication, tenancy, integration, persistence,
-availability, scalability, ...; `data-definition`: PII, personal/sensitive/customer data,
-retention, residency, classification, deletion, archival, ... (deliberately excluding bare
-"data"/"database"/"schema"/"storage", which would collide with `architecture-definition`'s own
-signal). Both read `context.definitionEnrichment` (Change 0090) to avoid duplicating what the
-Change already records, and instruct the assistant to draft Concerns, Options Considered,
-Trade-offs and a Recommendation inside the Change's own existing sections — never filling `Decision
-(human)`, checking a `(human)` task, or writing application code itself. Each Skill's own
-instructions state an explicit domain boundary (architecture owns persistence technology/
-deployment topology/tenant-isolation topology/cloud-provider selection; data owns classification/
-retention/residency/ownership/deletion/archival) so the two can apply to the same Definition Change
-without duplicating a governed concern or issuing a contradictory recommendation — proven by real
-coexistence scenarios in Change 0094's own evidence, not merely asserted. The human decision either
-leads to is recorded the same way any other Definition decision already is: in
-`knowledge/decisions.md`, gated by the same `(human)` markers and `verify --strict` completeness
-check every other Definition Change already uses. No new graph, state store, approval mechanism, or
-Skill orchestration layer was introduced for either — see [Concepts — Skill](concepts.md#skill).
-
 ## Graph — the Change dependency model
 
 A Change lists the Changes it depends on under `## Depends on` in its own `change.md`, one id per
@@ -196,7 +154,7 @@ AIEF 5.0 will require: see [Closing rules](cli.md#closing-rules).
 
 - Generate proposals, specs or task content — a human or the assistant does.
 - Implement, refactor, test or review code — the AI assistant does.
-- Execute a Skill's instructions, run a command, or reach the network from a Skill.
+- Run a command from a Change, or reach the network.
 - Keep hidden state — the Change files are the only source of truth.
 - Mark an approval, or decide a Change is ready to close — those stay human decisions the CLI
   only reports on.

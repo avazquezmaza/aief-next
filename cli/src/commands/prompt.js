@@ -14,12 +14,10 @@ import tty from "node:tty";
 import { detectProject, recommendSkills } from "../detect.js";
 import { ASSISTANT_FILES, hasAssistant, assistantIds, assistantConfigPath, resolveAssistant, readProjectAssistantConfig } from "../core/domain/assistant-resolver.js";
 import { explain } from "../core/services/next-action.js";
-import { SKILL_TARGETS, skillProcedure } from "../core/domain/assistant-skill.js";
-import { buildSkillContext } from "../core/services/skill-context.js";
-import { listSkillDescriptors, runSkill, isUnknownSkillError } from "../core/services/skill-service.js";
+import { SKILL_TARGETS, REVIEW_SKILL, skillPath, skillProcedure } from "../core/domain/assistant-skill.js";
 import {
-  cwd, exists, read, section, parseArgs, printNext, resolveExplicitChange, resolveImplicitChange,
-  changeType, evidenceIsPlaceholder, listStandards, promptSync, warnRetired
+  exists, read, section, parseArgs, printNext, resolveExplicitChange, resolveImplicitChange,
+  changeType, evidenceIsPlaceholder, listStandards, promptSync, warnRetired, failRetired
 } from "./shared.js";
 
 // `aief prompt --set-assistant/--show-assistant/--clear-assistant` (Change
@@ -74,7 +72,8 @@ export function prompt(args) {
   if (!parsed) return;
   const profile = typeof parsed.profile === "string" ? parsed.profile : "developer";
   if (parsed.profile !== undefined) warnRetired("--profile");
-  if (parsed["list-skills"] === true) warnRetired("--list-skills");
+  if (parsed["list-skills"] === true) return failRetired("--list-skills");
+  if (parsed.skill !== undefined) return failRetired(`--skill ${parsed.skill}`);
   if (parsed["set-assistant"] !== undefined) return setAssistantPreference(typeof parsed["set-assistant"] === "string" ? parsed["set-assistant"] : "");
   if (parsed["clear-assistant"] === true) return clearAssistantPreference();
   if (parsed["show-assistant"] === true) return showAssistantPreference();
@@ -141,16 +140,6 @@ export function prompt(args) {
   // this fix.
   const assistantFile = ASSISTANT_FILES[assistant] && exists(ASSISTANT_FILES[assistant]) ? ASSISTANT_FILES[assistant] : "";
   section("AIEF Prompt"); console.log(`Purpose: generate a ready-to-paste prompt for your AI assistant. Writes nothing.\n${resolutionNote}`);
-  // Entrega 5 (Change 0047, ADR-019) — Skills Runtime, additive flag, no new
-  // command verb (ADR-015). A static registry listing: no Change is
-  // resolved, no Skill is run, no SDD provider is touched — only
-  // listSkillDescriptors()'s deterministic, context-free metadata.
-  if (parsed["list-skills"] === true) {
-    const descriptors = listSkillDescriptors();
-    console.log("Registered Skills:\n");
-    for (const d of descriptors) console.log(`- ${d.id} (v${d.version}): ${d.title} — ${d.description}`);
-    return;
-  }
   // Shared selection: composing a prompt for the wrong Change is a mutation of
   // the workflow in practice, so with multiple open Changes the selection must
   // be explicit — never the chronologically latest one by accident.
@@ -159,34 +148,7 @@ export function prompt(args) {
     : resolveImplicitChange(`aief prompt${assistant ? ` ${assistant}` : ""}`);
   if (!changeDir) { printNext("aief status (list open Changes)", "aief new-change <name>", "aief analyze"); return; }
   const changeName = path.relative(process.cwd(), changeDir);
-  // Entrega 5 (Change 0047, ADR-019) — `--skill <id>` selects exactly one
-  // registered Skill. Unknown id / a runtime "invalid"/"failed" result are
-  // the only operational-failure cases (exit 1, before any prompt text is
-  // printed — UX-R29-style discipline, restated as SK-R29 for Skills); every
-  // other outcome (ready/not_applicable/blocked/unsupported) still prints
-  // the full prompt (exit 0), honestly reporting the Skill's own status
-  // instead of silently omitting it (SK-R41).
-  const requestedSkillId = typeof parsed.skill === "string" ? parsed.skill : "";
-  let skillSection = "";
-  if (requestedSkillId) {
-    const skillContext = buildSkillContext(changeDir, cwd());
-    let result;
-    try {
-      result = runSkill(requestedSkillId, skillContext);
-    } catch (err) {
-      if (!isUnknownSkillError(err)) throw err;
-      console.error(`Unknown Skill "${requestedSkillId}".\n\nKnown Skills:\n\n${listSkillDescriptors().map((d) => `- ${d.id}`).join("\n")}`);
-      process.exitCode = 1;
-      return;
-    }
-    if (result.status === "invalid" || result.status === "failed") {
-      console.error(`Skill "${requestedSkillId}" could not be run: ${result.summary}${result.errors.length ? `\n${result.errors.join("\n")}` : ""}`);
-      process.exitCode = 1;
-      return;
-    }
-    warnRetired(`--skill ${requestedSkillId}`);
-    skillSection = renderSkillSection(result);
-  }
+  if (parsed.review === true) return reviewPrompt(changeName, assistant);
   // CRLF/LF tolerant, via the shared changeType() helper — a Change written on
   // Windows must still be recognized as Analysis/Enrichment.
   const type = changeType(changeDir);
@@ -222,20 +184,13 @@ export function prompt(args) {
     ? `- ${s.name || s.id}${s.tag || ""}: ${s.promptContext}${(s.commonRisks || []).length ? `\n  Watch out for: ${s.commonRisks.join("; ")}.` : ""}`
     : `- ${s.name || s.id}${s.tag || ""}: recommended for this project, but it has no operational content yet — treat it as a topic to keep in mind.`).join("\n")}\n` : "";
   console.log("Copy this prompt into your AI assistant:"); console.log("─".repeat(60));
-  console.log(`Use AGENTS.md.\n\nAct as the ${profile} profile.\n\nWork only on:\n\n${changeName}\n\nRead these files first:\n\n- ${changeName}/change.md\n${light ? "" : `- ${changeName}/spec.md\n- ${changeName}/tasks.md\n`}${assistantFile ? `- ${assistantFile}` : ""}\n${exists("README.md") ? "- README.md" : ""}\n${exists("knowledge/skills.md") ? "- knowledge/skills.md" : ""}\n${standardsBlock}${skillsBlock}${skillSection}${procedureBlock}${evidenceGuard}${feedbackNote}\nRespect the scope in change.md and the acceptance criteria in ${criteriaFile}.\nOnce those acceptance criteria are satisfied, stop — do not opportunistically extend scope into adjacent code or additional artifacts, even when the extra work seems clearly beneficial. Propose it as a follow-up Change instead.\n\n${isEnrichment ? `This is an Enrichment Change (Requirement Source: see change.md).\n\nDo not implement application code.\nDo not modify the external requirement source — it is read-only.\nThis Change Requires Human Review before implementation. Help the human by:\n\n- reviewing the Normalized Requirement and [H]/[I]/[S] classification in spec.md;\n- answering or refining Open Questions;\n- never marking Human Review tasks done yourself — only a human clears them.\n` : isAnalysis ? `This is an Analysis Change.\n\nDo not modify application source code.\nAnalyze the project and complete or amend:\n\n- ${changeName}/evidence.md\n\nDo not mark tasks.md items yourself unless the Change or the user explicitly asks — instead, tell the user which tasks appear complete.\n` : isDefinition ? `This is a Definition Change (pre-implementation).\n\nDo not implement application code.\nResolve project-definition questions in change.md: Context, Business/Product Constraints, Known Requirements, Assumptions, Open Questions, Decisions Required.\nExplain options and trade-offs in Options Considered; write a Recommendation only when evidence supports one.\nEvery architecture or product Decision requires explicit human approval — never fill in the Decision (human) section yourself, and never mark a task under "Human Approval" done yourself.\nOnce a decision is approved, record it in knowledge/decisions.md and update Implementation Prerequisites / Follow-up Changes.\n\nWhen an item in a bullet list is not simply known or missing, mark it explicitly at the end of the line — never leave the reader to infer this from prose:\n\n- "(decision required)" — a real choice exists and needs a Recommendation.\n- "(ambiguous)" — the requirement/answer is genuinely unclear, not just undecided.\n- "(deferred)" — intentionally left for the implementation Change, not for this one.\n- "(human)" — needs explicit human approval before it counts as decided (same convention as tasks.md).\n\n\`aief status --change ${changeName}\` reports Definition readiness (known/missing sections, and every marked item) derived only from these markers — it never invents a category from prose.\n` : `Implement only the requested scope.\nAfter implementation, verify acceptance criteria and update ${changeName}/${evidenceFile}.\n`}`); console.log("─".repeat(60));
+  console.log(`Use AGENTS.md.\n\nAct as the ${profile} profile.\n\nWork only on:\n\n${changeName}\n\nRead these files first:\n\n- ${changeName}/change.md\n${light ? "" : `- ${changeName}/spec.md\n- ${changeName}/tasks.md\n`}${assistantFile ? `- ${assistantFile}` : ""}\n${exists("README.md") ? "- README.md" : ""}\n${exists("knowledge/skills.md") ? "- knowledge/skills.md" : ""}\n${standardsBlock}${skillsBlock}${procedureBlock}${evidenceGuard}${feedbackNote}\nRespect the scope in change.md and the acceptance criteria in ${criteriaFile}.\nOnce those acceptance criteria are satisfied, stop — do not opportunistically extend scope into adjacent code or additional artifacts, even when the extra work seems clearly beneficial. Propose it as a follow-up Change instead.\n\n${isEnrichment ? `This is an Enrichment Change (Requirement Source: see change.md).\n\nDo not implement application code.\nDo not modify the external requirement source — it is read-only.\nThis Change Requires Human Review before implementation. Help the human by:\n\n- reviewing the Normalized Requirement and [H]/[I]/[S] classification in spec.md;\n- answering or refining Open Questions;\n- never marking Human Review tasks done yourself — only a human clears them.\n` : isAnalysis ? `This is an Analysis Change.\n\nDo not modify application source code.\nAnalyze the project and complete or amend:\n\n- ${changeName}/evidence.md\n\nDo not mark tasks.md items yourself unless the Change or the user explicitly asks — instead, tell the user which tasks appear complete.\n` : isDefinition ? `This is a Definition Change (pre-implementation).\n\nDo not implement application code.\nResolve project-definition questions in change.md: Context, Business/Product Constraints, Known Requirements, Assumptions, Open Questions, Decisions Required.\nExplain options and trade-offs in Options Considered; write a Recommendation only when evidence supports one.\nEvery architecture or product Decision requires explicit human approval — never fill in the Decision (human) section yourself, and never mark a task under "Human Approval" done yourself.\nOnce a decision is approved, record it in knowledge/decisions.md and update Implementation Prerequisites / Follow-up Changes.\n\nWhen an item in a bullet list is not simply known or missing, mark it explicitly at the end of the line — never leave the reader to infer this from prose:\n\n- "(decision required)" — a real choice exists and needs a Recommendation.\n- "(ambiguous)" — the requirement/answer is genuinely unclear, not just undecided.\n- "(deferred)" — intentionally left for the implementation Change, not for this one.\n- "(human)" — needs explicit human approval before it counts as decided (same convention as tasks.md).\n\n\`aief status --change ${changeName}\` reports Definition readiness (known/missing sections, and every marked item) derived only from these markers — it never invents a category from prose.\n` : `Implement only the requested scope.\nAfter implementation, verify acceptance criteria and update ${changeName}/${evidenceFile}.\n`}`); console.log("─".repeat(60));
 }
-// Renders one Skill's result as a clearly-labeled, additive prompt section
-// (Entrega 5, design.md §9) — the ONLY place this framing text is written,
-// so no individual Skill's own output can phrase itself as a completion
-// claim (SK-R25/R42). `ready` is the only status with real instructions to
-// show; every other reachable status here (not_applicable/blocked/
-// unsupported) is rendered as one honest line instead of a fabricated
-// section (SK-R41) — `invalid`/`failed` never reach this function (prompt()
-// exits 1 before calling it).
-function renderSkillSection(result) {
-  const header = `\n─── Skill: ${result.skill} (${result.status}) ───\n`;
-  if (result.status === "ready") {
-    return `${header}This is guidance for a human or assistant to follow — it was not executed, and following it is not evidence that the work it describes was done.\n\n${result.instructions}\n`;
-  }
-  return `${header}${result.summary}\n`;
+// aief prompt --review (Change 0189, ADR-049): the independent review for any
+// assistant. One with aief-review installed is pointed at it; the others get its text.
+function reviewPrompt(changeName, assistant) {
+  const installed = SKILL_TARGETS[assistant] && exists(skillPath(assistant, REVIEW_SKILL)) ? skillPath(assistant, REVIEW_SKILL) : "";
+  const procedure = installed ? `Follow the aief-review skill (${installed}).` : `Review procedure (aief-review):\n\n${skillProcedure(REVIEW_SKILL).trim()}`;
+  console.log("Copy this prompt into another assistant, or into a new session:"); console.log("─".repeat(60));
+  console.log(`Use AGENTS.md.\n\nReview this Change independently. Do not modify its code, tests or specification:\n\n${changeName}\n\n${procedure}`); console.log("─".repeat(60));
 }

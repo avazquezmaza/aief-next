@@ -27,7 +27,7 @@ GROUPS = [
     (
         "Change execution context",
         "violet",
-        ["Change spec / tasks", "Requested Skill"],
+        ["Change spec / tasks", "Procedure (aief-change)"],
     ),
 ]
 
@@ -105,7 +105,7 @@ def build():
     body.append(arrow(COMPOSER_X + COMPOSER_W, composer_y + composer_h / 2, OUTPUT_X, out_y + out_h / 2, color="green", width=2.5))
 
     body.append(
-        '  <text x="40" y="{y}" font-size="12" fill="#64748b">A group with nothing to contribute (no adapter, no requested Skill) stays silent — it never renders an empty section.</text>'.format(
+        '  <text x="40" y="{y}" font-size="12" fill="#64748b">A group with nothing to contribute (no adapter, no standards) stays silent — it never renders an empty section.</text>'.format(
             y=top_y + total_h + 24
         )
     )
@@ -124,7 +124,7 @@ def main():
         "Three groups feed the Prompt Composer: Universal instructions (AGENTS.md as the always-"
         "present base contract, an optional assistant adapter, and a profile), Project "
         "intelligence (Standards, recommended Skills), and Change execution context (Change "
-        "spec/tasks, a requested Skill). The composer "
+        "spec/tasks, and the aief-change procedure). The composer "
         "produces one portable, ready-to-paste prompt; AIEF generates this text but never invokes "
         "an assistant itself, and a group with nothing to contribute stays silent rather than "
         "rendering an empty section.",

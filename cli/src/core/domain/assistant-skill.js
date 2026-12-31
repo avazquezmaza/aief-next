@@ -20,7 +20,7 @@ export const SKILL_NAMES = Object.freeze([CHANGE_SKILL, REVIEW_SKILL]);
 // assistants may share one path on disk (Codex and Gemini do).
 export const SKILL_TARGETS = Object.freeze(Object.fromEntries(SKILL_ORDER.map((id) => [id, ASSISTANTS[id].skill])));
 
-const skillPath = (assistant, name) => SKILL_TARGETS[assistant].replace(CHANGE_SKILL, name);
+export const skillPath = (assistant, name) => SKILL_TARGETS[assistant].replace(CHANGE_SKILL, name);
 
 export function skillAssistantIds() {
   return Object.keys(SKILL_TARGETS);
@@ -51,8 +51,8 @@ export function skillVersion(content) {
 
 // The procedure without frontmatter — what `aief prompt` sends to an
 // assistant that has no installed skill (ADR-039 D5).
-export function skillProcedure() {
-  return skillTemplate().replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n+/, "");
+export function skillProcedure(name = CHANGE_SKILL) {
+  return skillTemplate(name).replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n+/, "");
 }
 
 // True when content is byte-identical to the current template or to any

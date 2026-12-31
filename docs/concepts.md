@@ -136,31 +136,18 @@ Inference `[I]` / Assumption `[S]`, always requiring human review before impleme
 
 ## Skill
 
-> `aief prompt --skill` is retired in AIEF 5.0 (Change 0181). The `aief-change` skill stays.
+The word has two uses:
 
-A versioned, registered capability that `aief prompt --skill <id>` can attach to a generated
-prompt. A Skill declares what it needs and what it's allowed to do (its `capabilities`), and
-reports one of seven honest statuses (`ready`, `completed`, `not_applicable`, `blocked`,
-`unsupported`, `invalid`, `failed`) — it never silently does nothing. Every shipped Skill this
-release is **instructions-only**: it hands the assistant guidance to follow, it does not write
-files, execute commands, or reach the network on its own.
-
-This is distinct from the **Skill Catalog** (`aief doctor`/`aief bootstrap`'s recommended Skills,
-written to `knowledge/skills.md`) — that is passive, static, contextual knowledge; the Skills
-Runtime above is a registered, invocable contract. See [CLI Reference](cli.md#prompt) for both.
+- **Assistant skills:** `aief-change` and `aief-review`, which AIEF installs and your assistant loads by itself. For an assistant without
+  skills, `aief prompt` and `aief prompt --review` include their text. See [How each assistant gets it](assistant-workflow.md#how-each-assistant-gets-it).
+- **Skill Catalog:** knowledge that `aief doctor` and `aief bootstrap` recommend for your technology, written to `knowledge/skills.md`. It is
+  text for context, and nothing runs it.
 
 A Skill Catalog recommendation carries a `confidence`: `strong` when a real dependency in
 `package.json` triggered it, `weak` when only a keyword in a doc file (`README.md`, `AGENTS.md`, ...)
 did (Change 0072). `aief prompt` tags a weak-confidence Skill (`(weak signal — confirm before
 relying on this)`) so the assistant reading it can tell a speculative match from a solid one;
 `aief doctor`'s report lists strong-confidence recommendations first for the same reason.
-
-A Skill's context (the Skill Context Builder's `buildSkillContext()`) always carries
-`project`/`change`/`action`, plus `definitionEnrichment` (Change 0090) — the
-Definition Change's own Known/Missing sections and `(deferred)`/`(ambiguous)`/`(decision
-required)`/`(human)`-marked items, reusing `analyzeDefinitionSections()` (the same classification
-`aief status --change <id>`'s "Definition readiness:" block already reports). `null` for every
-non-Definition Change — a Skill never gets a fabricated result for a Change that isn't one.
 
 ## Graph
 

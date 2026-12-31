@@ -4,6 +4,34 @@ Key decisions behind AIEF Next. Each entry follows a lightweight ADR format: dec
 
 ---
 
+## ADR-049: The Skills Runtime is retired; native skills and `prompt --review` replace it
+
+**Status: Proposed. Accepted when Change 0189 is merged, after an independent review (ADR-014) and the owner's approval.
+Implemented in [Change 0189](../changes/0189-retire-skills-runtime/).**
+
+**Decision.** AIEF has no Skill registry, contract or service of its own. Supersedes ADR-019. `aief prompt --skill` and `--list-skills` name what to
+use and exit 1. The Skill Catalog (ADR-010) is another thing and does not change.
+
+| Skill of the runtime | Replacement |
+|---|---|
+| `adversarial-review` | The `aief-review` skill (ADR-047). For any assistant: `aief prompt --review` |
+| `change-context` | `aief status --change <id>` |
+| `architecture-definition`, `data-definition` | "Definition Changes" in the `aief-change` skill (Change 0188). For any assistant: `aief prompt` |
+
+**Context.** The runtime had 1,011 lines to add four texts to a prompt. Assistants have had their own skills since ADR-039, and AIEF
+kept the review instructions twice.
+
+**What it adds (ADR-013).** One option, `prompt --review`. Cursor and other assistants have no native skills, so without it they would lose the
+review that `--skill adversarial-review` gave them.
+
+**Alternatives.** Keeping `--skill` as another name for the new text: rejected, because it hides that the content changed. Copying
+`change.md` into the prompt, as the Definition Skills did: rejected, because the assistant reads the file.
+
+**Limits.** The Definition guidance is shorter, and nothing decides from keywords if it applies: the assistant does. A script that uses
+`--skill` stops with exit code 1.
+
+---
+
 ## ADR-048: The Hooks Runtime is retired; `Next:` gives its only recommendation
 
 **Status: Accepted (2026-12-30), by the project owner, after an independent review (ADR-014).
@@ -1525,6 +1553,8 @@ ADR does not itself waive ADR-013 — each Change under AIEF 3.1 must independen
 ---
 
 ## ADR-019: A Skill is a versioned, internally-registered, capability-gated contract; instructions-only and a narrow deterministic-execution slice this Entrega, effects deferred
+
+> **Superseded by ADR-049 when Change 0189 is merged.**
 
 **Status: Accepted (2026-07-26), by the project owner.** Accepted alongside the rest of [Change 0047](../changes/0047-core3-skills-runtime/)'s planning artifacts (`proposal.md`/`spec.md`/`design.md`/`tasks.md`/`verification.md`); implementation begins immediately after acceptance, per the project owner's explicit instruction.
 

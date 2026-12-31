@@ -44,9 +44,9 @@ Every subsystem follows the same four-layer split, top to bottom:
 - **Application Services** — Next action, Prompt, Verification, Graph/Next. Each is the
   single place a cross-cutting concern is orchestrated; a command never re-implements what a
   service already does.
-- **Domain Models** — Change, Requirement, Skill, Graph. Pure shape and validation,
+- **Domain Models** — Change, Requirement, Graph. Pure shape and validation,
   no I/O beyond parsing a string it's handed.
-- **Registries / Providers** — Skills, Requirement providers. Static, statically-imported maps from id to implementation — adding one
+- **Registries / Providers** — Requirement providers. Static, statically-imported maps from id to implementation — adding one
   means adding a file and a registry entry, never touching a caller.
 - **Repository** — Change files, knowledge, config, evidence. The actual state; every layer above
   is a stateless function over it.
@@ -55,8 +55,8 @@ Every subsystem follows the same four-layer split, top to bottom:
 |---|---|---|
 | CLI Commands | Argument parsing, Change resolution, output rendering | `cli/bin/aief.js`, `cli/src/cli.js` |
 | Application Services | Next action, Prompt, Verification, Graph/Next orchestration | `cli/src/core/services/*.js` |
-| Domain Models | Change, Requirement, Skill, Graph shapes | `cli/src/core/domain/change.js`, `skill.js`, `change-graph.js` |
-| Registries / Providers | Static id-to-implementation maps | `skills/`, `requirement-providers/` |
+| Domain Models | Change, Requirement, Graph shapes | `cli/src/core/domain/change.js`, `change-graph.js` |
+| Registries / Providers | Static id-to-implementation maps | `requirement-providers/` |
 | Repository | The actual state read/written every run | `changes/`, `knowledge/`, `evidence.md` |
 
 ## Change lifecycle data model
@@ -66,7 +66,7 @@ A Change is a directory (`changes/<id>-<slug>/`) of plain files: `change.md`, `s
 evidence placeholder-or-not, open task count, approval lines, `## Depends on` — by reading those
 files directly, never from a separate index. `checkChangeReadiness()` (`change-verifier.js`) is the
 one readiness rule `close` applies, and `next-action.js` turns it into the single "what's next" that
-`status`, `prompt` and Skills share. The `Next:` line of `verify` applies the same rule.
+`status` and `prompt` share. The `Next:` line of `verify` applies the same rule.
 
 ### Reading sections
 
@@ -96,8 +96,7 @@ producing an empty section.
 `AGENTS.md` is always the base contract — every generated prompt opens with "Use AGENTS.md." first,
 regardless of assistant. An assistant adapter (`CLAUDE.md`, `GEMINI.md`, ...) only ever adapts
 tone and phrasing, never contradicts it, and is entirely optional: a project with none still gets a
-complete prompt. Every other block is additive; a Change with no Skill request produces output
-identical to a project that never adopted that feature.
+complete prompt. Every other block is additive.
 AIEF generates this prompt as text — it never calls an assistant's API or invokes it directly.
 
 ## Verification and evidence
@@ -145,14 +144,9 @@ Graph was kept and moved into `change.md` when the manifest was removed.
 
 ## Extension model
 
-Every registry is a plain, statically-imported object — there is no plugin loader. Adding a Skill
-or Requirement provider means adding one file and one
+Every registry is a plain, statically-imported object — there is no plugin loader. Adding a
+Requirement provider means adding one file and one
 registry entry, never touching a caller.
-
-- **Skills** (`skill.js`, `skills/index.js`, `skill-service.js`) — a closed capability vocabulary
-  and a seven-status result contract; `writeFiles`, `executeCommands`, and `network` cannot be
-  declared `true` by any Skill this release, so a Skill attempting to register with one fails
-  registration outright.
 
 ## Deliberate boundaries
 
@@ -175,7 +169,7 @@ registry entry, never touching a caller.
 | CLI dispatch | `cli/bin/aief.js`, `cli/src/cli.js` |
 | Change model | `change.js` |
 | Next action | `next-action.js` |
-| Skills Runtime | `skill.js`, `skills/index.js`, `skill-service.js`, `skill-context.js` |
+| Assistant skills (`aief-change`, `aief-review`) | `assistant-skill.js`, `skill-installer.js`, `cli/templates/skills/` |
 | Graph & next-Change selection | `change-graph.js`, `next-change-service.js` |
 | Verification | `change-verifier.js` |
 | Prompt composition | `commands/prompt.js` |
