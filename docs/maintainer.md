@@ -19,17 +19,16 @@ file itself.
 
 | Subsystem | Contract module | Registry | Add a new one by |
 |---|---|---|---|
-| Requirement Source provider | `cli/src/requirement.js` | `cli/src/requirement-providers/index.js` | A file under `cli/src/requirement-providers/` producing the Normalized Requirement shape. |
+| Requirement Source provider | `cli/src/requirement.js` | `cli/src/requirement-providers/index.js` | A file under `cli/src/requirement-providers/` producing the Normalized Requirement shape, and a line in `PROVIDERS`. |
 
 ## Contributing a Change
 
 1. `aief new-change <name>` (or `aief enrich`/`aief propose` if the work starts from a ticket or an
-   idea that needs a spec). `new-change`, `analyze` and `propose` all scaffold through the shared
+   idea that needs a spec). `new-change`, `analyze`, `propose` and `enrich` all scaffold through the shared
    `createChange()`, which switches off `main`/`dev` onto `<type>/<id>-<slug>` automatically
    (`cli/src/core/services/git-branch.js`, Change 0114) — don't reimplement branch creation
    elsewhere; `--no-branch` opts out on any of the four commands when that's actually wanted.
-   `enrich` writes its Change files directly rather than through `createChange()`, so it calls
-   `ensureChangeBranch()` itself instead (Change 0117) — same contract, different call site.
+   `enrich` gives `createChange()` its own templates (Change 0192).
    Existing feature branches and worktrees are preserved; choose the intended checkout before
    starting another Change. The CLI does not enforce one Change per existing branch.
 2. Fill `change.md` and `spec.md` before implementing.

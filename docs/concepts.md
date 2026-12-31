@@ -127,11 +127,10 @@ lists every checked one under "Approvals relied on". AIEF cannot verify *who* ch
 ## Requirement Source / Normalized Requirement
 
 Real work often starts in a ticket, not in `aief new-change`. A **Requirement Source** is a
-read-only view of one item in an external system (Jira today; Notion/GitHub Issues/Azure DevOps
-planned) or a human's own words (`manual`). Every provider produces the same **Normalized
+read-only view of one item in an external system (a Jira export) or a human's own words (`manual`). Every provider produces the same **Normalized
 Requirement** shape, so the rest of the workflow never branches on where the requirement came from.
 `aief enrich <provider> <source-id>` creates a Change from one, classified as Fact `[H]` /
-Inference `[I]` / Assumption `[S]`, always requiring human review before implementation. Full model:
+Inference `[I]` / Assumption `[S]`, always with `(human)` review tasks before implementation. Full model:
 [Workflow — Starting from a Requirement Source](workflow.md#starting-from-a-requirement-source).
 
 ## Skill

@@ -67,7 +67,7 @@ const COMMAND_HELP = {
   },
   enrich: {
     purpose: "Normalize a requirement from an external source (Requirement Source) into a Change, read-only.",
-    when: "When work starts from Jira, Notion, GitHub Issues or another requirement source instead of an idea.",
+    when: "When work starts from a ticket or another requirement source instead of an idea.",
     reads: "The source, read-only (manual: nothing; jira: a local export file, no network, no credentials).",
     writes: "changes/<next-id>-<provider>-<source-id>/ (change.md, spec.md, tasks.md, evidence.md) if it does not already exist. Never writes to the external source.",
     example: "aief enrich manual TEST-001   (or: aief enrich jira ISSUE-123 --file requirements/jira/ISSUE-123.json)",

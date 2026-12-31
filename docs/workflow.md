@@ -53,10 +53,10 @@ aief enrich jira ISSUE-123 --file requirements/jira/ISSUE-123.json   # local exp
 ```
 
 `aief close --yes` refuses this Change until every Human Review task is checked off by a human —
-an assistant must never check one itself. Once reviewed, `aief propose --change <id>` continues the
-**same** Change (adds `proposal.md`, never forks a new one), or go straight to `aief prompt`. Only
-`manual` and `jira` (local-export) are implemented today; Notion, GitHub Issues and Azure DevOps
-are defined in the same contract but not yet built — requesting one fails loudly, never silently.
+an assistant must never check one itself. They are `(human)` items (Change 0192), so the approval guard protects them
+too. A Change created before that has no label: you can add `(human)` to its tasks. Once reviewed, `aief propose --change <id>` continues the
+**same** Change (adds `proposal.md`, never forks a new one), or go straight to `aief prompt`. For a source
+other than a Jira export, use `manual` and paste the text into `spec.md`.
 
 ## Graph — the Change dependency model
 
