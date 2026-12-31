@@ -62,16 +62,17 @@ function installGeminiGuard(projectDir) {
   return { settingsFile: GEMINI_SETTINGS_PATH, rulesAdded: null, hookRegistered: registration.added, hookFile };
 }
 
-// installGuardrails(projectDir, { local, approvalHook, assistant })
+// `credentials: false` installs only the guard, for `bootstrap`, which asks only about it (ADR-052).
+// installGuardrails(projectDir, { local, approvalHook, assistant, credentials })
 //   -> { error } | { settingsFile, rulesAdded, hookRegistered, hookFile }
-export function installGuardrails(projectDir, { local = false, approvalHook = false, assistant = "claude" } = {}) {
+export function installGuardrails(projectDir, { local = false, approvalHook = false, assistant = "claude", credentials = true } = {}) {
   if (assistant === "gemini") return installGeminiGuard(projectDir);
   const settingsFile = settingsPath(local);
   const full = path.join(projectDir, settingsFile);
   const read = readSettings(full);
   if (read.error) return { error: `${settingsFile} ${read.error} — fix it first; nothing was written` };
 
-  let { settings, added } = mergeDeny(read.value, denyRules());
+  let { settings, added } = credentials ? mergeDeny(read.value, denyRules()) : { settings: read.value, added: [] };
   let hookRegistered = null;
   let hookFile = null;
   if (approvalHook) {

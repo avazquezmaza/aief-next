@@ -69,6 +69,10 @@ PreToolUse hook (ADR-041). It refuses an Edit/Write/MultiEdit on a Change's `tas
 that would check, abandon or delete a `(human)`/`(review)` item, or add one already checked or
 abandoned (Change 0172), and tells the assistant to ask you. Restart Claude Code after installing it.
 
+In a terminal, `aief bootstrap` offers this guard as its last step and installs it only if you answer `y`
+(ADR-052). It does not ask, and does not install it, in CI, without a terminal, or for an assistant that has no guard. The
+credential rules are not part of the question.
+
 An assistant that runs no hook (Continue, for example) is not guarded. `aief verify --strict` covers
 it after the fact: on an open Change it prints a non-blocking `!` notice for every
 `(human)`/`(review)` item that is resolved but was never committed unchecked (Change 0172).
@@ -80,7 +84,7 @@ project hooks only in a trusted folder and warns once about a new hook; restart 
 
 ## Keeping AIEF-shipped files current — `aief update`
 
-`AGENTS.md` and the installed AIEF skills are files AIEF ships. After upgrading AIEF,
+`AGENTS.md`, the installed AIEF skills and the approval guard are files AIEF ships. After upgrading AIEF,
 `aief update` replaces each one that is still byte-identical to a version AIEF shipped before, and
 leaves any file you edited exactly as it is. `aief doctor` lists which ones are behind. Review the
 result with `git diff`; AIEF never commits.

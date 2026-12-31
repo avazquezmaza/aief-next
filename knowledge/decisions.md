@@ -4,6 +4,29 @@ Key decisions behind AIEF Next. Each entry follows a lightweight ADR format: dec
 
 ---
 
+## ADR-052: `aief bootstrap` offers the approval guard, and installs it only after a yes
+
+**Status: Proposed (2026-12-30). Implemented in [Change 0193](../changes/0193-approval-guard-offer/).**
+
+**Decision.** In a terminal, `aief bootstrap` ends by asking whether to install the approval guard. Only `y` or `yes` installs it.
+Without a terminal, or in CI, it does not ask and does not install. It asks for the chosen assistant; without one, for Claude Code, and for Gemini CLI when
+the project uses it. `aief doctor` says when the guard is from an older version, and `aief update` refreshes it when nobody edited it.
+
+**Amends ADR-041 and ADR-042.** The guard stays optional, but is no longer only found by reading the documentation.
+
+**Context.** Checking a `(human)` box is the one action that an assistant must not do. The guard that refuses it is in AIEF since 4.3, and nobody
+who runs only `bootstrap` learns about it. `doctor` showed an outdated guard as correct.
+
+**Relation to ADR-038.** The AIEF engine still blocks nothing. The hook belongs to the assistant, and the owner of the project accepts it.
+
+**Alternatives.** Installing it always: rejected, because it changes the configuration of another tool without consent. Only mentioning it:
+rejected, because it is easy to miss. A new option for `bootstrap`: rejected, because `aief guardrails install` already does it.
+
+**Limits.** A shell command can still change the box. Codex, Kiro and Cursor have no guard. The question does not include the credential
+rules. An assistant that runs `bootstrap` in its own terminal could answer the question.
+
+---
+
 ## ADR-051: One selector decides what an assistant reads for a Change
 
 **Status: Accepted (2026-12-30), by the project owner.

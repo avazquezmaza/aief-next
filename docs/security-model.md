@@ -81,7 +81,8 @@ Named explicitly, not left implicit:
   from an ordinary Change. In Claude Code, `aief guardrails install --approval-hook` (ADR-041,
   Change 0162) adds a PreToolUse hook that refuses an Edit/Write/MultiEdit doing either; in Gemini
   CLI, `aief guardrails install --assistant gemini` adds the same script as a BeforeTool hook on
-  `write_file`/`replace` (ADR-042, Change 0166), active only in a trusted folder. Codex and Cursor
+  `write_file`/`replace` (ADR-042, Change 0166), active only in a trusted folder. `aief bootstrap`
+  offers both in a terminal and installs them only after a yes (ADR-052). Codex and Cursor
   have no AIEF hook yet. A shell command can bypass any of them, so they narrow the risk rather
   than closing it. For a solo owner the control is reviewing the close output and the PR
   before merging. **Teams** should add platform controls that AIEF cannot read but that do bind an

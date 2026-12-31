@@ -1,5 +1,5 @@
 // Command handler: update (Change 0160). Refreshes AGENTS.md and installed
-// aief-change skills that are unmodified older AIEF versions.
+// skills, and the approval guard, when they are unmodified older AIEF versions.
 import { updateProject, describeUpdate } from "../core/services/project-updater.js";
 import { skillAssistantIds, inspectSkill, REVIEW_SKILL } from "../core/domain/assistant-skill.js";
 import { section, parseArgs, printNext } from "./shared.js";
@@ -8,7 +8,7 @@ export function update(args = []) {
   const parsed = parseArgs("update", args);
   if (!parsed) return;
   section("AIEF Update");
-  console.log("Purpose: refresh AGENTS.md and installed AIEF skills that AIEF shipped and nobody edited. Never overwrites an edited file.\n");
+  console.log("Purpose: refresh AGENTS.md, the installed AIEF skills and the approval guard when nobody edited them. Never overwrites an edited file.\n");
   const results = updateProject(process.cwd());
   for (const result of results) console.log(describeUpdate(result));
   // AGENTS.md delegates the Change procedure to the aief-change skill
