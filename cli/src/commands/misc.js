@@ -18,7 +18,7 @@ import { GUARDRAIL_ASSISTANTS } from "../core/domain/guardrails.js";
 
 const COMMAND_HELP = {
   doctor: {
-    purpose: "Inspect your local environment (required and optional tools) and current project readiness for AIEF, including recommended Skills and the installed aief-change skill (outdated copies flagged). --verbose also lists the registered Hooks.",
+    purpose: "Inspect your local environment (required and optional tools) and current project readiness for AIEF, including recommended Skills and the installed aief-change skill (outdated copies flagged). --verbose is accepted and adds nothing.",
     when: "Before adoption or when the project feels misconfigured.",
     reads: "PATH (node, npm, git, java, maven, gradle, docker, assistants), package.json, README.md, AGENTS.md, changes/, knowledge/, profiles/.",
     writes: "Nothing.",

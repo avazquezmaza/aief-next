@@ -27,7 +27,7 @@ GROUPS = [
     (
         "Change execution context",
         "violet",
-        ["Change spec / tasks", "Requested Skill", "Hook observations"],
+        ["Change spec / tasks", "Requested Skill"],
     ),
 ]
 
@@ -124,7 +124,7 @@ def main():
         "Three groups feed the Prompt Composer: Universal instructions (AGENTS.md as the always-"
         "present base contract, an optional assistant adapter, and a profile), Project "
         "intelligence (Standards, recommended Skills), and Change execution context (Change "
-        "spec/tasks, a requested Skill, Hook observations). The composer "
+        "spec/tasks, a requested Skill). The composer "
         "produces one portable, ready-to-paste prompt; AIEF generates this text but never invokes "
         "an assistant itself, and a group with nothing to contribute stays silent rather than "
         "rendering an empty section.",

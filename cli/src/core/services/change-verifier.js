@@ -366,7 +366,7 @@ export function verifyProject({ hasReadme, hasAgents, hasChangesDir, hasKnowledg
       // Follow the evidence classification, not a placeholder count: a Change
       // whose evidence is complete must be pointed at `close`, never back at
       // `prompt` (finding F3 — the hint used to send finished work to be redone).
-      if (activeChange.evidenceState === "complete") setNext(report, `aief close --yes (active Change ${activeChange.basename} looks ready)`);
+      if (!checkChangeReadiness(activeChange).length) setNext(report, `aief close --yes (active Change ${activeChange.basename} looks ready)`);
       else setNext(report, `aief prompt (work the active Change: ${activeChange.basename}), then aief close`);
     } else {
       // Multiple open Changes: never present one as "the active Change" —
@@ -455,7 +455,7 @@ export function verifyChange(change, cwd, strict = false) {
   for (const p of lightSignals(change)) addLine(report, "warn", `! Light may not fit: ${p}`);
   if (!report.passed) setNext(report, "fix the issues above, then run aief verify again");
   else if (change.closed) setNext(report, "aief status");
-  else if (change.evidenceState !== "complete") setNext(report, `aief prompt --change ${change.basename}, then aief close --change ${change.basename}`);
+  else if (checkChangeReadiness(change).length) setNext(report, `aief prompt --change ${change.basename}, then aief close --change ${change.basename}`);
   else setNext(report, `aief close --yes --change ${change.basename}`);
   return report;
 }

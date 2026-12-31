@@ -159,9 +159,8 @@ def build():
     # Observation & feedback band.
     band_y = COL_Y + col_h + 70
     band_h = 96
-    body.append(group_box(40, band_y, WIDTH - 80, band_h, "Hooks and dependencies — observation only, never executors or gates", "amber"))
+    body.append(group_box(40, band_y, WIDTH - 80, band_h, "Dependencies — observation only, never executors or gates", "amber"))
     caps = [
-        ("Hooks", "Append visible, non-blocking notes to prompt/verify output."),
         ("Depends on", "close warns while a dependency is open; it never blocks."),
     ]
     cx = 60
@@ -195,8 +194,7 @@ def generate(svg_path=SVG_PATH):
         "writes evidence.md); Level 3, Verification and closing "
         "(verify, close --yes, status --graph/--next). A failed verify is fixed and re-prompted "
         "manually, never automatically. status --next only recommends the following Change. "
-        "Hooks append non-blocking notes, and close warns about open dependencies — neither "
-        "executes a command or blocks verify or close.",
+        "close warns about open dependencies, which never execute a command or block verify or close.",
         body,
     )
     write_svg(svg_path, svg)

@@ -4,6 +4,31 @@ Key decisions behind AIEF Next. Each entry follows a lightweight ADR format: dec
 
 ---
 
+## ADR-048: The Hooks Runtime is retired; `Next:` gives its only recommendation
+
+**Status: Proposed. Accepted when Change 0187 is merged, after an independent review (ADR-014) and the owner's approval.
+Implemented in [Change 0187](../changes/0187-retire-hooks-runtime/).**
+
+**Decision.** AIEF no longer has internal Hooks: no registry, event catalog, service or context. Supersedes ADR-020. The approval
+guard (ADR-041, ADR-042) is a hook of Claude Code and Gemini CLI, not one of these, and does not change.
+
+**Context.** The runtime had 502 lines, two events and one Hook. No Hook used `prompt.prepared`. The only one, after
+`verify --change`, printed the next command.
+
+**What replaces it.** The `Next:` line of `verify`. It was not enough before: it looked only at `evidence.md`, so with open
+tasks it said `aief close` while the Hook said `aief prompt`. Now it uses the same readiness rules as `close`, and so does
+`verify` for the whole project.
+
+**Consequences.** `verify --change` prints one recommendation and not two. `doctor --verbose` is accepted and adds nothing.
+`verify --json`, exit codes and PASS or FAIL do not change. The lint rule for `cli/src/hooks/` goes with the folder.
+
+**Alternatives.** Keeping it for future Hooks: rejected, because in 139 Changes after it was added (0049 to 0187) only one Hook
+existed. Moving the Hook's text to `verify`: rejected, because it would print the same thing twice.
+
+**Limits.** A script that reads the text `Hook recommendation:` must read `Next:`, or use `verify --json`.
+
+---
+
 ## ADR-047: Handoff and review live in the Change as text, and an open serious finding blocks the close
 
 **Status: Accepted when Change 0186 is merged. The owner approved the plan that contains this design on 2026-12-28.
@@ -1446,6 +1471,8 @@ ADR does not itself waive ADR-013 — each Change under AIEF 3.1 must independen
 ---
 
 ## ADR-020: A Hook is a versioned, capability-gated, closed-catalog-event observer; blocking authority is contractually reserved but structurally inert this Entrega, effects deferred
+
+> **Superseded by ADR-048 when Change 0187 is merged.**
 
 **Status: Accepted (2026-07-26), by the project owner.** Accepted alongside the rest of [Change 0048](../changes/0048-core3-hooks-runtime/)'s planning artifacts (`proposal.md`/`spec.md`/`design.md`/`tasks.md`/`verification.md`); implementation begins immediately after acceptance, per the project owner's explicit instruction. Confirmed at acceptance: no prior `hook`/`callback`/`middleware`/`lifecycle`/`listener` mechanism exists anywhere in `cli/src/` (grep-confirmed).
 

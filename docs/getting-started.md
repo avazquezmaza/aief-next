@@ -328,7 +328,7 @@ state:
 
 ## Next
 
-- [Concepts](concepts.md) — the vocabulary (Change, approvals, Skill, Hook, Graph).
+- [Concepts](concepts.md) — the vocabulary (Change, approvals, Skill, Graph).
 - [Workflow](workflow.md) — the full lifecycle, dependencies, and verification model.
 - [CLI Reference](cli.md) — every command and flag.
 - [Examples](examples.md) — a worked example project.

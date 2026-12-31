@@ -273,7 +273,9 @@ test("verify guides the next step after PASS and after FAIL", () => {
   aief(dir, ["bootstrap"]);
   const pass = aief(dir, ["verify"]);
   assert.match(pass.out, /Next:/);
-  assert.match(pass.out, /aief close --yes \(active Change 0001-adopt-aief looks ready\)/);
+  // Its two (human) tasks are open, so close refuses it (Change 0187).
+  assert.match(pass.out, /aief prompt \(work the active Change: 0001-adopt-aief\), then aief close/);
+  assert.equal(aief(dir, ["close", "--yes"]).status, 1);
   fs.rmSync(path.join(dir, "changes", "0001-adopt-aief", "spec.md"));
   const fail = aief(dir, ["verify"]);
   assert.equal(fail.status, 1);

@@ -20,7 +20,7 @@ export function deriveNextAction({ change }) {
 }
 
 // explain(changeDir) -> { change, action }: the loaded Change and its next
-// action, computed once and shared by status, prompt, verify's Hook and the
+// action, computed once and shared by status, prompt and the
 // Skill context.
 export function explain(changeDir) {
   const change = loadChange(changeDir);

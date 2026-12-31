@@ -13,10 +13,6 @@
 // plugin needed for relative-path imports within cli/src):
 //   - Domain Models never import Application Services or CLI Commands.
 //   - Application Services never import CLI Commands.
-// A third, unrelated invariant this project already states in prose
-// (Hooks are observation-only, never execution — docs/architecture.md/
-// AGENTS.md) is enforced the same way: a Hook may read the filesystem to
-// observe it, never write to it.
 import js from "@eslint/js";
 
 export default [
@@ -68,22 +64,6 @@ export default [
           }
         ]
       }]
-    }
-  },
-  {
-    // Hooks observe; they do not act (docs/architecture.md, AGENTS.md).
-    // Reading the filesystem to report a fact is fine; writing to it is
-    // exactly the boundary this project has always drawn in prose —
-    // enforced here so a future Hook can't quietly cross it.
-    files: ["src/hooks/**/*.js"],
-    rules: {
-      "no-restricted-properties": ["error",
-        ...["writeFileSync", "appendFileSync", "unlinkSync", "rmSync", "rmdirSync", "mkdirSync", "renameSync", "chmodSync", "chownSync", "copyFileSync", "truncateSync", "symlinkSync", "linkSync"].map((property) => ({
-          object: "fs",
-          property,
-          message: "Hooks are observation-only (docs/architecture.md) — a Hook must not mutate the filesystem. Move the write into the service/command that consumes the Hook's result."
-        }))
-      ]
     }
   },
   {
