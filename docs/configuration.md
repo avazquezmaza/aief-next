@@ -60,14 +60,14 @@ credential paths it lists: `.env` files except examples, `~/.aws`, `~/.ssh`, key
 Terraform state and variables, AWS credential CSVs, and the AWS CLI commands that print credentials.
 It is a reduction, not a guarantee: credential files outside that list (`.envrc`, `.npmrc`,
 kubeconfig, …) are not covered, and a shell command such as `cat .env` is not blocked unless you add
-your own rule (Change 0173). The list lives in
+your own rule. The list lives in
 `cli/templates/guardrails/claude-deny.json`. AIEF only adds missing rules; Claude Code merges deny
 lists across settings files, so yours stay in effect.
 
 `--approval-hook` also installs `.claude/hooks/aief-approval-guard.mjs` and registers it as a
 PreToolUse hook (ADR-041). It refuses an Edit/Write/MultiEdit on a Change's `tasks.md` or `spec.md`
 that would check, abandon or delete a `(human)`/`(review)` item, or add one already checked or
-abandoned (Change 0172), and tells the assistant to ask you. Restart Claude Code after installing it.
+abandoned, and tells the assistant to ask you. Restart Claude Code after installing it.
 
 In a terminal, `aief bootstrap` offers this guard as its last step and installs it only if you answer `y`
 (ADR-052). It does not ask, and does not install it, in CI, without a terminal, or for an assistant that has no guard. The
@@ -75,7 +75,7 @@ credential rules are not part of the question.
 
 An assistant that runs no hook (Continue, for example) is not guarded. `aief verify --strict` covers
 it after the fact: on an open Change it prints a non-blocking `!` notice for every
-`(human)`/`(review)` item that is resolved but was never committed unchecked (Change 0172).
+`(human)`/`(review)` item that is resolved but was never committed unchecked.
 
 `--assistant gemini` installs the same script as `.gemini/hooks/aief-approval-guard.mjs` and
 registers it in `.gemini/settings.json` as a `BeforeTool` hook on `write_file|replace` (ADR-042).
@@ -95,7 +95,7 @@ result with `git diff`; AIEF never commits.
 by `aief prompt [assistant]`. Each should extend `AGENTS.md`, never contradict it. Only the one
 matching the requested assistant is named in a given prompt, and it is requested only if the assistant does not load it by itself; if the requested assistant's file
 is missing, `aief prompt` warns and uses the generic, `AGENTS.md`-only prompt — never another
-assistant's file (Change 0112).
+assistant's file.
 
 With no assistant argument, `aief prompt` resolves one automatically instead of requiring it on
 every invocation — see [`docs/cli.md` — Assistants](cli.md#assistants) for the full precedence
@@ -132,7 +132,7 @@ use `manual` and paste the text into `spec.md`.
 ## CI gate
 
 `aief bootstrap` does not generate CI configuration: it would be host-specific (GitHub, GitLab,
-Bitbucket…), and wiring the gate into CI is the team's choice (Change 0139). The gate is one
+Bitbucket…), and wiring the gate into CI is the team's choice. The gate is one
 command that exits non-zero on FAIL — add it as a step in whatever CI you use:
 
 ```bash

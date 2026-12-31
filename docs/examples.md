@@ -56,6 +56,7 @@ my-service/
       documentation-standards.md
       security-standards.md
       testing-standards.md
+  .claude/, .kiro/, .agents/        # the AIEF skills, for the assistant that you use
 ```
 
 ```bash
@@ -97,7 +98,7 @@ aief prompt claude --change 0007-add-rate-limiting
 
 This prints a ready-to-paste prompt that names the files of the Change, the standards that apply and
 what it left out. Paste it into Claude; the assistant
-implements only what `change.md`/`spec.md` scope, then updates `evidence.md`.
+implements only what `change.md`/`spec.md` scope, checks the tasks and criteria that are met, and completes `evidence.md`.
 
 ```bash
 aief verify --change 0007-add-rate-limiting

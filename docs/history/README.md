@@ -35,6 +35,8 @@ still authoritative; it is simply not part of the learning path.
   "Multi-Agent Runtime Foundation" proposal (Run/Attempt/ExecutionGraph/AgentRouter and ~20 related
   domain types), recorded as a deferred, evidence-gated open question per ADR-008/ADR-013, not
   implemented.
+- **[openspec-and-specboot/](openspec-and-specboot/)** — adapters, templates and an example for using AIEF with OpenSpec or SpecBoot.
+  AIEF does not integrate with either since 4.0 (ADR-038). Kept as written: some commands in them no longer exist.
 - **[proposals/](proposals/)** — early proposals that predate or duplicate what
   [knowledge/decisions.md](../../knowledge/decisions.md) now records as accepted ADRs.
 

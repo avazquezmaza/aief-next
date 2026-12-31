@@ -9,6 +9,8 @@ One page, one line per term. For the full definition, follow the link into
 | Term | One line | Full definition |
 |---|---|---|
 | Change | The unit of work — a `changes/<id>-<slug>/` directory of Markdown files; the only source of truth. | [Concepts — Change](concepts.md#change) |
+| Depth | How much to document: Light (one file), Normal (four) or Full (four and a design, with approvals). | [Concepts — Change](concepts.md#change) |
+| Handoff and Review | Sections that pass work to another assistant, or record an independent review. | [Working with an assistant](assistant-workflow.md#passing-work-to-another-assistant) |
 | Project Maturity | `aief analyze`'s deterministic, file-evidence classification — Implemented / Definition / Ambiguous — that decides whether it creates an Analysis or a Definition Change. | [Concepts — Project Maturity](concepts.md#project-maturity) |
 | Definition Change | Pre-implementation Change type answering *what should be built* — Context, Open Questions, Decisions Required, human-approved `Decision (human)`; never generates application code. | [Concepts — Change](concepts.md#change) |
 | Approvals | `(human)` and `(review)` lines in `tasks.md` or `spec.md`'s Acceptance Criteria; `aief close` refuses while one is unchecked. | [Concepts — Approvals](concepts.md#approvals) |
@@ -29,6 +31,6 @@ One page, one line per term. For the full definition, follow the link into
 4. **`aief prompt`** — generate a context-complete prompt for your assistant.
 5. *(implement, with the assistant, outside AIEF)*
 6. **`aief verify`** — check the Change's structure and evidence.
-7. **`aief close --yes`** — mark it closed, once evidence is real.
+7. **`aief close --yes`** — mark it closed. It refuses and says why while something is missing.
 
 Full picture, with dependencies and the requirement-source variant: [Workflow](workflow.md).

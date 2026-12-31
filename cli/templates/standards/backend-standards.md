@@ -1,7 +1,7 @@
 # Backend Standards
 
 > Server-side rules for this project.
-> Created by `aief adopt` because backend signals were detected. Edit to match reality.
+> Created by `aief bootstrap` because backend signals were detected. Edit to match reality.
 
 ## API design
 

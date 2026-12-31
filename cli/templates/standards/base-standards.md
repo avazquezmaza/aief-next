@@ -1,7 +1,7 @@
 # Base Standards
 
 > Project-wide rules every contributor — human or AI — follows.
-> Created by `aief adopt`. Edit each "(adapt)" line to match how this project actually works.
+> Created by `aief bootstrap`. Edit each "(adapt)" line to match how this project actually works.
 
 ## Applies now
 

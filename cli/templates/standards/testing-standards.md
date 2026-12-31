@@ -1,6 +1,6 @@
 # Testing Standards
 
-> How this project verifies itself. Created by `aief adopt`. Edit to match reality.
+> How this project verifies itself. Created by `aief bootstrap`. Edit to match reality.
 
 ## Applies now
 
