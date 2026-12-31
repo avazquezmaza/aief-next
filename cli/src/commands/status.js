@@ -19,7 +19,7 @@ export function statusOverview(project = detectProject(), showNext = true) {
   section("AIEF Status"); console.log("Purpose: show current AIEF adoption status. Writes nothing.\n");
   const required = [["README", exists("README.md")], ["AGENTS", exists("AGENTS.md")], ["Changes", exists("changes")]];
   for (const [n, ok] of required) console.log(`${ok ? "✓" : "!"} ${n}`);
-  const optional = [["Knowledge", exists("knowledge")], ["Profiles", exists("profiles")], ["Navigator", exists("NAVIGATOR.md") || exists("docs/navigator/README.md")]];
+  const optional = [["Knowledge", exists("knowledge")], ["Navigator", exists("NAVIGATOR.md") || exists("docs/navigator/README.md")]];
   for (const [n, ok] of optional) console.log(ok ? `✓ ${n}` : `· ${n}: not present (optional)`);
   const changes = getChangeDirs();
   console.log(`\nChanges: ${changes.length}`);

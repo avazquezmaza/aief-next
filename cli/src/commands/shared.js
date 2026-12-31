@@ -394,10 +394,11 @@ const RETIRED = {
   "--skill architecture-definition": "aief prompt --change <id>, or the aief-change skill, under Definition Changes",
   "--skill data-definition": "aief prompt --change <id>, or the aief-change skill, under Definition Changes"
 };
-export function warnRetired(option) {
-  console.warn(`! ${option} is retired in AIEF 5.0. Instead: ${RETIRED[option]}.\n`);
+// Accepted without effect during 5.x (ADR-050).
+export function warnIgnored(option) {
+  console.warn(`! ${option} has no effect since AIEF 5.0. Instead: ${RETIRED[option]}.\n`);
 }
-// What 5.0 already removed (ADR-049): names the replacement and exits 1, as init and adopt do.
+// What 5.0 already removed (ADR-049, ADR-050): names the replacement and exits 1, as init and adopt do.
 export function failRetired(option) {
   console.error(`${option} was removed in AIEF 5.0. Instead: ${RETIRED[option] || "the skills of your assistant (aief-change, aief-review)"}.`);
   process.exitCode = 1;

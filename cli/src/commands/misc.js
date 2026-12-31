@@ -12,7 +12,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { slugify, warnRetired, writeFile } from "./shared.js";
+import { failRetired, writeFile } from "./shared.js";
 import { assistantIds } from "../core/domain/assistant-resolver.js";
 import { GUARDRAIL_ASSISTANTS } from "../core/domain/guardrails.js";
 
@@ -20,7 +20,7 @@ const COMMAND_HELP = {
   doctor: {
     purpose: "Inspect your local environment (required and optional tools) and current project readiness for AIEF, including recommended Skills and the installed aief-change skill (outdated copies flagged). --verbose is accepted and adds nothing.",
     when: "Before adoption or when the project feels misconfigured.",
-    reads: "PATH (node, npm, git, java, maven, gradle, docker, assistants), package.json, README.md, AGENTS.md, changes/, knowledge/, profiles/.",
+    reads: "PATH (node, npm, git, java, maven, gradle, docker, assistants), package.json, README.md, AGENTS.md, changes/, knowledge/.",
     writes: "Nothing.",
     example: "aief doctor   (or: aief doctor --verbose)",
     next: "aief bootstrap (current directory) or aief bootstrap <name> (new project)."
@@ -37,7 +37,7 @@ const COMMAND_HELP = {
     purpose: "Bootstrap a project to use AIEF: detects the stack, creates AIEF's visible structure without changing application code, and installs the aief-change skill for the configured assistant (--assistant <id> or knowledge/assistant.json), or for Claude Code, Kiro and Codex when none is configured. Replaces the former init/adopt commands.",
     when: "Right after cloning, or the first time an existing project starts using AIEF.",
     reads: "AGENTS.md, changes/, package.json, README.md and common project files.",
-    writes: "Current directory (no argument): AGENTS.md if missing, changes/, knowledge/, profiles/, knowledge/standards/, knowledge/skills.md, changes/<next-id>-adopt-aief/, and .claude/, .kiro/ or .agents/skills/aief-change/SKILL.md (never overwriting an edited copy). With a name: <project-name>/ with README.md, AGENTS.md, changes/, knowledge/, src/, tests/. Never modifies application code, never overwrites existing files, never a hidden .aief/ directory.",
+    writes: "Current directory (no argument): AGENTS.md if missing, changes/, knowledge/, knowledge/standards/, knowledge/skills.md, changes/<next-id>-adopt-aief/, and .claude/, .kiro/ or .agents/skills/aief-change/SKILL.md (never overwriting an edited copy). With a name: <project-name>/ with README.md, AGENTS.md, changes/, knowledge/, src/, tests/. Never modifies application code, never overwrites existing files, never a hidden .aief/ directory.",
     example: "aief bootstrap   (or: aief bootstrap my-project)",
     next: "aief verify, then aief analyze or aief new-change <name>."
   },
@@ -84,7 +84,7 @@ const COMMAND_HELP = {
   prompt: {
     purpose: "Generate a ready-to-paste, assistant-agnostic prompt (native file for Claude, Gemini, Codex or Cursor; a generic AGENTS.md-only prompt for any other assistant, e.g. OpenCode). With no assistant named, resolves one automatically: explicit argument/--assistant > AIEF_ASSISTANT env var > knowledge/assistant.json > passive detection of a single native file present > an interactive choice on a TTY when 2+ native files are found and nothing else disambiguates them (a non-interactive shell fails instead of guessing). Never picks Claude as a silent default.",
     when: "After creating a Change. With several open Changes, name the target with --change <id>. --review gives the prompt for an independent review, for another assistant or a new session. Use --set-assistant/--show-assistant/--clear-assistant to manage the saved project preference.",
-    reads: "AGENTS.md, assistant files, AIEF_ASSISTANT, knowledge/assistant.json, profiles and the selected Change (implicit only when exactly one Change is open).",
+    reads: "AGENTS.md, assistant files, AIEF_ASSISTANT, knowledge/assistant.json and the selected Change (implicit only when exactly one Change is open).",
     writes: "Nothing for a normal prompt (including the interactive TTY choice — that applies to the current run only, never saved). --set-assistant writes/overwrites knowledge/assistant.json; --clear-assistant deletes it if present. --show-assistant writes nothing.",
     example: "aief prompt gemini --change 0002-add-login   (single open Change: aief prompt gemini; set a default: aief prompt --set-assistant claude)",
     next: "Paste the prompt into your assistant; afterwards aief verify."
@@ -137,14 +137,6 @@ const COMMAND_HELP = {
     example: "aief release 0.2.0",
     next: "Fill in the release notes, then tag the release."
   },
-  "use-profile": {
-    purpose: "Print a minimal prompt header for a role profile. Retired in AIEF 5.0: say the role in your request instead.",
-    when: "When you want the assistant to act as a specific role.",
-    reads: "Nothing.",
-    writes: "Nothing.",
-    example: "aief use-profile developer",
-    next: "aief prompt for a full, Change-aware prompt."
-  },
   help: {
     purpose: "Show general usage or detailed help for one command.",
     when: "Anytime.",
@@ -169,6 +161,7 @@ function printCommandHelp(command) {
   console.log(`\nPurpose\n${info.purpose}\n\nWhen to use it\n${info.when}\n\nReads\n${info.reads}\n\nWrites\n${info.writes}\n\nExample\n  ${info.example}\n\nNext step\n${info.next}`);
 }
 export function help(topic) {
+  if (topic === "use-profile") return failRetired(topic);
   if (topic) return printCommandHelp(topic);
   console.log(`AIEF CLI\n\nUsage:\n  aief help [command]\n  aief explain <command>\n  aief --help | --version\n\nDiscovery:\n  aief doctor [--verbose]\n  aief status [--change change-id] [--next] [--graph]\n\nBootstrap:\n  aief bootstrap [--assistant id]  (bootstrap the current directory)\n  aief skill install [assistant]  (install or refresh the aief-change skill)\n  aief update                     (refresh unmodified AGENTS.md and skills)\n  aief guardrails install [--local] [--approval-hook] [--assistant ${GUARDRAIL_ASSISTANTS.join("|")}]  (secret rules, approval hook)\n  aief analyze [name]\n\nWork:\n  aief new-change <name>\n  aief grow [--change change-id]  (Light Change to four files)\n  aief enrich manual|jira <source-id> [--file path]\n  aief propose <idea> [--change change-id]\n  aief prompt [${assistantIds().join("|")}] [--review] [--change change-id]
               (long form: --assistant gemini; no name given: resolves automatically)
@@ -184,7 +177,6 @@ export function commandRemoved(oldName) {
   process.exitCode = 1;
 }
 
-export function useProfile(profile) { warnRetired("use-profile"); console.log(`Use AGENTS.md.\n\nAct as the ${slugify(profile || "developer")} profile.\n\nWork only on the active Change.\n`); }
 export function release(version) { const clean = String(version || "").replace(/^v/, ""); if (!clean) { console.error("Version is required. Example: aief release 0.1.0"); process.exitCode = 1; return; } const file = path.join("releases", `v${clean}.md`); const created = writeFile(file, `# Release v${clean}\n\n## Summary\n\n-\n\n## Verification\n\n-\n`); console.log(created ? `Created release notes: ${file}` : `Release notes already exist (not overwritten): ${file}`); }
 export function printVersion() {
   // One extra ".." vs. cli.js's own original version of this function: this

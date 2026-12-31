@@ -188,7 +188,7 @@ never be contradicted. Everything else layers on top of it, composed by `aief pr
 order:
 
 ```text
-AGENTS.md -> assistant file (CLAUDE.md, GEMINI.md, ...) -> profile -> standards -> skills -> active Change
+AGENTS.md -> assistant file (CLAUDE.md, GEMINI.md, ...) -> standards -> skills -> active Change
 ```
 
 See [Architecture — Prompt composition](architecture.md#prompt-composition) for how that

@@ -249,7 +249,7 @@ test("prompt recognizes an Analysis Change even with CRLF line endings", () => {
   aief(dir, ["analyze"]);
   const changeFile = path.join(dir, "changes", "0001-analyze-current-architecture", "change.md");
   fs.writeFileSync(changeFile, fs.readFileSync(changeFile, "utf8").replace(/\n/g, "\r\n"), "utf8");
-  const { out } = aief(dir, ["prompt", "--profile", "architect"]);
+  const { out } = aief(dir, ["prompt"]);
   assert.match(out, /Do not modify application source code/);
 });
 

@@ -26,7 +26,7 @@ aief doctor
 aief bootstrap
 aief verify
 aief analyze
-aief prompt claude --profile architect
+aief prompt claude
 ```
 
 ## Command groups
@@ -51,7 +51,7 @@ aief analyze
 ```bash
 aief new-change add-login
 aief propose "Add login"
-aief prompt claude --profile architect
+aief prompt claude
 aief verify
 aief close --yes
 ```
@@ -64,7 +64,7 @@ Detectors, Skill recommendations and Skill content are data, not engine logic: t
 
 `aief bootstrap` also creates editable project standards under `knowledge/standards/` (from `templates/standards/`), matched to detected frontend/backend signals and never overwriting existing files. `aief analyze` seeds the Analysis Change with detected signals, Skills, standards and inferred risks; `aief prompt` tells the assistant to follow the standards.
 
-Profiles define the role. Skills define specialized knowledge. Standards define project rules. None of them replaces `AGENTS.md`.
+Skills define specialized knowledge. Standards define project rules. None of them replaces `AGENTS.md`.
 
 ## OpenSpec delegation
 

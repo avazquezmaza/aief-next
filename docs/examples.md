@@ -56,8 +56,6 @@ my-service/
       documentation-standards.md
       security-standards.md
       testing-standards.md
-  profiles/
-    README.md
 ```
 
 ```bash

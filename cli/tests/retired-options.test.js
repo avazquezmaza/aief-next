@@ -1,4 +1,4 @@
-// Notices for what AIEF 5.0 retires (Change 0181), on stderr, and what it already removed (Change 0189).
+// What AIEF 5.0 retired (Changes 0181, 0189, 0190): messages on stderr.
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -19,11 +19,12 @@ test("a prompt without retired options has no notice", () => {
   assert.doesNotMatch(plain.out + plain.err, /retired/);
 });
 
-test("--profile gives the notice on stderr and still sets the role in the prompt", () => {
+test("--profile is accepted without effect, with a notice on stderr", () => {
   const r = run("prompt", "--profile", "architect");
   assert.equal(r.status, 0);
-  assert.equal(r.err.trim(), "! --profile is retired in AIEF 5.0. Instead: say in your request whether the assistant should implement or review.");
-  assert.equal(r.out, plain.out.replace("Act as the developer profile", "Act as the architect profile"));
+  assert.equal(r.err.trim(), "! --profile has no effect since AIEF 5.0. Instead: say in your request whether the assistant should implement or review.");
+  assert.equal(r.out, plain.out);
+  assert.doesNotMatch(plain.out, /profile/i);
 });
 
 test("prompt --skill and --list-skills name what replaces them, print no prompt and exit 1", () => {
@@ -79,11 +80,20 @@ test("prompt --review: the review text for any assistant, or the installed skill
   assert.equal(fs.readFileSync(evidence, "utf8"), before);
 });
 
-test("use-profile gives the notice and still works", () => {
-  const profile = run("use-profile", "reviewer");
-  assert.equal(profile.status, 0);
-  assert.match(profile.err, /^! use-profile is retired/);
-  assert.equal(profile.out, "Use AGENTS.md.\n\nAct as the reviewer profile.\n\nWork only on the active Change.\n\n");
+test("use-profile and its help name what replaces them and exit 1", () => {
+  for (const args of [["use-profile"], ["use-profile", "reviewer"], ["help", "use-profile"]]) {
+    const r = run(...args);
+    assert.equal(r.status, 1, args.join(" "));
+    assert.equal(r.err, "use-profile was removed in AIEF 5.0. Instead: say in your request whether the assistant should implement or review.\n");
+    assert.equal(r.out, "");
+  }
+});
+
+test("a profiles/ folder of the project is not touched", () => {
+  const own = makeProject({ "README.md": "x\n", "profiles/README.md": "ours\n", "profiles/dba.md": "ours too\n" });
+  assert.equal(spawnSync(process.execPath, [BIN, "bootstrap"], { cwd: own, encoding: "utf8" }).status, 0);
+  assert.deepEqual(fs.readdirSync(path.join(own, "profiles")).sort(), ["README.md", "dba.md"]);
+  assert.equal(fs.readFileSync(path.join(own, "profiles/README.md"), "utf8"), "ours\n");
 });
 
 test("AIEF does not recommend a retired option", () => {

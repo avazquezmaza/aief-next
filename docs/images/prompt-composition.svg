@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 640" width="1300" height="640" role="img" aria-labelledby="pc-title pc-desc" style="background-color:#ffffff;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 550" width="1300" height="550" role="img" aria-labelledby="pc-title pc-desc" style="background-color:#ffffff;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
   <title id="pc-title">AIEF prompt composition</title>
-  <desc id="pc-desc">Three groups feed the Prompt Composer: Universal instructions (AGENTS.md as the always-present base contract, an optional assistant adapter, and a profile), Project intelligence (Standards, recommended Skills), and Change execution context (Change spec/tasks, and the aief-change procedure). The composer produces one portable, ready-to-paste prompt; AIEF generates this text but never invokes an assistant itself, and a group with nothing to contribute stays silent rather than rendering an empty section.</desc>
+  <desc id="pc-desc">Three groups feed the Prompt Composer: Universal instructions (AGENTS.md as the always-present base contract, and an optional assistant adapter), Project intelligence (Standards, recommended Skills), and Change execution context (Change spec/tasks, and the aief-change procedure). The composer produces one portable, ready-to-paste prompt; AIEF generates this text but never invokes an assistant itself, and a group with nothing to contribute stays silent rather than rendering an empty section.</desc>
   <defs>
     <filter id="card-shadow" x="-8%" y="-8%" width="116%" height="116%">
       <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.08"/>
@@ -27,11 +27,11 @@
       <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
     </marker>
   </defs>
-  <rect width="1300" height="640" fill="#ffffff"/>
+  <rect width="1300" height="550" fill="#ffffff"/>
   <text x="40" y="38" font-size="19" font-weight="800" fill="#0f172a" letter-spacing="-0.3px">AIEF — Prompt Composition</text>
   <text x="40" y="58" font-size="12" fill="#64748b">What goes into an AIEF prompt — three groups feed one composer</text>
   <g transform="translate(40,76)">
-    <rect width="540" height="162" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="0"/>
+    <rect width="540" height="126" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="0"/>
     <text x="16" y="24" font-size="12.5" font-weight="800" fill="#0f172a" letter-spacing="0.3px">Universal instructions</text>
   </g>
   <g transform="translate(56,120)">
@@ -42,44 +42,40 @@
     <rect width="508" height="30" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
     <text x="12" y="19" font-size="11.5" font-weight="600" fill="#0f172a">Assistant adapter (optional)</text>
   </g>
-  <g transform="translate(56,192)">
-    <rect width="508" height="30" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
-    <text x="12" y="19" font-size="11.5" font-weight="600" fill="#0f172a">Profile</text>
-  </g>
-  <g transform="translate(40,260)">
+  <g transform="translate(40,224)">
     <rect width="540" height="126" rx="12" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.5" stroke-dasharray="0"/>
     <text x="16" y="24" font-size="12.5" font-weight="800" fill="#1e40af" letter-spacing="0.3px">Project intelligence</text>
   </g>
-  <g transform="translate(56,304)">
+  <g transform="translate(56,268)">
     <rect width="508" height="30" rx="8" fill="#ffffff" stroke="#bfdbfe" stroke-width="1"/>
     <text x="12" y="19" font-size="11.5" font-weight="600" fill="#1e40af">Standards</text>
   </g>
-  <g transform="translate(56,340)">
+  <g transform="translate(56,304)">
     <rect width="508" height="30" rx="8" fill="#ffffff" stroke="#bfdbfe" stroke-width="1"/>
     <text x="12" y="19" font-size="11.5" font-weight="600" fill="#1e40af">Recommended Skills</text>
   </g>
-  <g transform="translate(40,408)">
+  <g transform="translate(40,372)">
     <rect width="540" height="126" rx="12" fill="#faf5ff" stroke="#e9d5ff" stroke-width="1.5" stroke-dasharray="0"/>
     <text x="16" y="24" font-size="12.5" font-weight="800" fill="#6b21a8" letter-spacing="0.3px">Change execution context</text>
   </g>
-  <g transform="translate(56,452)">
+  <g transform="translate(56,416)">
     <rect width="508" height="30" rx="8" fill="#ffffff" stroke="#e9d5ff" stroke-width="1"/>
     <text x="12" y="19" font-size="11.5" font-weight="600" fill="#6b21a8">Change spec / tasks</text>
   </g>
-  <g transform="translate(56,488)">
+  <g transform="translate(56,452)">
     <rect width="508" height="30" rx="8" fill="#ffffff" stroke="#e9d5ff" stroke-width="1"/>
     <text x="12" y="19" font-size="11.5" font-weight="600" fill="#6b21a8">Procedure (aief-change)</text>
   </g>
-  <g transform="translate(660,235.0)">
+  <g transform="translate(660,217.0)">
     <rect width="230" height="140" rx="16" fill="#0f172a" filter="url(#card-shadow)"/>
     <text x="115.0" y="58" font-size="15" font-weight="800" fill="#ffffff" text-anchor="middle">Prompt</text>
     <text x="115.0" y="80" font-size="15" font-weight="800" fill="#ffffff" text-anchor="middle">Composer</text>
     <text x="115.0" y="106" font-size="10.5" fill="#94a3b8" text-anchor="middle">aief prompt</text>
   </g>
-  <path d="M 580 157.0 C 620.0 157.0, 620.0 281.0, 660 281.0" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arrow-slate)"/>
-  <path d="M 580 323.0 C 620.0 323.0, 620.0 305.0, 660 305.0" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#arrow-blue)"/>
-  <path d="M 580 471.0 C 620.0 471.0, 620.0 329.0, 660 329.0" fill="none" stroke="#7c3aed" stroke-width="2" marker-end="url(#arrow-violet)"/>
-  <g transform="translate(990,225.0)">
+  <path d="M 580 139.0 C 620.0 139.0, 620.0 263.0, 660 263.0" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arrow-slate)"/>
+  <path d="M 580 287.0 C 620.0 287.0, 620.0 287.0, 660 287.0" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#arrow-blue)"/>
+  <path d="M 580 435.0 C 620.0 435.0, 620.0 311.0, 660 311.0" fill="none" stroke="#7c3aed" stroke-width="2" marker-end="url(#arrow-violet)"/>
+  <g transform="translate(990,207.0)">
     <rect width="270" height="160" rx="14" fill="#f0fdf4" stroke="#16a34a" stroke-width="2" filter="url(#card-shadow)"/>
     <text x="20" y="34" font-size="13.5" font-weight="800" fill="#166534">Portable ready-to-paste</text>
     <text x="20" y="54" font-size="13.5" font-weight="800" fill="#166534">prompt</text>
@@ -88,6 +84,6 @@
     <text x="20" y="124" font-size="11" fill="#166534">AIEF generates this text — it</text>
     <text x="20" y="141" font-size="11" fill="#166534" font-weight="700">never invokes an assistant.</text>
   </g>
-  <path d="M 890 305.0 L 990 305.0" fill="none" stroke="#16a34a" stroke-width="2.5" marker-end="url(#arrow-green)"/>
-  <text x="40" y="558" font-size="12" fill="#64748b">A group with nothing to contribute (no adapter, no standards) stays silent — it never renders an empty section.</text>
+  <path d="M 890 287.0 L 990 287.0" fill="none" stroke="#16a34a" stroke-width="2.5" marker-end="url(#arrow-green)"/>
+  <text x="40" y="522" font-size="12" fill="#64748b">A group with nothing to contribute (no adapter, no standards) stays silent — it never renders an empty section.</text>
 </svg>
