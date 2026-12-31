@@ -21,7 +21,7 @@ repeating the context.
   blocks `close`.
 - The `aief-review` skill, installed, refreshed and reported like `aief-change`.
 - `aief-change` 2.4.0: how to leave and read a note, and how to answer findings.
-- Real tests between Claude Code and Gemini CLI, in both directions.
+- Real tests between Claude Code and Gemini, in both directions.
 
 ### Out of scope
 
@@ -32,3 +32,7 @@ repeating the context.
 ## Depends on
 
 - 0185-create-and-grow-light-changes
+
+## Status
+
+Closed (2026-12-31)

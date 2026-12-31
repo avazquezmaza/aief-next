@@ -101,7 +101,9 @@ for (const [form, make] of [["Normal", normal], ["Light", light]]) {
     const status = aief(dir, ["status", "--change", "0001"]).out;
     assert.match(status, /Latest handoff \(check it against git, it may be out of date\): 2026-01-15 — Gemini CLI → any\n {2}- Problem: the cache failed\.\n {2}- Next: add the test\./);
     assert.doesNotMatch(status, /old step/);
-    assert.match(status, /Open review findings:\n- R1 \(Major, Open\): Empty input passes\n- R2 \(Minor, Open\): Typo\n/);
+    assert.match(status, /Blockers:\n- review finding R1 \(Major\) is open: Empty input passes\n/);
+    assert.match(status, /Open review findings that do not block:\n- R2 \(Minor, Open\): Typo\n/);
+    assert.equal(status.split("Empty input passes").length - 1, 1, "a blocking finding is shown once");
 
     const full = path.join(dir, DIR, file);
     fs.writeFileSync(full, fs.readFileSync(full, "utf8").replace("passes | Open | |", "passes | Fixed: check added | Gemini CLI, 2026-01-16 |"));

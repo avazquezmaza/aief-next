@@ -1,5 +1,8 @@
 # Real tests between Claude Code and Gemini CLI
 
+They were run with Antigravity CLI in place of Gemini CLI: see [evidence.md](evidence.md#real-tests). `real-tests.sh` explains
+how to choose it.
+
 For the project owner. Do not show this file to the assistant that is being tested: it says what the tests look for.
 
 ## Prepare

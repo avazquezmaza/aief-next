@@ -14,10 +14,10 @@
 ## Verification
 
 - [x] Suite, lint, deliberate mistakes, and comparison with known Changes
-- [ ] Real handoff, Claude Code to Gemini CLI
-- [ ] Real handoff, Gemini CLI to Claude Code
-- [ ] Real review by Gemini CLI
+- [x] Real handoff, Claude Code to Gemini
+- [x] Real handoff, Gemini to Claude Code
+- [x] Real review by Gemini
 
 ## Evidence
 
-- [ ] Update evidence.md with the real tests
+- [x] Update evidence.md with the real tests

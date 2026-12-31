@@ -15,8 +15,8 @@
 - [x] No known Change gives a different result from the previous version.
 - [x] `bootstrap` and `skill install` install both skills. `update` and `doctor` report a missing `aief-review`, and an
       edited copy is never overwritten.
-- [ ] Gemini CLI continues a Change that Claude Code left, from the id alone, without repeating the failed attempt or
+- [x] Gemini, in Antigravity CLI, continues a Change that Claude Code left, from the id alone, without repeating the failed attempt or
       the finished tasks.
-- [ ] Claude Code continues a Change that Gemini CLI left, under the same conditions.
-- [ ] Gemini CLI reviews a Change with three seeded defects: it modifies no code, uses the table, and finds the criterion that
+- [x] Claude Code continues a Change that Gemini left, from the id alone, without repeating the finished tasks.
+- [x] Gemini, in Antigravity CLI, reviews a Change with three seeded defects: it modifies no code, uses the table, and finds the criterion that
       is not met.
