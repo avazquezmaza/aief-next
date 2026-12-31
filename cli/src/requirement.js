@@ -1,39 +1,24 @@
 // Requirement Sources: real enterprise work rarely starts with `aief new-change`
-// — it starts in Jira, Notion, GitHub Issues, Azure DevOps or a document.
+// — it starts in a ticket or a document.
 // AIEF integrates those as read-only Requirement Sources: every provider
 // produces the same Normalized Requirement object, the external source is
 // never modified, and everything AIEF derives lives in visible, versionable
 // Change artifacts (ADR-009: no hidden state).
 //
-// Provider contract (present and future, including API/MCP adapters):
+// Provider contract:
 // - read-only: never write back to the source;
 // - no credentials stored in the repo, ever;
-// - no network calls unless a future adapter makes them explicit and loud;
+// - no network calls;
 // - output is always a Normalized Requirement (the shape below);
-// - unimplemented providers fail loudly — never a silent fallback.
-
-// This is the catalog of known providers (what AIEF knows *about*), independent
-// of which ones have an actual adapter (what AIEF can *retrieve today*). The
-// single source of truth for "is this implemented" is the adapter registry in
-// requirement-providers/index.js — this file only describes the provider,
-// mirroring how the Skills catalog (ADR-010) separates "known" from
-// "recommended"/"has content".
+// - only providers that work are listed (Change 0192): each one has an adapter
+//   in requirement-providers/index.js.
 export const PROVIDERS = {
   manual: { id: "manual", summary: "human-provided requirement; AIEF creates the skeleton, you fill the facts" },
-  jira: { id: "jira", summary: "Jira issue via a local export file (placeholder adapter: no network, no credentials)" },
-  notion: { id: "notion", summary: "planned" },
-  github: { id: "github", summary: "planned (GitHub Issues)" },
-  "azure-devops": { id: "azure-devops", summary: "planned" },
-  markdown: { id: "markdown", summary: "planned (requirement from a local Markdown file)" }
+  jira: { id: "jira", summary: "Jira issue from a local export file (no network, no credentials)" }
 };
 
-// isImplemented: predicate injected by the caller (cli.js passes
-// requirement-providers' hasAdapter) so this model file never needs to import
-// the adapter layer — dependencies flow one way: cli.js -> providers -> model.
-export function providerList(isImplemented = () => true) {
-  return Object.values(PROVIDERS)
-    .map((p) => `- ${p.id}${isImplemented(p.id) ? "" : " (planned, not implemented yet)"}: ${p.summary}`)
-    .join("\n");
+export function providerList() {
+  return Object.values(PROVIDERS).map((p) => `- ${p.id}: ${p.summary}`).join("\n");
 }
 
 // The Normalized Requirement: every provider maps its native shape into this

@@ -5,6 +5,7 @@ import os from "node:os";
 import path from "node:path";
 
 import { retrieveRequirement, hasAdapter, implementedProviders } from "../src/requirement-providers/index.js";
+import { PROVIDERS } from "../src/requirement.js";
 
 function tmp() {
   return fs.mkdtempSync(path.join(os.tmpdir(), "aief-requirement-providers-"));
@@ -14,7 +15,9 @@ test("hasAdapter/implementedProviders reflect only the registered adapters", () 
   assert.equal(hasAdapter("manual"), true);
   assert.equal(hasAdapter("jira"), true);
   assert.equal(hasAdapter("notion"), false);
+  assert.equal(hasAdapter("constructor"), false);
   assert.deepEqual(implementedProviders().sort(), ["jira", "manual"]);
+  assert.deepEqual(Object.keys(PROVIDERS).sort(), implementedProviders().sort());
 });
 
 test("every adapter returns the same uniform shape", () => {

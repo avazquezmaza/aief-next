@@ -146,6 +146,6 @@ Source: manual:TICKET-42 (read-only; nothing was written back to manual).
 This Change requires human review before any implementation.
 ```
 
-Fill in `spec.md`'s Normalized Requirement and answer its Open Questions, check off the Human
-Review tasks in `tasks.md`, then continue with `aief propose --change 0009-manual-ticket-42` or
+Fill in `spec.md`'s Normalized Requirement and answer its Open Questions, check off the `(human)`
+review tasks in `tasks.md` yourself, then continue with `aief propose --change 0009-manual-ticket-42` or
 straight to `aief prompt`.

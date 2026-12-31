@@ -120,10 +120,10 @@ default. See `assistant-resolver.js`.
 
 ## Requirement Source providers
 
-Selected by name in `aief enrich <provider> <source-id>`. Implemented today: `manual` (a human
+Selected by name in `aief enrich <provider> <source-id>`. There are two: `manual` (a human
 fills the facts), `jira` (reads a **local export file** at `requirements/jira/<issue-key>.json`,
-or any path via `--file` — no network call, no credentials). Requesting an unimplemented provider
-(`notion`, `github`, `azure-devops`) fails loudly, naming what is and isn't implemented.
+or any path via `--file` — no network call, no credentials). For any other source,
+use `manual` and paste the text into `spec.md`.
 
 ## CI gate
 

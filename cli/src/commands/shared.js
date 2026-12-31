@@ -333,7 +333,9 @@ export function createChange(name, options = {}) {
     return null;
   }
   const changeDir = cwd("changes", `${id}-${slug}`);
-  const files = options.type === "analysis" ? analysisChangeFiles(id, slug, options.context)
+  // `files`: a command with its own templates (enrich) gives them; the rest is the same.
+  const files = options.files ? options.files(id)
+    : options.type === "analysis" ? analysisChangeFiles(id, slug, options.context)
     : options.type === "definition" ? definitionChangeFiles(id, slug, name)
       : CHANGE_DEPTHS[options.depth || "normal"](id, slug, name, options.type);
   if (dependsOn.length) files["change.md"] = withDependsOn(files["change.md"], dependsOn);
@@ -344,6 +346,16 @@ export function createChange(name, options = {}) {
   const relative = path.relative(process.cwd(), changeDir);
   if (!claimChangeDir(changeDir)) {
     console.error(`${relative} already exists — another aief new-change may be running at the same time. Nothing was written; run it again.`);
+    process.exitCode = 1;
+    return null;
+  }
+  // Change 0192: `onlyOne` allows one Change per slug. Another run may have created
+  // it after the caller looked. It then has a lower id, and this run gives up its
+  // own directory, which is still empty (rmdir refuses any other).
+  const first = options.onlyOne && getChangeDirs().find((dir) => path.basename(dir).replace(/^\d+-/, "") === slug);
+  if (first && first !== changeDir) {
+    fs.rmdirSync(changeDir);
+    console.error(`${path.relative(process.cwd(), first)} was created at the same time for the same source. Nothing else was written.`);
     process.exitCode = 1;
     return null;
   }
