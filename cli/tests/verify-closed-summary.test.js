@@ -35,10 +35,14 @@ test("every problem of a closed Change is still named, and is not counted as fin
   assert.match(out, /✓ 1 closed Change\n/);
 });
 
-test("--strict still names the gaps of a closed Change", () => {
-  const { status, out } = aief(makeProject({ ...root, ...change("0001-a", CLOSED, { scope: "TODO" }) }), ["verify", "--strict"]);
-  assert.equal(status, 1, out);
-  assert.match(out, /0001-a: \[strict\] change\.md contains an unresolved TODO/);
+test("--strict still names the gaps of a closed Change, and only an open one fails (Change 0196)", () => {
+  const run = (state) => aief(makeProject({ ...root, ...change("0001-a", state, { scope: "TODO" }) }), ["verify", "--strict"]);
+  const closed = run(CLOSED);
+  assert.equal(closed.status, 0, closed.out);
+  assert.match(closed.out, /! changes\/0001-a: \[strict\] change\.md contains an unresolved TODO/);
+  const open = run("Open");
+  assert.equal(open.status, 1, open.out);
+  assert.match(open.out, /✗ changes\/0001-a: \[strict\] change\.md contains an unresolved TODO/);
 });
 
 test("verify --change still names a closed Change", () => {

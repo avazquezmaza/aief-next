@@ -244,7 +244,8 @@ acceptance covers every failure in the Change; the person who checks it is respo
 AIEF does not check that a `[-]` criterion gives a reason.
 
 **Consequences.** A closed Change is never judged by these rules. `verify` without `--change` does not show
-them. `--strict` keeps its own checks, also in 5.0 (Change 0194).
+them. `--strict` keeps its own checks for open Changes; since 5.0 it no longer fails for a
+closed one (Change 0196).
 
 ---
 

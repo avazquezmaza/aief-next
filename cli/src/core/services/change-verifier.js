@@ -411,7 +411,9 @@ function addChangeLines(report, change, cwd, strict = false, closed = null) {
     // still says what it always said; --strict only adds objective-gap
     // errors on top, opt-in, defaulting to none of this ever running.
     if (strict) {
-      for (const p of checkStrictCompleteness(change)) addLine(report, "error", `✗ ${name}: [strict] ${p}`);
+      // Notices on a closed Change: rules that came later never make it fail (ADR-044, Change 0196).
+      const [level, mark] = change.closed ? ["warn", "!"] : ["error", "✗"];
+      for (const p of checkStrictCompleteness(change)) addLine(report, level, `${mark} ${name}: [strict] ${p}`);
       // Change 0150 (decision in 0149): a notice, never an error — three
       // closed Analysis Changes predate the convention, and a deleted
       // approval line cannot be told apart from one that never existed.
