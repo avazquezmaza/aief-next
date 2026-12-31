@@ -5,7 +5,7 @@ import path from "node:path";
 
 import { parseApprovalLines } from "../src/core/domain/change.js";
 import { checkChangeReadiness, checkStrictCompleteness } from "../src/core/services/change-verifier.js";
-import { makeProject, aief } from "./helpers/cli-runner.js";
+import { makeProject, aief, DONE_EVIDENCE, fillTemplate } from "./helpers/cli-runner.js";
 
 // Change 0150 (Analysis 0149, C0149-F1): `[-]` resolves an ordinary task but
 // must not resolve a `(human)` or `(review)` approval; `close` lists the
@@ -15,7 +15,7 @@ import { makeProject, aief } from "./helpers/cli-runner.js";
 function readyChange(tasksMd, type = "general") {
   return {
     type,
-    files: { "change.md": "# Change\n", "tasks.md": tasksMd },
+    files: { "change.md": "# Change\n", "tasks.md": tasksMd, "evidence.md": "- `npm test`: passes.\n" },
     missing: [],
     empty: [],
     statusState: "open",
@@ -66,7 +66,8 @@ function closeableProject(tasksMd) {
   const dir = makeProject({ "README.md": "# x", "AGENTS.md": "# x" });
   aief(dir, ["new-change", "thing"]);
   const changeDir = path.join(dir, "changes", "0001-thing");
-  fs.writeFileSync(path.join(changeDir, "evidence.md"), "# Evidence\n\n## Summary\n\nReal work happened.\n", "utf8");
+  fillTemplate(changeDir);
+  fs.writeFileSync(path.join(changeDir, "evidence.md"), DONE_EVIDENCE, "utf8");
   fs.writeFileSync(path.join(changeDir, "tasks.md"), tasksMd, "utf8");
   return { dir, changeDir };
 }

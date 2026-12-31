@@ -4,11 +4,12 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { spawn, spawnSync } from "node:child_process";
-import { BIN, POSIX, makeProject, aief, aiefWithInput } from "./helpers/cli-runner.js";
+import { BIN, POSIX, makeProject, aief, aiefWithInput, DONE_EVIDENCE, fillTemplate } from "./helpers/cli-runner.js";
 
 // --- Change 0071: `aief close --evidence-from <path>` (JUnit XML capture) ---
 
 const JUNIT_REPORT = '<testsuites><testsuite name="unit" tests="10" failures="1" errors="0" skipped="0" time="2.5"/></testsuites>';
+const PASSING_REPORT = JUNIT_REPORT.replace('failures="1"', 'failures="0"');
 
 test("close --evidence-from: a valid JUnit report fills in evidence.md's Verification section and proceeds with the normal readiness report", () => {
   const dir = makeProject();
@@ -108,8 +109,9 @@ test("close --evidence-from: without --yes is a capture-only run — no ## Statu
   aief(dir, ["new-change", "thing"]);
   const changeDir = path.join(dir, "changes", "0001-thing");
   fs.writeFileSync(path.join(changeDir, "tasks.md"), "# Tasks\n\n- [x] Everything done.\n", "utf8");
+  fillTemplate(changeDir);
   fs.writeFileSync(path.join(changeDir, "evidence.md"), "# Evidence\n\n## Summary\n\nReal work happened.\n\n## Verification\n\nPending.\n", "utf8");
-  fs.writeFileSync(path.join(dir, "report.xml"), JUNIT_REPORT, "utf8");
+  fs.writeFileSync(path.join(dir, "report.xml"), PASSING_REPORT, "utf8");
   const { status, out } = aief(dir, ["close", "--evidence-from", "report.xml"]);
   assert.equal(status, 0);
   assert.match(out, /All readiness checks passed/);
@@ -121,8 +123,9 @@ test("close --evidence-from combined with --yes captures then closes in one call
   aief(dir, ["new-change", "thing"]);
   const changeDir = path.join(dir, "changes", "0001-thing");
   fs.writeFileSync(path.join(changeDir, "tasks.md"), "# Tasks\n\n- [x] Everything done.\n", "utf8");
+  fillTemplate(changeDir);
   fs.writeFileSync(path.join(changeDir, "evidence.md"), "# Evidence\n\n## Summary\n\nReal work happened.\n\n## Verification\n\nPending.\n", "utf8");
-  fs.writeFileSync(path.join(dir, "report.xml"), JUNIT_REPORT, "utf8");
+  fs.writeFileSync(path.join(dir, "report.xml"), PASSING_REPORT, "utf8");
   const { status, out } = aief(dir, ["close", "--evidence-from", "report.xml", "--yes"]);
   assert.equal(status, 0);
   assert.match(out, /✓ Closed changes\/0001-thing/);
@@ -141,7 +144,8 @@ test("close --yes marks a ready Change as Closed; the Change stops being active"
   const dir = makeProject();
   aief(dir, ["new-change", "thing"]);
   const changeDir = path.join(dir, "changes", "0001-thing");
-  fs.writeFileSync(path.join(changeDir, "evidence.md"), "# Evidence\n\n## Summary\n\nReal work happened.\n", "utf8");
+  fillTemplate(changeDir);
+  fs.writeFileSync(path.join(changeDir, "evidence.md"), DONE_EVIDENCE, "utf8");
   fs.writeFileSync(path.join(changeDir, "tasks.md"), "# Tasks\n\n- [x] Everything done.\n", "utf8");
   const closed = aief(dir, ["close", "--yes"]);
   assert.equal(closed.status, 0);
@@ -226,7 +230,8 @@ test("close works when change.md prose merely mentions \"## Status\"", () => {
   aief(dir, ["new-change", "thing"]);
   const changeDir = path.join(dir, "changes", "0001-thing");
   fs.appendFileSync(path.join(changeDir, "change.md"), "\nThis Change adds a `## Status` section to templates.\n");
-  fs.writeFileSync(path.join(changeDir, "evidence.md"), "# Evidence\n\n## Summary\n\nDone.\n", "utf8");
+  fillTemplate(changeDir);
+  fs.writeFileSync(path.join(changeDir, "evidence.md"), DONE_EVIDENCE, "utf8");
   fs.writeFileSync(path.join(changeDir, "tasks.md"), "# Tasks\n\n- [x] Done.\n", "utf8");
   const closed = aief(dir, ["close", "--yes"]);
   assert.equal(closed.status, 0);
@@ -554,11 +559,12 @@ test("close refuses a Definition Change even when every (human) task is checked,
     .replace("## Decisions Required\n\n-", "## Decisions Required\n\n- Multi-tenancy isolation model. (decision required)")
     .replace("## Recommendation\n\n-", "## Recommendation\n\n- Shared schema with row-level security. (human)");
   fs.writeFileSync(path.join(changeDir, "change.md"), changeMd, "utf8");
+  fillTemplate(changeDir);
   // Simulate checking off every task WITHOUT actually editing Decision (human).
   let tasksMd = fs.readFileSync(path.join(changeDir, "tasks.md"), "utf8");
   tasksMd = tasksMd.replace(/- \[ \] /g, "- [x] ");
   fs.writeFileSync(path.join(changeDir, "tasks.md"), tasksMd, "utf8");
-  fs.writeFileSync(path.join(changeDir, "evidence.md"), "# Evidence\n\n## Summary\n\nMulti-tenancy decided.\n", "utf8");
+  fs.writeFileSync(path.join(changeDir, "evidence.md"), DONE_EVIDENCE, "utf8");
 
   const { status, out } = aief(dir, ["close", "--yes"]);
   assert.equal(status, 1, "close must refuse — Decision (human) was never actually recorded");

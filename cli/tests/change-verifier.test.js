@@ -17,9 +17,9 @@ function makeChangeDir(files = {}) {
 
 const VALID_CHANGE = {
   "change.md": "# Change\n\n## ID\n\n`0001-thing`\n\n## Type\n\nGeneral\n\n## Objective\n\nDo the thing.\n",
-  "spec.md": "# Specification\n\n## Goal\n\nDo the thing.\n",
+  "spec.md": "# Specification\n\n## Goal\n\nDo the thing.\n\n## Acceptance Criteria\n\n- [x] Done.\n",
   "tasks.md": "# Tasks\n\n- [x] Everything done.\n",
-  "evidence.md": "# Evidence\n\n## Summary\n\nReal work happened.\n"
+  "evidence.md": "# Evidence\n\n## Summary\n\nReal work happened.\n\n## Verification\n\n- `npm test`: passes.\n"
 };
 
 test("loadChange: a valid Change has no missing/empty files, is not closed, no placeholder, no open tasks", () => {

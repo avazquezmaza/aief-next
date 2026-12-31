@@ -10,7 +10,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { makeProject, aief } from "./helpers/cli-runner.js";
+import { makeProject, aief, DONE_EVIDENCE, fillTemplate } from "./helpers/cli-runner.js";
 
 import {
   markClosedContent,
@@ -125,7 +125,8 @@ test("0171: close --yes closes a Change whose status is declared inline, and ver
   const changeDir = path.join(dir, "changes", "0001-thing");
   fs.appendFileSync(path.join(changeDir, "change.md"), "\nStatus: In Progress\n");
   fs.writeFileSync(path.join(changeDir, "tasks.md"), "# Tasks\n\n- [x] Everything done.\n", "utf8");
-  fs.writeFileSync(path.join(changeDir, "evidence.md"), "# Evidence\n\n## Summary\n\nReal work happened.\n", "utf8");
+  fillTemplate(changeDir);
+  fs.writeFileSync(path.join(changeDir, "evidence.md"), DONE_EVIDENCE, "utf8");
 
   const closed = aief(dir, ["close", "--yes"]);
   assert.equal(closed.status, 0, closed.out);

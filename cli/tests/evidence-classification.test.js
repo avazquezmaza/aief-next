@@ -22,7 +22,7 @@ const TEMPLATE = "# Evidence\n\n## Summary\n\nPending.\n\n## Activities Performe
 function fluxLikeEvidence(substantiveLines = 600, pendingLines = 3) {
   const out = ["# Evidence", "", "## Summary", ""];
   for (let i = 0; i < substantiveLines; i++) out.push(`- Increment ${i}: validated against real services (HTTPS, Postgres) — PASS.`);
-  out.push("", "## Deferred", "");
+  out.push("- `npm test`: passes.", "", "## Deferred", "");
   for (let i = 0; i < pendingLines; i++) out.push("Pending.");
   return out.join("\n");
 }
@@ -62,7 +62,7 @@ test("F3: an absent/empty evidence.md is not a 'placeholder' — it is missing/e
 function makeChange(evidence) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "aief-evidence-"));
   fs.writeFileSync(path.join(dir, "change.md"), "# Change\n\n## ID\n\n`0001-thing`\n\n## Type\n\nGeneral\n\n## Objective\n\nDo it.\n");
-  fs.writeFileSync(path.join(dir, "spec.md"), "# Specification\n\n## Goal\n\nDo it.\n");
+  fs.writeFileSync(path.join(dir, "spec.md"), "# Specification\n\n## Goal\n\nDo it.\n\n## Acceptance Criteria\n\n- [x] Done.\n");
   fs.writeFileSync(path.join(dir, "tasks.md"), "# Tasks\n\n- [x] Done.\n");
   fs.writeFileSync(path.join(dir, "evidence.md"), evidence);
   return loadChange(dir);

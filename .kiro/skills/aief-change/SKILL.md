@@ -2,7 +2,7 @@
 name: aief-change
 description: Work an AIEF Change in this project — select one, read its change.md/spec.md/tasks.md, implement within scope, verify, record evidence.md, and close when approved. Use whenever asked to work on, implement, continue, verify or close a Change; when a Change id (e.g. "0012", "changes/0012-...") is mentioned; or when aief, change.md, spec.md, tasks.md or evidence.md come up in a request about this project's work. Not for general questions about how AIEF itself is built.
 metadata:
-  version: 2.6.0
+  version: 2.7.0
   source: AIEF (installed by aief bootstrap / aief skill install — edit freely; AIEF never overwrites a modified copy)
 ---
 
@@ -112,6 +112,14 @@ Amend `evidence.md` (in a Light Change, `## Verification` in `change.md`), keepi
 3. What remains pending?
 4. What was learned?
 
+Write each check under `Verification` in one of these forms. `aief close` reads them:
+
+- A command in backticks and its result: "`npm test`: 42 pass".
+- `Manual: <what you saw>`, for a check without a command.
+- `Failed: <what>`, or `Not run: <reason>`. Never leave one out or word it as a pass. To close with it, add
+  `- [ ] (human) Accepted: <what>` to `tasks.md`, unchecked, and ask the user.
+- `Not applicable: <reason>`, only next to another check that passed.
+
 `Summary` and `Verification` are required. Add sections such as `## Findings` or `## Risks` only when there is
 something to say.
 
@@ -142,5 +150,7 @@ To ask for a review, tell the user to open another tool or a new session and use
 ## 7. Close
 
 Report what is done and which approvals are still open. Run `aief close --yes --change <id>` only
-when the user authorized closing and readiness passes; `close` warns if a `## Depends on` Change is
+when the user authorized closing and readiness passes. It refuses while a section is still the template, an Acceptance
+Criterion is unchecked (`[-]` needs a reason), or `Verification` has no result. Correct the cause: never check a box or change a result only to
+close; `close` warns if a `## Depends on` Change is
 still open. Closing is not authorization to commit, push or release.

@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { parseDependsOn } from "../src/core/domain/change.js";
-import { makeProject, aief, declareDependsOn } from "./helpers/cli-runner.js";
+import { makeProject, aief, declareDependsOn, DONE_EVIDENCE, fillTemplate } from "./helpers/cli-runner.js";
 
 // Change 0157 (ADR-038): dependencies live in change.md's `## Depends on`,
 // `new-change --depends-on` writes it, `close` warns on an open dependency,
@@ -12,7 +12,8 @@ import { makeProject, aief, declareDependsOn } from "./helpers/cli-runner.js";
 
 function closeable(dir, changeId) {
   const changeDir = path.join(dir, "changes", changeId);
-  fs.writeFileSync(path.join(changeDir, "evidence.md"), "# Evidence\n\n## Summary\n\nReal work happened.\n", "utf8");
+  fillTemplate(changeDir);
+  fs.writeFileSync(path.join(changeDir, "evidence.md"), DONE_EVIDENCE, "utf8");
   fs.writeFileSync(path.join(changeDir, "tasks.md"), "# Tasks\n\n- [x] Work\n", "utf8");
   return changeDir;
 }
