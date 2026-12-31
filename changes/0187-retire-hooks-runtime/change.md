@@ -25,3 +25,7 @@ Remove the Hooks Runtime without losing its one useful result: the correct next 
 - The approval guard, which is a hook of Claude Code and Gemini CLI.
 - The Skills Runtime and profiles: each has its own Change.
 - Old Changes and `docs/history/`, which describe the past.
+
+## Status
+
+Closed (2026-12-31)

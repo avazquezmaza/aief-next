@@ -19,5 +19,5 @@
 
 ## Approvals
 
-- [ ] (review) Independent review of the retirement (ADR-014), by an assistant other than Claude Code
-- [ ] (human) Approve the retirement of the Hooks Runtime
+- [x] (review) Independent review of the retirement (ADR-014), by an assistant other than Claude Code
+- [x] (human) Approve the retirement of the Hooks Runtime

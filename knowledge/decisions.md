@@ -6,7 +6,7 @@ Key decisions behind AIEF Next. Each entry follows a lightweight ADR format: dec
 
 ## ADR-048: The Hooks Runtime is retired; `Next:` gives its only recommendation
 
-**Status: Proposed. Accepted when Change 0187 is merged, after an independent review (ADR-014) and the owner's approval.
+**Status: Accepted (2026-12-30), by the project owner, after an independent review (ADR-014).
 Implemented in [Change 0187](../changes/0187-retire-hooks-runtime/).**
 
 **Decision.** AIEF no longer has internal Hooks: no registry, event catalog, service or context. Supersedes ADR-020. The approval
@@ -1472,7 +1472,7 @@ ADR does not itself waive ADR-013 — each Change under AIEF 3.1 must independen
 
 ## ADR-020: A Hook is a versioned, capability-gated, closed-catalog-event observer; blocking authority is contractually reserved but structurally inert this Entrega, effects deferred
 
-> **Superseded by ADR-048 when Change 0187 is merged.**
+> **Superseded by ADR-048 (2026-12-30).**
 
 **Status: Accepted (2026-07-26), by the project owner.** Accepted alongside the rest of [Change 0048](../changes/0048-core3-hooks-runtime/)'s planning artifacts (`proposal.md`/`spec.md`/`design.md`/`tasks.md`/`verification.md`); implementation begins immediately after acceptance, per the project owner's explicit instruction. Confirmed at acceptance: no prior `hook`/`callback`/`middleware`/`lifecycle`/`listener` mechanism exists anywhere in `cli/src/` (grep-confirmed).
 

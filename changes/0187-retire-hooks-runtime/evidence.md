@@ -3,7 +3,7 @@
 ## Summary
 
 The Hooks Runtime is removed, and `Next:` in `verify` now gives the right command. `cli/src` goes from 7,037 to 6,481 lines.
-Gemini reviewed it twice. The owner's approval is pending.
+Gemini reviewed it twice. The owner approved the retirement on 2026-12-30.
 
 ## Verification
 
@@ -43,7 +43,7 @@ The project owner ran two sessions of Antigravity CLI with Gemini on 2026-12-30:
 
 | Condition | State |
 |---|---|
-| Consensus and the owner's approval | Consensus: yes. Approval: pending in `tasks.md` |
+| Consensus and the owner's approval | Done: both reviews agree, and the owner approved it in `tasks.md` |
 | An ADR that supersedes ADR-020 | ADR-048, accepted with the merge |
 | `Next:` uses the readiness rules | Done, with a test |
 | Decide about `doctor --verbose` | Accepted, adds nothing and says so |
