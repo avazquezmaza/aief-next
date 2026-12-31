@@ -13,6 +13,7 @@ In progress. A Change can hold a handoff note and review findings, `close` refus
 - 38 deliberate mistakes in the new code. 33 were caught at first. Tests were added for four, and the fifth showed a condition
   that did nothing, which was removed. The 37 that remain are caught.
 - Two existing tests were updated, only for the new `aief-change` version (2.3.0 to 2.4.0).
+- PR: https://github.com/avazquezmaza/aief-next/pull/137
 - Real tests between Claude Code and Gemini CLI: not run yet. Procedure in [real-tests.md](real-tests.md).
 
 ## Findings
